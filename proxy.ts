@@ -1,17 +1,28 @@
 import { withAuth } from "@kinde-oss/kinde-auth-nextjs/middleware";
 
-export default withAuth(
-  async function middleware(req) {
-  },
-  {
-    // Middleware still runs on all routes, but doesn't protect the home route
-    isReturnToCurrentPage: true,
-    publicPaths: ["/","/api/inngest"], // e.g. ["/api/public", "/blog", "/about"]
-  }
-);
+// Route protection is handled entirely by Kinde's `withAuth`: any path not in
+// `publicPaths` requires a valid session, and unauthenticated requests are
+// redirected to the login flow automatically. We deliberately do NOT pass a
+// custom callback that calls `getKindeServerSession()` here — that helper reads
+// cookies via `next/headers`, which is not allowed in middleware and throws
+// "Next.js navigation API is not allowed to be used in Pages Router".
+//
+// The "logged-in user visiting the landing page → dashboard" redirect can't
+// live here (withAuth skips its callback for public paths), so it's done in the
+// landing page's server component instead (app/(routes)/page.tsx).
+export default withAuth({
+  isReturnToCurrentPage: true,
+  // `/` is exact-match; every other entry is a startsWith prefix (Kinde's
+  // isPublicPathMatch). These endpoints are called server-to-server with NO
+  // session, so they must bypass the login redirect:
+  //  - /api/webhook/polar: authenticated by Polar's signature (POLAR_WEBHOOK_SECRET),
+  //    which is stronger than a session cookie for a machine caller.
+  //  - /api/health: a public liveness probe by design.
+  publicPaths: ["/", "/api/webhook", "/api/health"],
+});
 
 export const config = {
   matcher: [
-    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
+    "/((?!_next|api/auth|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
   ],
-}
+};

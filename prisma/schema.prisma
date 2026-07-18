@@ -1,36 +1,163 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
-  provider = "prisma-client"
+  provider = "prisma-client-js"
   output   = "../lib/generated/prisma"
 }
 
 datasource db {
   provider = "mongodb"
-  url = env("DATABASE_URL")
- }
-
-model Project {
-  id String @id @default(auto()) @map("_id") @db.ObjectId
-  userId String
-  name String
-  theme String?
-  frames Frame[] 
-  thumbnail String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  url      = env("DATABASE_URL")
 }
 
-model Frame{
-  id String @id @default(auto()) @map("_id") @db.ObjectId
-  title String
-  htmlContent String
-  projectId String
-  project Project @relation(fields: [projectId], references: [id])
+enum Plan {
+  FREE
+  PRO
+  ULTIMATE
+}
+
+enum TransactionType {
+  GENERATE
+  EDIT
+  TOPUP
+  RESET
+  REFUND
+}
+
+enum MessageRole {
+  user
+  assistant
+}
+
+model User {
+  id             String        @id @default(auto()) @map("_id") @db.ObjectId
+  kindeId        String        @unique
+  email          String        @unique
+  name           String?
+  plan           Plan          @default(FREE)
+  credits        Float         @default(0)
+  // Informational only: the next Polar renewal date. Credits are NOT reset
+  // from this — they accumulate via webhook grants (see grantSubscriptionCredits).
+  creditsResetAt DateTime?
+  // Polar linkage. polarCustomerId lets the customer portal resolve the caller;
+  // subscriptionId tracks the active subscription for cancel/downgrade events.
+  // NOT @unique: on MongoDB that builds a standard unique index which treats
+  // null as a value, so the many users with polarCustomerId: null (anyone who
+  // hasn't subscribed) collide (E11000). Prisma can't declare a sparse/partial
+  // unique index, and nothing looks a user up by this field (the portal route
+  // resolves the user first, the webhook only writes it), so the uniqueness
+  // constraint bought nothing. Left as a plain optional field.
+  polarCustomerId     String?
+  polarSubscriptionId String?
+  projects       Project[]
+  transactions   Transaction[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model Transaction {
+  id           String          @id @default(auto()) @map("_id") @db.ObjectId
+  userId       String          @db.ObjectId
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type         TransactionType
+  amount       Float
+  balanceAfter Float
+  description  String?
+  frameId      String?
+  createdAt    DateTime        @default(now())
+
+  // Compound index serves userId-equality queries via its prefix too, so a
+  // standalone @@index([userId]) would be redundant write amplification.
+  @@index([userId, createdAt])
+}
+
+// Idempotency guard for Polar webhooks. Polar can redeliver the same event, so
+// we record each processed event id and skip duplicates — otherwise a redelivery
+// would grant credits twice. The unique index makes the insert the atomic claim.
+model ProcessedWebhook {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  eventId     String   @unique
+  eventType   String
+  processedAt DateTime @default(now())
+}
+
+model Project {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  // References User.id (ObjectId), consistent with Transaction.userId. Every
+  // project query therefore filters by the DB user's ObjectId — never the Kinde
+  // session id — so routes resolve the DB user first.
+  userId    String    @db.ObjectId
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  frames    Frame[]
+  messages  Message[]
+  // Atomic operation counter for the per-project prompt cap
+  // (MAX_USER_MESSAGES_PER_PROJECT). Incremented via a guarded updateMany BEFORE
+  // generation so two concurrent requests can't both pass the cap and
+  // double-charge (the read-then-write count was TOCTOU-racy). Invariant:
+  // operationCount == count of non-error user messages. Decremented on any
+  // failure path that returns before the message pair is saved; reset to 0 when
+  // messages are cleared. Backfilled for pre-existing projects.
+  operationCount Int    @default(0)
+  // One dashboard preview per project: a canvas snapshot captured client-side
+  // on first generation and uploaded to Cloudinary. `thumbnail` is the delivery
+  // URL; `thumbnailPublicId` is kept for cleanup on overwrite/delete. Null until
+  // the first successful generation captures one (older/empty projects show a
+  // placeholder).
+  thumbnail          String?
+  thumbnailPublicId  String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  // Compound index also serves userId-equality via its prefix; a standalone
+  // @@index([userId]) would just be redundant write amplification.
+  @@index([userId, createdAt])
+}
+
+model Frame {
+  id        String   @id @default(cuid()) @map("_id")
+  title     String?
+  // Full-resolution image. For frames stored in Cloudinary this is the secure
+  // delivery URL; legacy frames created before the migration hold an inline
+  // `data:image/png;base64,...` URL (still rendered/edited transparently).
+  imageUrl  String
+  // Cloudinary public id for the full-res asset, used to delete it on
+  // edit-overwrite and project/frame deletion. Null for legacy inline frames.
+  publicId  String?
+  // Responses API multi-turn refs. imageCallId is the `image_generation_call`
+  // id from the last generation/edit; responseId is its parent Response id.
+  // Both drive native id-chained edits (previous_response_id + call id). Null
+  // for legacy frames and after OpenAI's server-side state expires (~30 days),
+  // in which case the edit path falls back to re-sending the frame's pixels.
+  imageCallId String?
+  responseId  String?
+  projectId String   @db.ObjectId
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  x         Float    @default(0)
+  y         Float    @default(0)
+  displayW  Float?
+  displayH  Float?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([projectId])
+}
+
+// ─── Chat message history ─────────────────────────────────────────────────────
+// One row per chat turn. Kept lean — content only, no image blobs.
+// The canvas context loads the last MAX_HISTORY_MESSAGES on project open
+// and appends new ones after each generation.
+
+model Message {
+  id        String      @id @default(auto()) @map("_id") @db.ObjectId
+  projectId String      @db.ObjectId
+  project   Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  role      MessageRole
+  content   String
+  // Optional link to the frame this message produced
+  frameId   String?
+  // Whether this was an error message (not sent to model)
+  isError   Boolean     @default(false)
+  createdAt DateTime    @default(now())
+
+  @@index([projectId, createdAt])
+  @@index([projectId, role, isError])
 }

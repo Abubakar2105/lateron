@@ -41,3 +41,13 @@ yarn-error.log*
 next-env.d.ts
 
 /lib/generated/prisma
+
+# claude code (machine-local settings/state; a shared settings.json can still be committed)
+.claude/settings.local.json
+.claude/*.local.json
+
+# local logs & audit artifacts
+*.log
+.cloudflared.log
+.next-dev.log
+.audit/

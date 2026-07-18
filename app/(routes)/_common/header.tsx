@@ -1,116 +1,193 @@
 "use client";
-import Logo from "@/components/logo";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+
 import { cn } from "@/lib/utils";
+import { ArrowLeftIcon, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useKindeBrowserClient } from "@kinde-oss/kinde-auth-nextjs";
-import { LoginLink, LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
-import { LogOutIcon, MoonIcon, SunIcon, Settings, CreditCard, Bell } from "lucide-react";
-import { useTheme } from "next-themes";
-import Link from "next/link";
-import React from "react";
+import { LoginLink, RegisterLink, LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
 
-const Header = () => {
-    const { theme, setTheme } = useTheme()
-    const { user } = useKindeBrowserClient();
-    const isDark = theme === 'dark';
+const Header = ({
+  projectName,
+  isAuthenticated: isAuthenticatedProp,
+}: {
+  projectName?: string;
+  // Auth is known server-side at both call sites (the landing route redirects
+  // authed users away; the project route is behind auth), so it's passed in as
+  // a prop. That skips the client Kinde round-trip and its skeleton flash on
+  // first paint (App M1). The client hook stays as a fallback for any caller
+  // that doesn't pass it.
+  isAuthenticated?: boolean;
+}) => {
+  const router = useRouter();
+  const client = useKindeBrowserClient();
+  const authKnown = isAuthenticatedProp !== undefined;
+  const isAuthenticated = authKnown ? isAuthenticatedProp : client.isAuthenticated;
+  // When auth is supplied by the server, there's nothing to wait for.
+  const isLoading = authKnown ? false : client.isLoading;
+  const isProjectPage = !!projectName;
+  const [mobileOpen, setMobileOpen] = useState(false);
 
-    const navItems = [
-        { href: "/", label: "Home", active: true },
-        { href: "/templates", label: "Templates", active: false },
-        { href: "/gallery", label: "Gallery", active: false },
-        { href: "/pricing", label: "Pricing", active: false },
-    ]
+  return (
+    <nav className="sticky top-0 z-50 flex items-center justify-between px-6 md:px-12 py-5.5 border-b border-[#2A2A2A] bg-[rgba(10,10,10,0.6)] backdrop-blur-md">
 
-    return (
-        <div className="sticky top-0 right-0 left-0 z-50">
-            <header className="h-14 border-b border-[#161616] bg-[#0a0a0a]/90 backdrop-blur-md">
-                <div className="w-full max-w-5xl mx-auto px-6 flex items-center justify-between h-full">
-                    <Logo />
-
-                    <div className="hidden flex-1 items-center justify-center gap-0.5 md:flex">
-                        {navItems.map((item) => (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                className={cn(
-                                    "px-3 py-1.5 text-sm font-medium rounded-md transition-all",
-                                    item.active
-                                        ? "text-white bg-[#161616]"
-                                        : "text-[#555555] hover:text-[#888888] hover:bg-[#111111]"
-                                )}
-                            >
-                                {item.label}
-                            </Link>
-                        ))}
-                    </div>
-
-                    <div className="flex items-center justify-end gap-1">
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="relative rounded-md h-8 w-8 text-[#444444] hover:text-[#888888] hover:bg-[#111111] transition-colors"
-                            onClick={() => setTheme(isDark ? "light" : "dark")}
-                        >
-                            <SunIcon className={cn("absolute h-4 w-4 transition-all", isDark ? "scale-100 opacity-100" : "scale-0 opacity-0")} />
-                            <MoonIcon className={cn("absolute h-4 w-4 transition-all", !isDark ? "scale-100 opacity-100" : "scale-0 opacity-0")} />
-                        </Button>
-
-                        {user ? (
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <button className="relative ml-1 group">
-                                        <Avatar className="h-8 w-8 shrink-0 rounded-md border border-[#222222] group-hover:border-[#444444] transition-colors">
-                                            <AvatarImage src={user?.picture || ""} alt={user?.given_name || ""} />
-                                            <AvatarFallback className="rounded-md bg-[#161616] text-[#777777] text-xs font-medium">
-                                                {user?.given_name?.charAt(0)}{user?.family_name?.charAt(0)}
-                                            </AvatarFallback>
-                                        </Avatar>
-                                        <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 bg-emerald-500 border-2 border-[#0a0a0a] rounded-full" />
-                                    </button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent className="w-56 bg-[#111111] border-[#222222] text-white" align="end">
-                                    <DropdownMenuLabel className="text-[#555555] font-normal pb-3">
-                                        <div className="flex flex-col gap-1">
-                                            <span className="text-white font-medium text-sm">{user?.given_name} {user?.family_name}</span>
-                                            <span className="text-xs">{user?.email}</span>
-                                        </div>
-                                    </DropdownMenuLabel>
-                                    <DropdownMenuSeparator className="bg-[#1a1a1a]" />
-                                    <DropdownMenuItem className="text-[#777777] hover:text-white hover:bg-[#1a1a1a] focus:bg-[#1a1a1a] cursor-pointer gap-2">
-                                        <Settings className="w-3.5 h-3.5" />
-                                        <span className="text-sm">Settings</span>
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem className="text-[#777777] hover:text-white hover:bg-[#1a1a1a] focus:bg-[#1a1a1a] cursor-pointer gap-2">
-                                        <CreditCard className="w-3.5 h-3.5" />
-                                        <span className="text-sm">Billing</span>
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem className="text-[#777777] hover:text-white hover:bg-[#1a1a1a] focus:bg-[#1a1a1a] cursor-pointer gap-2">
-                                        <Bell className="w-3.5 h-3.5" />
-                                        <span className="text-sm">Notifications</span>
-                                    </DropdownMenuItem>
-                                    <DropdownMenuSeparator className="bg-[#1a1a1a]" />
-                                    <DropdownMenuItem className="text-[#777777] hover:text-white hover:bg-[#1a1a1a] focus:bg-[#1a1a1a] cursor-pointer gap-2">
-                                        <LogoutLink className="w-full flex items-center gap-2">
-                                            <LogOutIcon className="w-3.5 h-3.5" />
-                                            <span className="text-sm">Sign out</span>
-                                        </LogoutLink>
-                                    </DropdownMenuItem>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                        ) : (
-                            <LoginLink>
-                                <Button className="rounded-md px-4 h-8 bg-white text-black hover:bg-[#e8e8e8] font-medium text-sm transition-colors ml-1">
-                                    Sign in
-                                </Button>
-                            </LoginLink>
-                        )}
-                    </div>
-                </div>
-            </header>
+      {/* ── Left: Logo & Back Button ── */}
+      <div className="flex items-center gap-2.5 font-semibold text-[15px] tracking-[-0.01em]">
+        {isProjectPage && (
+          <button
+            onClick={() => router.back()}
+            className="mr-2 p-1.5 rounded-md text-[#A8A8A8] hover:text-[#FAFAFA] hover:bg-[rgba(255,255,255,0.05)] transition-colors cursor-pointer bg-transparent border-none"
+          >
+            <ArrowLeftIcon className="size-4" />
+          </button>
+        )}
+        <div className="w-6 h-6 bg-[#FFB800] rounded-md grid place-items-center font-mono font-bold text-[13px] text-[#0A0A0A]">
+          L
         </div>
-    )
-}
+        <span>Lateron<span className="text-[#FFB800]"> . </span>AI</span>
+      </div>
+      
+      {/* ── Center: Nav Links (landing only — these anchors don't exist on project pages) ── */}
+      {!isProjectPage && (
+      <div className="hidden md:flex items-center gap-9 text-[13px] text-[#A8A8A8]">
+        {[
+          { label: 'Home', href: '/' },
+          { label: 'Gallery', href: '#gallery' },
+          { label: 'Pricing', href: '#pricing' },
+        ].map((item) => (
+          <a
+            key={item.label}
+            href={item.href}
+            className="relative transition-colors hover:text-[#FAFAFA] bg-transparent border-none cursor-pointer font-sans p-0"
+          >
+            {item.label}
+          </a>
+        ))}
+      </div>
+      )}
+
+      {/* ── Right: Auth States (desktop) ── */}
+      <div className="hidden md:flex items-center gap-3">
+        {isLoading ? (
+          <div className="flex items-center gap-3">
+            <div className="h-[37px] w-[80px] rounded-full bg-zinc-800 animate-pulse" />
+            <div className="h-[37px] w-[130px] rounded-full bg-zinc-800 animate-pulse" />
+          </div>
+        ) : isAuthenticated ? (
+          <>
+            {!isProjectPage && (
+              <button
+                onClick={() => router.push("/dashboard")}
+                className="font-sans text-[13px] font-medium px-4 py-[9px] rounded-full border-none cursor-pointer transition-colors bg-transparent text-[#A8A8A8] hover:text-[#FAFAFA] flex items-center gap-1.5"
+              >
+                <LayoutDashboard className="size-3.5" />
+                Dashboard
+              </button>
+            )}
+
+            <LogoutLink>
+              <button className="font-sans text-[13px] font-medium px-4 py-[9px] rounded-full border-none cursor-pointer transition-colors bg-transparent text-[#A8A8A8] hover:text-red-400 flex items-center gap-1.5">
+                <LogOut className="size-3.5" />
+                Log out
+              </button>
+            </LogoutLink>
+          </>
+        ) : (
+          <>
+            <LoginLink>
+              <button className="font-sans text-[13px] font-medium px-4 py-[9px] rounded-full border-none cursor-pointer transition-colors bg-transparent text-[#A8A8A8] hover:text-[#FAFAFA]">
+                Sign in
+              </button>
+            </LoginLink>
+
+            <RegisterLink>
+              <button className="font-sans text-[13px] font-semibold px-4 py-[9px] rounded-full border-none cursor-pointer transition-all hover:-translate-y-0.5 bg-[#FFB800] text-[#0A0A0A] flex items-center gap-1.5">
+                Start designing
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+            </RegisterLink>
+          </>
+        )}
+      </div>
+
+      {/* ── Mobile: Hamburger toggle ── */}
+      <button
+        onClick={() => setMobileOpen((v) => !v)}
+        aria-label={mobileOpen ? "Close menu" : "Open menu"}
+        aria-expanded={mobileOpen}
+        className="md:hidden p-2 -mr-2 rounded-md text-[#A8A8A8] hover:text-[#FAFAFA] hover:bg-[rgba(255,255,255,0.05)] transition-colors bg-transparent border-none cursor-pointer"
+      >
+        {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+      </button>
+
+      {/* ── Mobile: Dropdown panel ── */}
+      {mobileOpen && (
+        <div className="md:hidden absolute top-full left-0 right-0 border-b border-[#2A2A2A] bg-[rgba(10,10,10,0.95)] backdrop-blur-md px-6 py-5 flex flex-col gap-1">
+          {!isProjectPage &&
+            [
+              { label: "Home", href: "/" },
+              { label: "Gallery", href: "#gallery" },
+              { label: "Pricing", href: "#pricing" },
+            ].map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className="py-2.5 text-[15px] text-[#A8A8A8] hover:text-[#FAFAFA] transition-colors border-none bg-transparent"
+              >
+                {item.label}
+              </a>
+            ))}
+
+          <div className="h-px bg-[#2A2A2A] my-3" />
+
+          {isLoading ? (
+            <div className="flex flex-col gap-2">
+              <div className="h-[42px] w-full rounded-full bg-zinc-800 animate-pulse" />
+              <div className="h-[42px] w-full rounded-full bg-zinc-800 animate-pulse" />
+            </div>
+          ) : isAuthenticated ? (
+            <>
+              {!isProjectPage && (
+                <button
+                  onClick={() => {
+                    setMobileOpen(false);
+                    router.push("/dashboard");
+                  }}
+                  className="w-full font-sans text-[14px] font-medium px-4 py-3 rounded-full border border-[#2A2A2A] cursor-pointer transition-colors bg-transparent text-[#FAFAFA] flex items-center justify-center gap-2"
+                >
+                  <LayoutDashboard className="size-4" />
+                  Dashboard
+                </button>
+              )}
+
+              <LogoutLink className="w-full">
+                <button className="w-full font-sans text-[14px] font-medium px-4 py-3 rounded-full border border-[#2A2A2A] cursor-pointer transition-colors bg-transparent text-[#A8A8A8] hover:text-red-400 flex items-center justify-center gap-2">
+                  <LogOut className="size-4" />
+                  Log out
+                </button>
+              </LogoutLink>
+            </>
+          ) : (
+            <>
+              <LoginLink className="w-full">
+                <button className="w-full font-sans text-[14px] font-medium px-4 py-3 rounded-full border border-[#2A2A2A] cursor-pointer transition-colors bg-transparent text-[#FAFAFA]">
+                  Sign in
+                </button>
+              </LoginLink>
+
+              <RegisterLink className="w-full">
+                <button className="w-full font-sans text-[14px] font-semibold px-4 py-3 rounded-full border-none cursor-pointer transition-all bg-[#FFB800] text-[#0A0A0A] flex items-center justify-center gap-2">
+                  Start designing
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+              </RegisterLink>
+            </>
+          )}
+        </div>
+      )}
+    </nav>
+  );
+};
 
 export default Header;
