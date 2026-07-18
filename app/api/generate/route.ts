@@ -28,7 +28,10 @@ import OpenAI, { RateLimitError } from "openai";
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
-  timeout: 320_000,
+  // Kept under the 300s Vercel function limit so a slow generation times out
+  // through our catch/refund path rather than being hard-killed by the platform
+  // (which would leave the credit deducted with no refund).
+  timeout: 290_000,
   maxRetries: 0,
   baseURL:"https://example.invalid"
 });
@@ -41,7 +44,9 @@ const openai = new OpenAI({
 const IMAGE_MODEL = "gpt-image-2";
 const IMAGE_SIZE = "1024x1024";
 
-export const maxDuration = 600;
+// Hobby plan caps serverless functions at 300s. Keep at the max so long image
+// generations have as much headroom as the plan allows.
+export const maxDuration = 300;
 export const runtime = "nodejs";
 
 
