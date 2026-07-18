@@ -41,11 +41,20 @@ export const metadata: Metadata = {
     description:
       "Describe your vision in plain text and Lateron generates high-fidelity, ready-to-share UI mockups in seconds.",
     type: "website",
+    images: [
+      {
+        url: "/opengraph-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Lateron — AI design agent",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Lateron — AI design agent",
     description: "Generate high-fidelity UI mockups from a text prompt.",
+    images: ["/opengraph-image.png"],
   },
 };
 

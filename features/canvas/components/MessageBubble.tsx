@@ -29,7 +29,7 @@ function MessageBubble({ message }: { message: any }) {
               <span className="text-red-500 text-[10px] font-bold">!</span>
             ) : (
               <img
-                src="/dooodle.webp"
+                src="/dooodle.avif"
                 alt=""
                 className="size-full object-contain select-none"
                 draggable={false}

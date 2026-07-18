@@ -23,7 +23,7 @@ const ChatHeader = memo(function ChatHeader({
       <div className="flex items-center gap-2.5">
         <div className="size-8 rounded-lg bg-[#000000] border border-[#2A2A2A] grid place-items-center shrink-0 overflow-hidden">
           <img
-            src="/dooodle.webp"
+            src="/dooodle.avif"
             alt=""
             className="size-5 object-contain select-none opacity-70"
             draggable={false}

@@ -208,7 +208,7 @@ export default function ChatPanel({ projectId }: { projectId: string }) {
 
         {!messagesLoading && messages.length === 0 && (
           <div className="h-full flex flex-col items-center justify-center gap-4 px-4">
-            <img src="/dooodle.webp" alt="" className="w-48 h-48 object-contain opacity-50 select-none" draggable={false} />
+            <img src="/dooodle.avif" alt="" className="w-48 h-48 object-contain opacity-50 select-none" draggable={false} />
             <div className="text-center">
               <p className="text-xs font-medium text-[#FAFAFA]">Start designing</p>
               <p className="text-[11px] text-[#71717A] mt-1.5 leading-relaxed max-w-[240px] mx-auto">
