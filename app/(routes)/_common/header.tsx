@@ -86,7 +86,7 @@ const Header = ({
             )}
 
             <LogoutLink>
-              <button className="font-sans text-[13px] font-medium px-4 py-[9px] rounded-full border-none cursor-pointer transition-colors bg-transparent text-[#A8A8A8] hover:text-red-400 flex items-center gap-1.5">
+              <button  className="font-sans text-[13px] font-medium px-4 py-[9px] rounded-full border-none cursor-pointer transition-colors bg-transparent text-[#A8A8A8] hover:text-red-400 flex items-center gap-1.5">
                 <LogOut className="size-3.5" />
                 Log out
               </button>
@@ -95,13 +95,13 @@ const Header = ({
         ) : (
           <>
             <LoginLink>
-              <button className="font-sans text-[13px] font-medium px-4 py-[9px] rounded-full border-none cursor-pointer transition-colors bg-transparent text-[#A8A8A8] hover:text-[#FAFAFA]">
+              <button data-umami-event="signin-click" className="font-sans text-[13px] font-medium px-4 py-[9px] rounded-full border-none cursor-pointer transition-colors bg-transparent text-[#A8A8A8] hover:text-[#FAFAFA]">
                 Sign in
               </button>
             </LoginLink>
 
             <RegisterLink>
-              <button className="font-sans text-[13px] font-semibold px-4 py-[9px] rounded-full border-none cursor-pointer transition-all hover:-translate-y-0.5 bg-[#FFB800] text-[#0A0A0A] flex items-center gap-1.5">
+              <button data-umami-event="signup-click" className="font-sans text-[13px] font-semibold px-4 py-[9px] rounded-full border-none cursor-pointer transition-all hover:-translate-y-0.5 bg-[#FFB800] text-[#0A0A0A] flex items-center gap-1.5">
                 Start designing
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
               </button>
@@ -171,13 +171,13 @@ const Header = ({
           ) : (
             <>
               <LoginLink className="w-full">
-                <button className="w-full font-sans text-[14px] font-medium px-4 py-3 rounded-full border border-[#2A2A2A] cursor-pointer transition-colors bg-transparent text-[#FAFAFA]">
+                <button data-umami-event="mobile-signin-click" className="w-full font-sans text-[14px] font-medium px-4 py-3 rounded-full border border-[#2A2A2A] cursor-pointer transition-colors bg-transparent text-[#FAFAFA]">
                   Sign in
                 </button>
               </LoginLink>
 
               <RegisterLink className="w-full">
-                <button className="w-full font-sans text-[14px] font-semibold px-4 py-3 rounded-full border-none cursor-pointer transition-all bg-[#FFB800] text-[#0A0A0A] flex items-center justify-center gap-2">
+                <button data-umami-event="mobile-signup-click" className="w-full font-sans text-[14px] font-semibold px-4 py-3 rounded-full border-none cursor-pointer transition-all bg-[#FFB800] text-[#0A0A0A] flex items-center justify-center gap-2">
                   Start designing
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                 </button>

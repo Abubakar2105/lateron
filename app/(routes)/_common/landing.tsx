@@ -300,7 +300,7 @@ export default function Landing() {
               Perfect for individual designers and freelancers who need high-quality mockups on demand.
             </p>
             <RegisterLink className="block mb-8">
-              <button className="w-full font-sans text-[13px] font-semibold px-4 py-[11px] rounded-[12px] border-none cursor-pointer transition-all hover:-translate-y-0.5 bg-transparent text-[#FFB800] border border-[#FFB800] hover:bg-[rgba(255,184,0,0.08)]">
+              <button data-umami-event="pro-plan-click-landingPage" className="w-full font-sans text-[13px] font-semibold px-4 py-[11px] rounded-[12px] border-none cursor-pointer transition-all hover:-translate-y-0.5 bg-transparent text-[#FFB800] border border-[#FFB800] hover:bg-[rgba(255,184,0,0.08)]">
                 Get started with Pro
               </button>
             </RegisterLink>
@@ -333,7 +333,7 @@ export default function Landing() {
               For design teams and agencies that need unlimited access and premium features.
             </p>
             <RegisterLink className="block mb-8">
-              <button className="w-full font-sans text-[13px] font-semibold px-4 py-[11px] rounded-[12px] border-none cursor-pointer transition-all hover:-translate-y-0.5 bg-[#FFB800] text-[#0A0A0A] shadow-[0_4px_16px_-4px_rgba(255,184,0,0.35)]">
+              <button data-umami-event="ultimate-plan-click-landingPage" className="w-full font-sans text-[13px] font-semibold px-4 py-[11px] rounded-[12px] border-none cursor-pointer transition-all hover:-translate-y-0.5 bg-[#FFB800] text-[#0A0A0A] shadow-[0_4px_16px_-4px_rgba(255,184,0,0.35)]">
                 Get started with Ultimate
               </button>
             </RegisterLink>
@@ -367,7 +367,7 @@ export default function Landing() {
           </p>
           <div className="flex gap-3 items-center relative">
             <RegisterLink>
-              <button className="font-sans text-[13px] font-semibold px-4 py-[9px] rounded-full border-none cursor-pointer transition-all hover:-translate-y-0.5 bg-[#0A0A0A] text-[#FFB800] shadow-[0_0_0_1px_#0A0A0A,0_8px_24px_-8px_rgba(0,0,0,0.3)] hover:shadow-[0_0_0_1px_#0A0A0A,0_12px_28px_-6px_rgba(0,0,0,0.4)] flex items-center gap-1.5">
+              <button data-umami-event="cta-register" className="font-sans text-[13px] font-semibold px-4 py-[9px] rounded-full border-none cursor-pointer transition-all hover:-translate-y-0.5 bg-[#0A0A0A] text-[#FFB800] shadow-[0_0_0_1px_#0A0A0A,0_8px_24px_-8px_rgba(0,0,0,0.3)] hover:shadow-[0_0_0_1px_#0A0A0A,0_12px_28px_-6px_rgba(0,0,0,0.4)] flex items-center gap-1.5">
                 Get started
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
               </button>

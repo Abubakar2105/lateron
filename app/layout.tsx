@@ -5,7 +5,8 @@ import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "sonner";
 import { QueryProvider } from "@/context/query-provider";
-
+import  {Analytics} from "@vercel/analytics/next"
+import Script from 'next/script';
 // Both fonts are loaded as variable fonts (one font file each spanning the full
 // weight range) with `display:'swap'` so text paints immediately in a fallback
 // and swaps when the webfont arrives — no invisible-text (FOIT) delay on first
@@ -56,6 +57,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={cn("font-sans", geist.variable)} suppressHydrationWarning>
       <body className={cn(jostSans.variable, "antialiased")}>
+        <Script
+          src="https://cloud.umami.is/script.js"
+          data-website-id="ce5c402d-ae5f-45b3-b480-c7386667eab8"
+          strategy="afterInteractive"
+        />
         <QueryProvider>
         <ThemeProvider
             attribute="class"
@@ -65,6 +71,7 @@ export default function RootLayout({
             >
             {children}
             <Toaster richColors position="bottom-center" />
+            <Analytics/>
           </ThemeProvider>
             </QueryProvider>  
           </body>

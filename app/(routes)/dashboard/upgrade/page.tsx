@@ -325,9 +325,9 @@ export default function BillingPage() {
                     </div>
                   ) : (
                     <button
+                      data-umami-event="checkout-click"
                       onClick={() => {
-                        // Polar checkout is a GET redirect handler; the server
-                        // pins the customer identity from the Kinde session.
+                        
                         window.location.href = `/api/checkout?plan=${plan.id}`;
                       }}
                       className="w-full py-3 rounded-full text-[13px] font-semibold bg-[#FFB800] text-[#0A0A0A] hover:bg-[#FFB800]/90 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-[0_4px_16px_-4px_rgba(255,184,0,0.35)] hover:shadow-[0_6px_20px_-4px_rgba(255,184,0,0.5)]"
