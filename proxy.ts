@@ -22,7 +22,18 @@ export default withAuth({
   //    pages (/alternatives/[slug]). As a startsWith prefix this covers every
   //    slug. Must be public or the login redirect makes them uncrawlable,
   //    defeating the whole point of the pages.
-  publicPaths: ["/", "/alternatives", "/api/webhook", "/api/health"],
+  //  - /sitemap.xml, /robots.txt: crawler-facing metadata routes. They aren't
+  //    excluded by the matcher's extension list (which omits xml/txt), so they
+  //    pass through withAuth and must be whitelisted or the login redirect
+  //    makes them unreachable by crawlers.
+  publicPaths: [
+    "/",
+    "/alternatives",
+    "/api/webhook",
+    "/api/health",
+    "/sitemap.xml",
+    "/robots.txt",
+  ],
 });
 
 export const config = {
