@@ -11,6 +11,8 @@ import NewProjectCard from "@/features/project/components/new-project-card";
 import CreateProjectModal from "@/features/project/components/create-project-modal";
 import { SkeletonGrid } from "@/features/project/components/skeleton-cards";
 import { claimPendingPrompt, setProjectDraft } from "@/features/project/lib/pending-prompt";
+import { claimPendingPlan } from "@/features/credits/lib/pending-plan";
+import { trackEvent } from "@/lib/umami";
 
 interface Project { id: string; name: string; createdAt: string; thumbnail: string | null; screenCount: number }
 
@@ -66,6 +68,31 @@ export default function ProjectsPage() {
   const claimingRef = useRef(false);
   useEffect(() => {
     if (claimingRef.current) return;
+
+    // A visitor who clicked a landing pricing button ("Get started with
+    // Pro/Ultimate") was sent through signup with that plan stashed. Claim it
+    // and go straight to Polar checkout — this is the paid intent they
+    // expressed, so it takes priority over any pending prompt. Claim semantics
+    // clear it, so a refresh can't re-trigger checkout.
+    const plan = claimPendingPlan();
+
+    // The arrival signal for the whole funnel: fired once when a visitor
+    // actually lands on the dashboard. Compare its count against the landing
+    // click events — if clicks fire but this doesn't, they dropped at the Kinde
+    // signup wall (never made it back). `intent` records what carried them
+    // here: a plan (headed to checkout), a prompt, or neither.
+    trackEvent("dashboard-arrival", {
+      intent: plan ? "plan" : "other",
+      ...(plan ? { plan } : {}),
+    });
+
+    if (plan) {
+      claimingRef.current = true;
+      trackEvent("checkout-redirect", { plan });
+      window.location.href = `/api/checkout?plan=${plan}`;
+      return;
+    }
+
     const pending = claimPendingPrompt();
     if (!pending) return;
     claimingRef.current = true;

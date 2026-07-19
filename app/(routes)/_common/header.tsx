@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useKindeBrowserClient } from "@kinde-oss/kinde-auth-nextjs";
 import { LoginLink, RegisterLink, LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
+import { trackEvent } from "@/lib/umami";
 
 const Header = ({
   projectName,
@@ -58,6 +59,9 @@ const Header = ({
           <a
             key={item.label}
             href={item.href}
+            // Which nav links draw interest — "Pricing" clicks are an intent
+            // signal worth separating from Home/Gallery.
+            onClick={() => trackEvent("nav-link-click", { label: item.label })}
             className="relative transition-colors hover:text-[#FAFAFA] bg-transparent border-none cursor-pointer font-sans p-0"
           >
             {item.label}
@@ -112,7 +116,13 @@ const Header = ({
 
       {/* ── Mobile: Hamburger toggle ── */}
       <button
-        onClick={() => setMobileOpen((v) => !v)}
+        onClick={() => {
+          setMobileOpen((v) => {
+            // Fire only on open, not on close — measures mobile menu engagement.
+            if (!v) trackEvent("mobile-menu-open");
+            return !v;
+          });
+        }}
         aria-label={mobileOpen ? "Close menu" : "Open menu"}
         aria-expanded={mobileOpen}
         className="md:hidden p-2 -mr-2 rounded-md text-[#A8A8A8] hover:text-[#FAFAFA] hover:bg-[rgba(255,255,255,0.05)] transition-colors bg-transparent border-none cursor-pointer"
@@ -132,7 +142,10 @@ const Header = ({
               <a
                 key={item.label}
                 href={item.href}
-                onClick={() => setMobileOpen(false)}
+                onClick={() => {
+                  trackEvent("nav-link-click", { label: item.label, mobile: true });
+                  setMobileOpen(false);
+                }}
                 className="py-2.5 text-[15px] text-[#A8A8A8] hover:text-[#FAFAFA] transition-colors border-none bg-transparent"
               >
                 {item.label}

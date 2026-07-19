@@ -10,17 +10,36 @@
  * pending-prompt.ts and the dashboard claim handler.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { LoginLink } from "@kinde-oss/kinde-auth-nextjs/components";
 import { setPendingPrompt } from "@/features/project/lib/pending-prompt";
+import { trackEvent } from "@/lib/umami";
 
 export default function LandingPromptBox() {
   const [prompt, setPrompt] = useState("");
   const trimmed = prompt.trim();
+  // Fire "started typing" only once per visit, not on every keystroke.
+  const engagedRef = useRef(false);
+
+  // The hero prompt box is the primary CTA. Track two moments the declarative
+  // data-umami-event can't: first engagement (did they even try?) and the
+  // Generate click with whether a prompt was actually written — an empty-prompt
+  // Generate is a very different signal from an intent-rich one.
+  const handleChange = (value: string) => {
+    setPrompt(value);
+    if (!engagedRef.current && value.trim().length > 0) {
+      engagedRef.current = true;
+      trackEvent("hero-prompt-focus");
+    }
+  };
 
   // Persist before the login navigation fires. LoginLink performs a full
   // redirect to Kinde, so we must stash synchronously in the click handler.
   const stash = () => {
+    trackEvent("hero-generate-click", {
+      hasPrompt: trimmed.length > 0,
+      promptLength: trimmed.length,
+    });
     if (trimmed) setPendingPrompt(trimmed);
   };
 
@@ -29,7 +48,7 @@ export default function LandingPromptBox() {
       <textarea
         autoFocus
         value={prompt}
-        onChange={(e) => setPrompt(e.target.value)}
+        onChange={(e) => handleChange(e.target.value)}
         maxLength={2000}
         className="w-full bg-transparent border-none text-[#FAFAFA] font-sans text-[15px] leading-[1.5] resize-none px-2 py-1.5 min-h-20 outline-none placeholder:text-[#5C5C5C]"
         placeholder="a fitness app for runners — dark mode, pink accents, and a social feed..."

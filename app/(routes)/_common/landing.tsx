@@ -7,7 +7,9 @@ import Image from 'next/image';
 import { RegisterLink } from '@kinde-oss/kinde-auth-nextjs/components';
 import Header from './header';
 import LandingPromptBox from './landing-prompt-box';
+import PlanCta from './plan-cta';
 import Reveal from './reveal';
+import TrackView from './track-view';
 
 // Single source of truth for the FAQ. The visible <section> below and the
 // FAQPage JSON-LD are both generated from this array so they can never drift —
@@ -315,6 +317,9 @@ export default function Landing() {
 
       {/* Pricing Section */}
       <section id="pricing" className="relative z-[2] scroll-mt-24 px-5 sm:px-8 md:px-12 py-14 sm:py-20 max-w-[1480px] mx-auto">
+        {/* Fires once when pricing scrolls into view — tells "reached pricing"
+            apart from "never saw it", which reframes any low plan-click rate. */}
+        <TrackView event="pricing-section-view" />
         <Reveal className="flex justify-between items-end mb-12 flex-wrap gap-6">
           <div>
             <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#FFB800] mb-4 flex items-center gap-2 before:content-['→'] before:text-[#FFB800]">
@@ -341,11 +346,12 @@ export default function Landing() {
             <p className="text-sm text-[#A8A8A8] leading-[1.5] mb-8 max-w-[320px]">
               Perfect for individual designers and freelancers who need high-quality mockups on demand.
             </p>
-            <RegisterLink className="block mb-8">
-              <button data-umami-event="pro-plan-click-landingPage" className="w-full font-sans text-[13px] font-semibold px-4 py-[11px] rounded-[12px] border-none cursor-pointer transition-all hover:-translate-y-0.5 bg-transparent text-[#FFB800] border border-[#FFB800] hover:bg-[rgba(255,184,0,0.08)]">
-                Get started with Pro
-              </button>
-            </RegisterLink>
+            <PlanCta
+              plan="PRO"
+              label="Get started with Pro"
+              umamiEvent="pro-plan-click-landingPage"
+              className="w-full font-sans text-[13px] font-semibold px-4 py-[11px] rounded-[12px] border-none cursor-pointer transition-all hover:-translate-y-0.5 bg-transparent text-[#FFB800] border border-[#FFB800] hover:bg-[rgba(255,184,0,0.08)]"
+            />
             <div className="space-y-3">
               {[
               "50 generation credits per month",
@@ -374,11 +380,12 @@ export default function Landing() {
             <p className="text-sm text-[#A8A8A8] leading-[1.5] mb-8 max-w-[320px]">
               For design teams and agencies that need unlimited access and premium features.
             </p>
-            <RegisterLink className="block mb-8">
-              <button data-umami-event="ultimate-plan-click-landingPage" className="w-full font-sans text-[13px] font-semibold px-4 py-[11px] rounded-[12px] border-none cursor-pointer transition-all hover:-translate-y-0.5 bg-[#FFB800] text-[#0A0A0A] shadow-[0_4px_16px_-4px_rgba(255,184,0,0.35)]">
-                Get started with Ultimate
-              </button>
-            </RegisterLink>
+            <PlanCta
+              plan="ULTIMATE"
+              label="Get started with Ultimate"
+              umamiEvent="ultimate-plan-click-landingPage"
+              className="w-full font-sans text-[13px] font-semibold px-4 py-[11px] rounded-[12px] border-none cursor-pointer transition-all hover:-translate-y-0.5 bg-[#FFB800] text-[#0A0A0A] shadow-[0_4px_16px_-4px_rgba(255,184,0,0.35)]"
+            />
             <div className="space-y-3">
               {[
                   "200 generation credits per month",
