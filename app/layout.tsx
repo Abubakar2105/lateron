@@ -40,10 +40,11 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
-  // Google Search Console ownership verification. Next injects this as the
-  // `google-site-verification` meta tag into <head>.
+  // Search engine ownership verification. Next injects these as
+  // `google-site-verification` and `yandex-verification` meta tags into <head>.
   verification: {
     google: "MroX9Sseih8sS5KwSjGgTcwNznoK8xAc-tbST_FWz6w",
+    yandex: "d4df7f022e952460",
   },
   robots: {
     index: true,
