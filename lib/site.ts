@@ -1,0 +1,43 @@
+/**
+ * lib/site.ts
+ *
+ * Single source of truth for the canonical site origin and static site
+ * metadata. Shared by the root layout (OG/Twitter absolute URLs, canonical),
+ * `app/sitemap.ts`, and `app/robots.ts` so they can never disagree on the
+ * origin — a mismatch there quietly breaks canonical tags and sitemap URLs.
+ */
+
+/**
+ * Resolve the canonical site origin. Prefer an explicit NEXT_PUBLIC_SITE_URL,
+ * then Vercel's per-deployment host, and only fall back to localhost in
+ * development — so production metadata never points at localhost when the env
+ * var is missing on a preview/prod deploy. Returned without a trailing slash.
+ */
+export function getSiteUrl(): string {
+  const raw =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "") ||
+    "http://localhost:3000";
+  return raw.replace(/\/$/, "");
+}
+
+export const SITE_NAME = "Lateron";
+
+// Real content-modified dates (ISO yyyy-mm-dd), used for sitemap `lastModified`
+// and visible "last updated" stamps. Stamping every build with `new Date()`
+// lies to crawlers — it marks unchanged pages as freshly modified, a signal
+// they learn to distrust. Bump the relevant entry only when that page's actual
+// content changes. `default` covers pages without a specific entry.
+export const CONTENT_UPDATED: Record<string, string> & { default: string } = {
+  default: "2026-07-19",
+  "/": "2026-07-19",
+  "/alternatives": "2026-07-19",
+};
+
+/** Resolve the content-updated date for a path, falling back to `default`. */
+export function contentUpdated(path: string): string {
+  return CONTENT_UPDATED[path] ?? CONTENT_UPDATED.default;
+}
+
+export const SITE_DESCRIPTION =
+  "Describe your vision in plain text and Lateron generates high-fidelity, ready-to-share UI mockups in seconds.";

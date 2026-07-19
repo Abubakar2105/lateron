@@ -18,7 +18,11 @@ export default withAuth({
   //  - /api/webhook/polar: authenticated by Polar's signature (POLAR_WEBHOOK_SECRET),
   //    which is stronger than a session cookie for a machine caller.
   //  - /api/health: a public liveness probe by design.
-  publicPaths: ["/", "/api/webhook", "/api/health"],
+  //  - /alternatives: the public SEO/GEO comparison hub + its per-competitor
+  //    pages (/alternatives/[slug]). As a startsWith prefix this covers every
+  //    slug. Must be public or the login redirect makes them uncrawlable,
+  //    defeating the whole point of the pages.
+  publicPaths: ["/", "/alternatives", "/api/webhook", "/api/health"],
 });
 
 export const config = {

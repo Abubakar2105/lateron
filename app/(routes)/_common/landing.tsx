@@ -3,10 +3,41 @@
 // and crawlable SEO. The interactive Header is a Client Component child, which
 // a Server Component can render directly.
 import ReactDOM from 'react-dom';
+import Image from 'next/image';
 import { RegisterLink } from '@kinde-oss/kinde-auth-nextjs/components';
 import Header from './header';
 import LandingPromptBox from './landing-prompt-box';
 import Reveal from './reveal';
+
+// Single source of truth for the FAQ. The visible <section> below and the
+// FAQPage JSON-LD are both generated from this array so they can never drift —
+// Google requires the structured data to mirror the on-page Q&A exactly.
+// Answers are grounded in facts verified against the code (see LATERON_FACTS
+// in lib/alternatives.ts): one design per generation, PNG download, $9/$30
+// plans with credit costs. No SVG/PDF, "4 variations", or "commercial rights"
+// claims — those were unverified marketing copy and were removed.
+const faqs = [
+  {
+    q: 'What is Lateron?',
+    a: 'Lateron is an AI design agent. You describe your vision in plain text and it generates high-fidelity, ready-to-share UI mockups in seconds — every layout, palette, and component fully realized.',
+  },
+  {
+    q: 'How does Lateron work?',
+    a: 'Type what you want to design. Lateron reads your prompt for layout, type scale, color, and platform conventions, then generates a high-fidelity mockup. You can refine it with follow-up prompts until it is right.',
+  },
+  {
+    q: 'What formats can I export to?',
+    a: 'You can download your designs as PNG.',
+  },
+  {
+    q: 'Which platforms does Lateron design for?',
+    a: 'You can generate mockups for mobile app screens, web pages, and dashboards, each following the layout conventions of that platform.',
+  },
+  {
+    q: 'How much does Lateron cost?',
+    a: 'Lateron offers two plans: Pro at $9/month with 50 generation credits, and Ultimate at $30/month with 200 generation credits. Each generation uses one credit and each edit uses half a credit.',
+  },
+];
 
 export default function Landing() {
   // The hero LCP is the /back.webp CSS background on the section below. A
@@ -48,7 +79,7 @@ export default function Landing() {
             </h1>
 
             <p className="text-base leading-[1.55] text-[#A8A8A8] max-w-120 mb-9">
-              Describe your vision in plain text. Studio generates <strong className="text-[#FAFAFA] font-medium">high-fidelity, ready-to-share UI mockups</strong> — every layout, palette, and component fully realized, exportable in a click.
+              Describe your vision in plain text. Lateron generates <strong className="text-[#FAFAFA] font-medium">high-fidelity, ready-to-share UI mockups</strong> — every layout, palette, and component fully realized, exportable in a click.
             </p>
 
             <LandingPromptBox />
@@ -80,7 +111,7 @@ export default function Landing() {
               Natural language<br />to exportable UI.
             </h3>
             <p className="text-sm text-[#A8A8A8] leading-[1.5] max-w-[360px]">
-              Type what you want. Studio interprets layout, type scale, color theory, and platform conventions — iOS, Android, web.
+              Type what you want. Lateron interprets layout, type scale, color theory, and platform conventions — iOS, Android, web.
             </p>
             <div className="relative mt-7 h-[320px] bg-[#020202] border border-[#2A2A2A] rounded-2xl p-5 overflow-hidden">
               <div className="font-mono text-[11px] text-[#A8A8A8] mb-1.5 flex items-center gap-2">
@@ -133,10 +164,10 @@ export default function Landing() {
           <div className="bg-[#000000] border border-[#2A2A2A] rounded-3xl p-8 relative overflow-hidden transition-all hover:border-[#3A3A3A] hover:-translate-y-0.5">
             <div className="font-mono text-[11px] text-[#5C5C5C] mb-6">// 02</div>
             <h3 className="font-sans font-medium text-2xl leading-[1.1] tracking-[-0.02em] mb-3">
-              Four variations, one prompt.
+              Refine until it&apos;s right.
             </h3>
             <p className="text-sm text-[#A8A8A8] leading-[1.5] max-w-[360px]">
-              Every output ships as a curated set — pick a direction, refine from there.
+              Start from a prompt, then adjust with follow-up prompts until the design lands.
             </p>
             <div className="absolute bottom-6 right-6">
               <div className="w-16 h-16 border-[1.5px] border-dashed border-[#FFB800] rounded-[14px] relative -rotate-6 before:content-[''] before:absolute before:w-6 before:h-0.5 before:bg-[#FFB800] before:top-[30px] before:left-5 after:content-[''] after:absolute after:w-3.5 after:h-3.5 after:border-[1.5px] after:border-[#FFB800] after:bg-transparent after:rounded-full after:top-[18px] after:left-3.5" />
@@ -163,18 +194,16 @@ export default function Landing() {
           <div className="bg-[#000000] border border-[#2A2A2A] rounded-3xl p-8 relative overflow-hidden transition-all hover:border-[#3A3A3A] hover:-translate-y-0.5">
             <div className="font-mono text-[11px] text-[#5C5C5C] mb-6">// 04</div>
             <h3 className="font-sans font-medium text-2xl leading-[1.1] tracking-[-0.02em] mb-3">
-              Multiple export formats.
+              Download your designs.
             </h3>
             <p className="text-sm text-[#A8A8A8] leading-[1.5] max-w-[360px]">
-              Export as high-resolution PNG, SVG, PDF, or directly to Figma and Sketch.
+              Export any mockup as a high-resolution PNG, ready to share or drop into a deck.
             </p>
             <div className="mt-5 bg-[#000000] border border-[#2A2A2A] rounded-xl p-3.5">
               {[
-                { name: 'format', type: 'PNG', value: '@2x, @3x' },
-                { name: 'format', type: 'SVG', value: 'vector' },
-                { name: 'format', type: 'PDF', value: 'print ready' }
+                { name: 'format', type: 'PNG', value: 'high-res' },
               ].map((format, i) => (
-                <div key={i} className={`flex items-center gap-2 py-1.5 font-mono text-[10px] text-[#A8A8A8] ${i < 2 ? 'border-b border-dashed border-[#2A2A2A]' : ''}`}>
+                <div key={i} className="flex items-center gap-2 py-1.5 font-mono text-[10px] text-[#A8A8A8]">
                   <span className="text-[#5C5C5C] w-14 shrink-0">{format.name}</span>
                   <span className="w-3.5 h-3.5 rounded border border-[#2A2A2A] bg-[#FFB800]" />
                   <span className="text-[#FAFAFA]">{format.type}</span>
@@ -231,41 +260,54 @@ export default function Landing() {
       label: '// fitness · mobile',
       title: 'Runway',
       desc: 'iOS fitness tracker',
-      img: '/a.webp'
+      img: '/a.webp',
+      width: 1721,
+      height: 914,
     },
     {
       col: 'md:col-span-5',
       label: '// fintech · web app',
       title: 'Payday',
       desc: 'Gen-Z banking dashboard',
-      img: '/b.webp'
+      img: '/b.webp',
+      width: 1199,
+      height: 1312,
     },
     {
       col: 'md:col-span-5',
       label: '// brand · identity',
       title: 'Matcha',
       desc: 'Warm e-commerce brand',
-      img: '/c.webp'
+      img: '/c.webp',
+      width: 1024,
+      height: 1536,
     },
     {
       col: 'md:col-span-7',
       label: '// saas · desktop',
       title: 'Stackflow',
       desc: 'Project management suite',
-      img: '/d.webp'
+      img: '/d.webp',
+      width: 1024,
+      height: 1536,
     }
   ].map((item, i) => (
     <div
       key={i}
       className={`${item.col} group transition-all duration-300 hover:-translate-y-0.5`}
     >
-      <img
+      {/* next/image: below the fold, so lazy-loaded by default (no priority).
+          Explicit width/height reserve aspect-ratio space to prevent CLS; the
+          responsive `sizes` lets Next serve appropriately-scaled AVIF/WebP
+          instead of the full-resolution source. */}
+      <Image
         src={item.img}
-        alt={item.title}
+        alt={`${item.title} — ${item.desc}, a UI mockup made with Lateron`}
+        width={item.width}
+        height={item.height}
+        sizes="(max-width: 768px) 100vw, (max-width: 1480px) 50vw, 720px"
         className="w-full h-auto rounded-[20px] transition-transform duration-500 group-hover:scale-[1.01]"
       />
-
-     
     </div>
   ))}
 </Reveal>
@@ -354,6 +396,59 @@ export default function Landing() {
         </Reveal>
       </section>
 
+      {/* FAQ Section */}
+      <section id="faq" className="relative z-[2] scroll-mt-24 px-5 sm:px-8 md:px-12 py-14 sm:py-20 max-w-[1480px] mx-auto">
+        <Reveal className="flex justify-between items-end mb-12 flex-wrap gap-6">
+          <div>
+            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#FFB800] mb-4 flex items-center gap-2 before:content-['→'] before:text-[#FFB800]">
+              // 05 — faq
+            </div>
+            <h2 className="font-sans font-medium text-[clamp(32px,4vw,56px)] leading-none tracking-[-0.03em] text-[#FAFAFA] max-w-[720px]">
+              Questions,<br />
+              <span className="font-['Fraunces'] italic font-light text-[#FFB800]">answered.</span>
+            </h2>
+          </div>
+          <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#5C5C5C]">
+            [ {faqs.length.toString().padStart(2, '0')} questions ]
+          </div>
+        </Reveal>
+
+        <Reveal delay={80} className="grid grid-cols-1 md:grid-cols-2 gap-[18px] mt-12">
+          {faqs.map((item, i) => (
+            <div
+              key={i}
+              className="bg-[#000000] border border-[#2A2A2A] rounded-3xl p-8 transition-all hover:border-[#3A3A3A] hover:-translate-y-0.5"
+            >
+              <div className="font-mono text-[11px] text-[#5C5C5C] mb-4">
+                // {(i + 1).toString().padStart(2, '0')}
+              </div>
+              <h3 className="font-sans font-medium text-xl leading-[1.25] tracking-[-0.02em] mb-3 text-[#FAFAFA]">
+                {item.q}
+              </h3>
+              <p className="text-sm text-[#A8A8A8] leading-[1.55]">{item.a}</p>
+            </div>
+          ))}
+        </Reveal>
+      </section>
+
+      {/* FAQPage structured data — co-located with the visible FAQ (scoped to
+          this page, not the global layout) and generated from the same `faqs`
+          array so schema and on-page copy always match. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: faqs.map((item) => ({
+              '@type': 'Question',
+              name: item.q,
+              acceptedAnswer: { '@type': 'Answer', text: item.a },
+            })),
+          }),
+        }}
+      />
+
       {/* CTA Section */}
       <section className="relative z-[2] px-5 sm:px-8 md:px-12 py-16 sm:py-24 max-w-[1480px] mx-auto">
         <Reveal className="bg-[#FFB800] text-black rounded-[24px] sm:rounded-[32px] px-6 py-12 sm:px-12 md:px-20 sm:py-20 relative overflow-hidden">
@@ -395,6 +490,8 @@ export default function Landing() {
                 { label: 'Home', href: '/' },
                 { label: 'Gallery', href: '#gallery' },
                 { label: 'Pricing', href: '#pricing' },
+                { label: 'FAQ', href: '#faq' },
+                { label: 'Alternatives', href: '/alternatives' },
               ],
             },
             {
