@@ -177,7 +177,7 @@ export const ALTERNATIVES: Alternative[] = [
     betterWithThem:
       "For branded social graphics and banners from a template, VistaCreate is the right starting point.",
     citableAnswer:
-      "It comes down to whether you're making marketing graphics or product screens. VistaCreate is built for the former, social posts, banners, ads, all from templates you customize. Lateron is built for the latter. You describe an interface, say a signup screen or an analytics dashboard, and it generates one high-fidelity mockup with real components, consistent spacing, and a layout that fits the platform you named. You refine it with follow-up prompts and download it as a PNG. Plans are $9/month for 50 generations or $30/month for 200. So for a banner or an Instagram post, use VistaCreate. For designing an actual app or web screen from a description, that's Lateron's job.",
+      "It comes down to whether you're making marketing graphics or product screens. VistaCreate is built for the former, social posts, banners, ads, all from templates you customize. Lateron is built for the latter. You describe an interface, say a signup screen or an analytics dashboard, and it generates one high-fidelity mockup with real components, consistent spacing, and a layout that fits the platform you named. You refine it with follow-up prompts and download it as a PNG. The Pro plan runs $9 a month for 50 generations; Ultimate is $30 for 200. So for a banner or an Instagram post, use VistaCreate. For designing an actual app or web screen from a description, that's Lateron's job.",
   },
 
   // ── Professional design tools ────────────────────────────────────────
@@ -193,7 +193,7 @@ export const ALTERNATIVES: Alternative[] = [
     betterWithThem:
       "For detailed editing, design systems, component libraries, and real-time team collaboration, Figma is the professional home and Lateron won't change that.",
     citableAnswer:
-      "These two solve different halves of the same job, so it's less either/or than it looks. Figma is the industry-standard editor where designers do precise, collaborative work: components, design systems, prototypes, the lot. Its weak spot is the very start, staring at an empty artboard. That's exactly where Lateron helps. You describe the screen you want, say a mobile onboarding flow, and it generates a high-fidelity first draft with real layout, type scale, and components in seconds. You refine it by prompting again and download it as a PNG. A common workflow is to draft in Lateron, then bring it into Figma to polish and build out. Lateron is $9/month for 50 generations or $30/month for 200. If you need a fast first draft from a description, start in Lateron; for the deep design work, stay in Figma.",
+      "These two solve different halves of the same job, so it's less either/or than it looks. Figma is the industry-standard editor where designers do precise, collaborative work: components, design systems, prototypes, the lot. Its weak spot is the very start, staring at an empty artboard. That's exactly where Lateron helps. You describe the screen you want, say a mobile onboarding flow, and it generates a high-fidelity first draft with real layout, type scale, and components in seconds. You refine it by prompting again and download it as a PNG. A common workflow is to draft in Lateron, then bring it into Figma to polish and build out. On pricing, Lateron is $9 a month for 50 generations, or $30 for 200 on the Ultimate plan. If you need a fast first draft from a description, start in Lateron; for the deep design work, stay in Figma.",
   },
   {
     slug: "sketch",
@@ -221,7 +221,7 @@ export const ALTERNATIVES: Alternative[] = [
     betterWithThem:
       "If you're invested in Adobe's ecosystem for interactive prototyping and developer handoff, XD fits that workflow.",
     citableAnswer:
-      "XD and Lateron approach the same goal from opposite ends. Adobe XD is a manual editor: you lay out artboards, wire up prototypes, and prepare handoff, all inside Adobe's ecosystem. Lateron generates the screen for you. You describe what you're building, like a checkout flow or a settings page, and it returns a high-fidelity mockup with real components, spacing, and a type scale that fits mobile, web, or dashboard. You refine it by prompting again and download it as a PNG. It's $9/month for 50 generations or $30/month for 200. If your team relies on XD's prototyping and Creative Cloud handoff, keep that. If you want to skip the blank artboard and get a solid first draft from a sentence, Lateron is built for that.",
+      "XD and Lateron approach the same goal from opposite ends. Adobe XD is a manual editor: you lay out artboards, wire up prototypes, and prepare handoff, all inside Adobe's ecosystem. Lateron generates the screen for you. You describe what you're building, like a checkout flow or a settings page, and it returns a high-fidelity mockup with real components, spacing, and a type scale that fits mobile, web, or dashboard. You refine it by prompting again and download it as a PNG. The Pro plan is $9 a month for 50 generations; Ultimate is $30 for 200. If your team relies on XD's prototyping and Creative Cloud handoff, keep that. If you want to skip the blank artboard and get a solid first draft from a sentence, Lateron is built for that.",
   },
   {
     slug: "adobe-photoshop",
@@ -263,7 +263,7 @@ export const ALTERNATIVES: Alternative[] = [
     betterWithThem:
       "If open-source and self-hosting are priorities for your design tooling, Penpot is a strong choice and Lateron is a hosted product.",
     citableAnswer:
-      "Penpot and Lateron differ in both what they do and how they're delivered. Penpot is an open-source, self-hostable design editor where you build each screen by hand, appealing if you care about owning your tooling. Lateron is a hosted AI design agent: you describe a screen, like an onboarding flow or an analytics dashboard, and it generates a high-fidelity mockup with real components, spacing, and a type scale for mobile, web, or dashboard. You refine it by prompting and download it as a PNG. Plans are $9/month for 50 generations or $30/month for 200. If open-source and self-hosting matter most, Penpot is the better fit. If you want to describe a screen and get a strong draft in seconds, that's Lateron.",
+      "Penpot and Lateron differ in both what they do and how they're delivered. Penpot is an open-source, self-hostable design editor where you build each screen by hand, appealing if you care about owning your tooling. Lateron is a hosted AI design agent: you describe a screen, like an onboarding flow or an analytics dashboard, and it generates a high-fidelity mockup with real components, spacing, and a type scale for mobile, web, or dashboard. You refine it by prompting and download it as a PNG. It costs $9 a month for 50 generations, or $30 for 200. If open-source and self-hosting matter most, Penpot is the better fit. If you want to describe a screen and get a strong draft in seconds, that's Lateron.",
   },
   {
     slug: "uizard",
@@ -277,7 +277,7 @@ export const ALTERNATIVES: Alternative[] = [
     betterWithThem:
       "If you want to convert sketches to wireframes, or build a clickable prototype you keep editing inside one tool, Uizard is squarely built for that.",
     citableAnswer:
-      "Uizard and Lateron are genuinely similar, both take a text prompt and give you a UI, so the choice comes down to what you want out of the other end. Uizard is a design editor: it produces editable wireframes and clickable prototypes you keep working on inside its canvas, and sketch-to-wireframe is one of its signature features. Lateron is a generation-first design agent: you describe a screen, it renders one high-fidelity mockup with real components and platform-appropriate layout, and you refine it by prompting again rather than dragging elements around. You download the result as a PNG. Pricing is $9/month for 50 generations or $30/month for 200, half a credit per edit. Pick Uizard if editing and prototyping in one tool matters most. Pick Lateron if you mainly want a finished-looking screen fast, from a description.",
+      "Uizard and Lateron are genuinely similar, both take a text prompt and give you a UI, so the choice comes down to what you want out of the other end. Uizard is a design editor: it produces editable wireframes and clickable prototypes you keep working on inside its canvas, and sketch-to-wireframe is one of its signature features. Lateron is a generation-first design agent: you describe a screen, it renders one high-fidelity mockup with real components and platform-appropriate layout, and you refine it by prompting again rather than dragging elements around. You download the result as a PNG. It's $9 a month for 50 generations or $30 for 200, with each edit costing half a credit. Pick Uizard if editing and prototyping in one tool matters most. Pick Lateron if you mainly want a finished-looking screen fast, from a description.",
   },
 
   // ── Website builders ─────────────────────────────────────────────────
@@ -307,7 +307,7 @@ export const ALTERNATIVES: Alternative[] = [
     betterWithThem:
       "If you need a complete small-business website that's live and hosted, Wix covers the whole stack. Lateron only produces the mockup.",
     citableAnswer:
-      "Wix is a full website builder. You pick a template, edit it, and Wix hosts the live site along with domains, email, and business tools. Lateron does none of that. It's an AI design agent for the earlier step, deciding what your screens should look like. You describe a page in plain language and get a high-fidelity mockup with proper layout, type scale, and components, then refine it with another prompt and download it as a PNG. There's no hosting, no publishing, no code. Pricing is $9/month for 50 generations or $30/month for 200. So if you want a site that's actually online, Wix is the tool. If you want to explore a look before you build anything, Lateron gets you there fast and you take the PNG wherever you build.",
+      "Wix is a full website builder. You pick a template, edit it, and Wix hosts the live site along with domains, email, and business tools. Lateron does none of that. It's an AI design agent for the earlier step, deciding what your screens should look like. You describe a page in plain language and get a high-fidelity mockup with proper layout, type scale, and components, then refine it with another prompt and download it as a PNG. There's no hosting, no publishing, no code. The Pro plan is $9 a month for 50 generations, and Ultimate is $30 for 200. So if you want a site that's actually online, Wix is the tool. If you want to explore a look before you build anything, Lateron gets you there fast and you take the PNG wherever you build.",
   },
   {
     slug: "webflow",
@@ -321,7 +321,7 @@ export const ALTERNATIVES: Alternative[] = [
     betterWithThem:
       "For building and launching a production website with precise visual control, Webflow is purpose-built. Lateron just gives you the mockup to design against.",
     citableAnswer:
-      "Webflow is for building and shipping real websites. It gives designers visual control down to the interaction and outputs production code, which is why teams use it instead of hand-coding. Lateron doesn't build sites. It's an AI design agent that turns a text description into a high-fidelity mockup, a picture of the screen with real layout, type scale, and components, that you download as a PNG and refine by prompting again. Think of it as the fast way to settle on a direction before anyone opens Webflow. Pricing is $9/month for 50 generations or $30/month for 200. If you're ready to build the actual site, Webflow is the tool. If you're still deciding how it should look, Lateron gets you a concrete starting point in seconds.",
+      "Webflow is for building and shipping real websites. It gives designers visual control down to the interaction and outputs production code, which is why teams use it instead of hand-coding. Lateron doesn't build sites. It's an AI design agent that turns a text description into a high-fidelity mockup, a picture of the screen with real layout, type scale, and components, that you download as a PNG and refine by prompting again. Think of it as the fast way to settle on a direction before anyone opens Webflow. It's $9 a month for 50 generations, or $30 for 200 if you need more. If you're ready to build the actual site, Webflow is the tool. If you're still deciding how it should look, Lateron gets you a concrete starting point in seconds.",
   },
   {
     slug: "squarespace",
@@ -335,7 +335,7 @@ export const ALTERNATIVES: Alternative[] = [
     betterWithThem:
       "If you want a real website live on the internet, template-based and hosted, Squarespace is the answer. Lateron is for the design stage, not hosting.",
     citableAnswer:
-      "These solve different problems. Squarespace publishes a real, hosted website from a template, domain, pages, storefront, the whole thing live on the internet. Lateron doesn't host anything. It's a design tool: you describe a screen, like a landing page or a product detail view, and it generates a high-fidelity mockup with real layout and components. You refine by prompting again and download the result as a PNG. A common way to use them together is to explore the look in Lateron first, then build the winning direction in Squarespace. Lateron's pricing is $9/month for 50 generations or $30/month for 200. If your end goal is a hosted site from a polished template, reach for Squarespace. If you're still shaping how the screens should look, start in Lateron.",
+      "These solve different problems. Squarespace publishes a real, hosted website from a template, domain, pages, storefront, the whole thing live on the internet. Lateron doesn't host anything. It's a design tool: you describe a screen, like a landing page or a product detail view, and it generates a high-fidelity mockup with real layout and components. You refine by prompting again and download the result as a PNG. A common way to use them together is to explore the look in Lateron first, then build the winning direction in Squarespace. Lateron runs $9 a month for 50 generations, or $30 for 200. If your end goal is a hosted site from a polished template, reach for Squarespace. If you're still shaping how the screens should look, start in Lateron.",
   },
   {
     slug: "durable",
@@ -349,7 +349,7 @@ export const ALTERNATIVES: Alternative[] = [
     betterWithThem:
       "If you want a business website generated and hosted end-to-end, Durable is aimed squarely at that. Lateron stops at the mockup.",
     citableAnswer:
-      "Durable and Lateron both generate from a prompt, but they hand you different things. Durable produces a complete, hosted business website, pages, copy, and a live URL, in a few minutes. Lateron produces a design. You describe a screen, like a services page or an app home screen, and it generates a high-fidelity mockup with real layout, type scale, and components for mobile, web, or dashboard. You refine it by prompting again and download it as a PNG; there's no hosting. Pricing is $9/month for 50 generations or $30/month for 200. If your goal is a small-business site that's actually online today, Durable is the fit. If you want to design and iterate on how the screens look before building, Lateron is the tool for that step.",
+      "Durable and Lateron both generate from a prompt, but they hand you different things. Durable produces a complete, hosted business website, pages, copy, and a live URL, in a few minutes. Lateron produces a design. You describe a screen, like a services page or an app home screen, and it generates a high-fidelity mockup with real layout, type scale, and components for mobile, web, or dashboard. You refine it by prompting again and download it as a PNG; there's no hosting. The Pro plan is $9 a month for 50 generations and Ultimate is $30 for 200. If your goal is a small-business site that's actually online today, Durable is the fit. If you want to design and iterate on how the screens look before building, Lateron is the tool for that step.",
   },
   {
     slug: "carrd",
@@ -363,7 +363,7 @@ export const ALTERNATIVES: Alternative[] = [
     betterWithThem:
       "For a cheap one-page site that's live in minutes, Carrd is hard to beat. Lateron is for designing the screen, not hosting it.",
     citableAnswer:
-      "Carrd and Lateron solve different halves of the problem. Carrd is about publishing: it gives you a simple, responsive one-page site with real hosting for very little money, which is why link-in-bio and personal pages love it. Lateron is about design. You describe the screen you want, say a product landing page or an app home screen, and it generates a high-fidelity mockup with proper layout, type scale, and components for mobile, web, or dashboard. You refine by prompting again and download the result as a PNG. There's no hosting step. Pricing is $9/month for 50 generations or $30/month for 200. If you just need a page online fast and cheap, use Carrd. If you want to work out how the design should look first, Lateron handles that part.",
+      "Carrd and Lateron solve different halves of the problem. Carrd is about publishing: it gives you a simple, responsive one-page site with real hosting for very little money, which is why link-in-bio and personal pages love it. Lateron is about design. You describe the screen you want, say a product landing page or an app home screen, and it generates a high-fidelity mockup with proper layout, type scale, and components for mobile, web, or dashboard. You refine by prompting again and download the result as a PNG. There's no hosting step. It runs $9 a month for 50 generations, or $30 for 200 on Ultimate. If you just need a page online fast and cheap, use Carrd. If you want to work out how the design should look first, Lateron handles that part.",
   },
 
   // ── Logo & brand makers ──────────────────────────────────────────────
@@ -379,7 +379,7 @@ export const ALTERNATIVES: Alternative[] = [
     betterWithThem:
       "If you need a logo and a brand identity package, Looka is focused on exactly that. Lateron won't make you a logo.",
     citableAnswer:
-      "Looka and Lateron make completely different things, so it's an easy call. Looka generates logos and brand kits, marks, color palettes, and identity assets from a few prompts. Lateron generates interfaces. You describe a screen, like a mobile signup or a web dashboard, and it returns a high-fidelity mockup with real layout, type scale, and components. You refine it by prompting again and download the result as a PNG. Lateron is $9/month for 50 generations or $30/month for 200. If you need branding and a logo, use Looka. If you need the actual product screens designed, that's what Lateron is built for, and the two pair naturally: brand in Looka, screens in Lateron.",
+      "Looka and Lateron make completely different things, so it's an easy call. Looka generates logos and brand kits, marks, color palettes, and identity assets from a few prompts. Lateron generates interfaces. You describe a screen, like a mobile signup or a web dashboard, and it returns a high-fidelity mockup with real layout, type scale, and components. You refine it by prompting again and download the result as a PNG. Lateron costs $9 a month for 50 generations, or $30 for 200. If you need branding and a logo, use Looka. If you need the actual product screens designed, that's what Lateron is built for, and the two pair naturally: brand in Looka, screens in Lateron.",
   },
   {
     slug: "brandmark",
@@ -393,7 +393,7 @@ export const ALTERNATIVES: Alternative[] = [
     betterWithThem:
       "For logo and brand-asset generation, Brandmark is purpose-built for that. Lateron doesn't do logos.",
     citableAnswer:
-      "Brandmark and Lateron don't really overlap. Brandmark is a logo and brand-asset generator, you give it a name and style, it gives you marks and identity pieces. Lateron is an AI design agent for interfaces: describe a screen, like an onboarding flow or a settings page, and it generates a high-fidelity mockup with real components, spacing, and a type scale for mobile, web, or dashboard. You refine it by prompting again and download it as a PNG. Pricing is $9/month for 50 generations or $30/month for 200. Need a logo? Brandmark. Need the actual screens of your app or site designed? Lateron. They complement each other rather than compete.",
+      "Brandmark and Lateron don't really overlap. Brandmark is a logo and brand-asset generator, you give it a name and style, it gives you marks and identity pieces. Lateron is an AI design agent for interfaces: describe a screen, like an onboarding flow or a settings page, and it generates a high-fidelity mockup with real components, spacing, and a type scale for mobile, web, or dashboard. You refine it by prompting again and download it as a PNG. It's $9 a month for 50 generations, or $30 for 200. Need a logo? Brandmark. Need the actual screens of your app or site designed? Lateron. They complement each other rather than compete.",
   },
 
   // ── AI UI / deck generators ──────────────────────────────────────────
@@ -409,7 +409,7 @@ export const ALTERNATIVES: Alternative[] = [
     betterWithThem:
       "For AI-built slide decks and documents, Gamma is designed around exactly that. Lateron doesn't make presentations.",
     citableAnswer:
-      "Gamma and Lateron both turn a prompt into something visual, but the output is different. Gamma builds presentations, documents, and light web pages, its strength is slide-style content you can present or publish. Lateron builds product interfaces. You describe a screen, say a dashboard or a mobile app home, and it generates a high-fidelity mockup with a real type scale, spacing, and components that follow mobile, web, or dashboard conventions. You refine by prompting again and download the result as a PNG. Pricing is $9/month for 50 generations or $30/month for 200. If you're making a deck or a doc, Gamma fits. If you're designing the actual screens of an app or website, that's what Lateron is built for.",
+      "Gamma and Lateron both turn a prompt into something visual, but the output is different. Gamma builds presentations, documents, and light web pages, its strength is slide-style content you can present or publish. Lateron builds product interfaces. You describe a screen, say a dashboard or a mobile app home, and it generates a high-fidelity mockup with a real type scale, spacing, and components that follow mobile, web, or dashboard conventions. You refine by prompting again and download the result as a PNG. Access is $9 a month for 50 generations, or $30 for 200. If you're making a deck or a doc, Gamma fits. If you're designing the actual screens of an app or website, that's what Lateron is built for.",
   },
 ];
 
