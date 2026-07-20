@@ -30,7 +30,21 @@ const Header = ({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <nav className="sticky top-0 z-50 flex items-center justify-between px-6 md:px-12 py-5.5 border-b border-[#2A2A2A] bg-[rgba(10,10,10,0.6)] backdrop-blur-md">
+    <nav
+      className={cn(
+        "sticky z-50 flex items-center justify-between",
+        isProjectPage
+          ? // Project pages sit on a solid black page and scroll content under
+            // the bar, so keep a full-width blurred backdrop + hairline divider.
+            "top-0 px-6 md:px-12 py-5.5 border-b border-[#2A2A2A] bg-[rgba(10,10,10,0.6)] backdrop-blur-md"
+          : // Landing: a floating frosted-glass pill detached from the edges.
+            // A solid-enough dark translucent surface + heavy blur gives the
+            // gray links a consistent backdrop so they stay crisp over the
+            // bright hero photo, instead of washing out against it.
+            "top-4 mx-4 md:mx-auto md:max-w-[1080px] px-5 md:px-7 py-3.5 rounded-full border border-white/10 bg-[rgba(10,10,10,0.55)] backdrop-blur-xl shadow-[0_8px_32px_-12px_rgba(0,0,0,0.6)]"
+      )}
+    >
+
 
       {/* ── Left: Logo & Back Button ── */}
       <div className="flex items-center gap-2.5 font-semibold text-[15px] tracking-[-0.01em]">

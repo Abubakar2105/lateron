@@ -2,26 +2,21 @@
 // handlers, or effects), so it renders fully on the server for fast first paint
 // and crawlable SEO. The interactive Header is a Client Component child, which
 // a Server Component can render directly.
-import ReactDOM from 'react-dom';
 import Image from 'next/image';
 import { RegisterLink } from '@kinde-oss/kinde-auth-nextjs/components';
 import Header from './header';
 import LandingPromptBox from './landing-prompt-box';
+
+import MarqueeGallery from './marquee-gallery';
 import PlanCta from './plan-cta';
 import Reveal from './reveal';
 import TrackView from './track-view';
 
-// Single source of truth for the FAQ. The visible <section> below and the
-// FAQPage JSON-LD are both generated from this array so they can never drift —
-// Google requires the structured data to mirror the on-page Q&A exactly.
-// Answers are grounded in facts verified against the code (see LATERON_FACTS
-// in lib/alternatives.ts): one design per generation, PNG download, $9/$30
-// plans with credit costs. No SVG/PDF, "4 variations", or "commercial rights"
-// claims — those were unverified marketing copy and were removed.
+
 const faqs = [
   {
     q: 'What is Lateron?',
-    a: 'Lateron is an AI design agent. You describe your vision in plain text and it generates high-fidelity, ready-to-share UI mockups in seconds — every layout, palette, and component fully realized.',
+    a: 'Lateron is an AI design agent. You describe your vision in plain text and it generates high-fidelity, ready-to-share UI mockups in seconds every layout, palette, and component fully realized.',
   },
   {
     q: 'How does Lateron work?',
@@ -42,13 +37,6 @@ const faqs = [
 ];
 
 export default function Landing() {
-  // The hero LCP is the /back.webp CSS background on the section below. A
-  // background-image is only discovered after CSS parses, delaying the fetch.
-  // Preloading it (emits <link rel="preload" as="image" fetchpriority="high">
-  // into <head>) lets the browser start the request during initial HTML parse,
-  // pulling the largest-contentful paint earlier. Safe in an RSC.
-  ReactDOM.preload('/back.webp', { as: 'image', fetchPriority: 'high' });
-
   return (
     <div className="min-h-screen bg-[#020202] text-[#FAFAFA] font-sans antialiased overflow-x-hidden relative">
 
@@ -56,44 +44,92 @@ export default function Landing() {
          landing page only ever renders for logged-out visitors. */}
      <Header isAuthenticated={false} />
 
-      {/* Hero Section */}
-      <section className="relative z-[2] px-5 sm:px-8 md:px-12 pt-14 sm:pt-20 pb-16 max-w-[1480px] mx-auto">
-        <div className="absolute inset-0 z-[-1]">
-          <div 
-            className="absolute inset-0 bg-cover -z-1 bg-center bg-no-repeat "
-            style={{ backgroundImage: "url('/back.webp')" }}
-          ></div>
-          <div className="absolute inset-0 from-[#020202] via-[rgba(2,2,2,0.7)] to-[#020202]"></div>
-        </div>
-        
-        <div className="flex justify-between items-start mb-16 flex-wrap gap-6">
-          <div className="font-mono text-[11px] text-[#ffffff] uppercase tracking-[0.12em]">
-            [ <span className="text-[#FFB800]">01</span> / LANDING.HERO ]
-          </div>
-        </div>
+      {/* Hero Section — a single, centered focal point. The bg.webp image
+          fills the hero behind a dark scrim so the headline and the real
+          prompt box read as the page's one clear call to action. */}
+      {/* Negative top margin pulls the hero up so its bg.webp renders *behind*
+          the transparent, borderless navbar — letting the two blend as one
+          airy surface instead of the nav sitting in its own black strip. */}
+      <section className="relative z-[1] -mt-[76px] overflow-hidden min-h-[88vh] flex items-center">
+        {/* Background image — the hero's visual anchor. */}
+        <Image
+          src="/bg.webp"
+          alt=""
+          aria-hidden
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center z-[-2] select-none pointer-events-none"
+        />
+        {/* Scrim: keep the image bright and airy, with just enough darkening at
+            the very bottom to blend into the black page below. */}
+        <div className="absolute inset-x-0 bottom-0 h-40 z-[-1] bg-gradient-to-b from-transparent to-[#020202]" />
 
-        <div className="flex  items-center justify-center">
-          <div className="relative">
-            <h1 className="font-sans font-semibold text-[clamp(48px,6.4vw,92px)] leading-[0.95] tracking-[-0.04em] text-[#FAFAFA] mb-7">
-              create designs<br />
-              in <span className="font-['Fraunces'] italic font-light text-[#FFB800] tracking-[-0.02em]">seconds</span>,<br />
-              <span className="relative text-[#5C5C5C] after:content-[''] after:absolute after:left-[-4px] after:right-[-4px] after:top-[52%] after:h-1 after:bg-[#FFB800] after:rotate-[-2deg] after:rounded-sm">not</span> days.
+        <div className="relative w-full px-5 sm:px-8 md:px-12 pt-40 sm:pt-44 pb-20 max-w-[1480px] mx-auto">
+          <div className="mx-auto max-w-[760px] flex flex-col items-center text-center">
+            {/* Soft radial scrim sitting only behind the text/CTA so the copy
+                stays legible without dimming the whole photo. */}
+            <div
+              aria-hidden
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[820px] h-[560px] max-w-[120vw] z-[-1] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(2,2,2,0.72),rgba(2,2,2,0.5)_45%,transparent_72%)] blur-2xl pointer-events-none"
+            />
+
+          
+
+            <h1 className="font-sans font-semibold text-[clamp(44px,6.2vw,84px)] leading-[0.98] tracking-[-0.04em] text-[#FAFAFA] mb-6">
+              A sentence in.<br />
+              An <span className="font-['Fraunces'] italic font-light text-[#FFB800] tracking-[-0.02em]">interface</span> out.
             </h1>
 
-            <p className="text-base leading-[1.55] text-[#A8A8A8] max-w-120 mb-9">
-              Describe your vision in plain text. Lateron generates <strong className="text-[#FAFAFA] font-medium">high-fidelity, ready-to-share UI mockups</strong> — every layout, palette, and component fully realized, exportable in a click.
+            <p className="text-[17px] leading-[1.55] text-[#C4C4C4] max-w-[520px] mb-10">
+              Describe the screen you have in mind. Lateron returns a
+              <strong className="text-[#FAFAFA] font-medium"> high-fidelity, ready-to-share mockup</strong> — layout,
+              palette, and components fully realized, exportable in a click.
             </p>
 
-            <LandingPromptBox />
+            <div className="w-full max-w-[600px]">
+              <LandingPromptBox />
+            </div>
           </div>
         </div>
       </section>
-    
+
+      {/* Showcase Section — right-to-left marquee of real outputs, placed
+          directly after the hero as social proof. */}
+      <section id="gallery" className="relative z-[2] scroll-mt-24 py-14 sm:py-20">
+        <Reveal className="px-5 sm:px-8 md:px-12 max-w-[1480px] mx-auto flex justify-between items-end mb-12 flex-wrap gap-6">
+          <div>
+            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#FFB800] mb-4 flex items-center gap-2 before:content-['→'] before:text-[#FFB800]">
+              // 02 — made with Lateron
+            </div>
+            <h2 className="font-sans font-medium text-[clamp(32px,4vw,56px)] leading-none tracking-[-0.03em] text-[#FAFAFA] max-w-[720px]">
+              Designs that<br />
+              <span className="font-['Fraunces'] italic font-light text-[#FFB800]">actually ship.</span>
+            </h2>
+          </div>
+          <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#5C5C5C]">
+            [ real outputs ]
+          </div>
+        </Reveal>
+
+        <MarqueeGallery
+          items={[
+            { label: '// fitness · mobile', title: 'Runway', desc: 'iOS fitness tracker', img: '/a.webp', width: 1721, height: 914 },
+            { label: '// fintech · web app', title: 'Payday', desc: 'Gen-Z banking dashboard', img: '/b.webp', width: 1199, height: 1312 },
+            { label: '// brand · identity', title: 'Matcha', desc: 'Warm e-commerce brand', img: '/c.webp', width: 1024, height: 1536 },
+            { label: '// saas · desktop', title: 'Stackflow', desc: 'Project management suite', img: '/d.webp', width: 1024, height: 1536 },
+            { label: '// mobile · app', title: 'Pulse', desc: 'iOS mobile app screen', img: '/aa.webp', width: 1024, height: 1536 },
+            { label: '// mobile · app', title: 'Bloom', desc: 'iOS mobile app screen', img: '/bb.webp', width: 1024, height: 1536 },
+            { label: '// web · desktop', title: 'Horizon', desc: 'Web landing experience', img: '/cc.webp', width: 1536, height: 1024 },
+          ]}
+        />
+      </section>
+
       <section className="relative z-[2] px-5 sm:px-8 md:px-12 py-12 sm:py-16 pb-20 max-w-[1480px] mx-auto">
         <Reveal className="flex justify-between items-end mb-12 flex-wrap gap-6">
           <div>
             <div className="font-mono text-[11px] uppercase tracking-[0.14em] text- mb-4 flex items-center gap-2 before:content-['→'] before:text-[#FFB800]">
-              // 02 — capabilities
+              // 03 — capabilities
             </div>
             <h2 className="font-sans font-medium text-[clamp(32px,4vw,56px)] leading-none tracking-[-0.03em] text-[#FAFAFA] max-w-[720px]">
               From prompt to<br />
@@ -238,83 +274,6 @@ export default function Landing() {
         </Reveal>
       </section>
 
-      {/* Showcase Section */}
-      <section id="gallery" className="relative z-[2] scroll-mt-24 px-5 sm:px-8 md:px-12 py-14 sm:py-20 max-w-[1480px] mx-auto">
-        <Reveal className="flex justify-between items-end mb-12 flex-wrap gap-6">
-          <div>
-            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#FFB800] mb-4 flex items-center gap-2 before:content-['→'] before:text-[#FFB800]">
-              // 03 — made with Lateron
-            </div>
-            <h2 className="font-sans font-medium text-[clamp(32px,4vw,56px)] leading-none tracking-[-0.03em] text-[#FAFAFA] max-w-[720px]">
-              Designs that<br />
-              <span className="font-['Fraunces'] italic font-light text-[#FFB800]">actually ship.</span>
-            </h2>
-          </div>
-          <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#5C5C5C]">
-            [ real outputs ]
-          </div>
-        </Reveal>
-
-      <Reveal delay={80} className="grid grid-cols-1 md:grid-cols-12 gap-[18px] mt-12">
-  {[
-    {
-      col: 'md:col-span-7',
-      label: '// fitness · mobile',
-      title: 'Runway',
-      desc: 'iOS fitness tracker',
-      img: '/a.webp',
-      width: 1721,
-      height: 914,
-    },
-    {
-      col: 'md:col-span-5',
-      label: '// fintech · web app',
-      title: 'Payday',
-      desc: 'Gen-Z banking dashboard',
-      img: '/b.webp',
-      width: 1199,
-      height: 1312,
-    },
-    {
-      col: 'md:col-span-5',
-      label: '// brand · identity',
-      title: 'Matcha',
-      desc: 'Warm e-commerce brand',
-      img: '/c.webp',
-      width: 1024,
-      height: 1536,
-    },
-    {
-      col: 'md:col-span-7',
-      label: '// saas · desktop',
-      title: 'Stackflow',
-      desc: 'Project management suite',
-      img: '/d.webp',
-      width: 1024,
-      height: 1536,
-    }
-  ].map((item, i) => (
-    <div
-      key={i}
-      className={`${item.col} group transition-all duration-300 hover:-translate-y-0.5`}
-    >
-      {/* next/image: below the fold, so lazy-loaded by default (no priority).
-          Explicit width/height reserve aspect-ratio space to prevent CLS; the
-          responsive `sizes` lets Next serve appropriately-scaled AVIF/WebP
-          instead of the full-resolution source. */}
-      <Image
-        src={item.img}
-        alt={`${item.title} — ${item.desc}, a UI mockup made with Lateron`}
-        width={item.width}
-        height={item.height}
-        sizes="(max-width: 768px) 100vw, (max-width: 1480px) 50vw, 720px"
-        className="w-full h-auto rounded-[20px] transition-transform duration-500 group-hover:scale-[1.01]"
-      />
-    </div>
-  ))}
-</Reveal>
-      </section>
-
       {/* Pricing Section */}
       <section id="pricing" className="relative z-[2] scroll-mt-24 px-5 sm:px-8 md:px-12 py-14 sm:py-20 max-w-[1480px] mx-auto">
         {/* Fires once when pricing scrolls into view — tells "reached pricing"
@@ -438,9 +397,7 @@ export default function Landing() {
         </Reveal>
       </section>
 
-      {/* FAQPage structured data — co-located with the visible FAQ (scoped to
-          this page, not the global layout) and generated from the same `faqs`
-          array so schema and on-page copy always match. */}
+      
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

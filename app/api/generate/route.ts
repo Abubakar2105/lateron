@@ -36,13 +36,9 @@ const openai = new OpenAI({
   baseURL:"https://example.invalid"
 });
 
-// Image generation goes straight to the image model via the Images API
-// (images.generate / images.edit). We deliberately do NOT route through a
-// text/orchestration model: the proxies used here expose text-only chat and
-// have no image-generation tool, so a text model returns a prose "here's a
-// prompt you could use" instead of actual pixels.
+
 const IMAGE_MODEL = "gpt-image-2";
-const IMAGE_SIZE = "1024x1024";
+const IMAGE_SIZE = "auto";
 
 // Hobby plan caps serverless functions at 300s. Keep at the max so long image
 // generations have as much headroom as the plan allows.

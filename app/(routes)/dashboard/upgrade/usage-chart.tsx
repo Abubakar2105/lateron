@@ -48,7 +48,7 @@ function ChartTooltip({ active, payload, label }: any) {
         <div className="flex items-center justify-between gap-8">
           <span className="text-[#A8A8A8] flex items-center gap-2">
             <Zap className="size-3 text-[#FFB800]" />
-            Generates
+            Design
           </span>
           <span className="text-[#FAFAFA] font-mono">{d.generates}</span>
         </div>

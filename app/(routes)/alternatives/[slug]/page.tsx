@@ -1,11 +1,4 @@
-// Server Component: one dedicated comparison page per competitor, at
-// /alternatives/[slug]. This is the page that actually ranks for
-// "[competitor] alternative" — one URL, one target query, full content and
-// JSON-LD in the server-rendered HTML for both crawlers and AI answer engines.
-//
-// All 24 pages are statically generated at build time (generateStaticParams),
-// and dynamicParams is disabled so an unknown slug 404s rather than rendering a
-// thin/empty page that could dilute crawl budget.
+
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Jost, Geist } from "next/font/google";
+import { Jost, Geist, Fraunces } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -8,14 +8,22 @@ import { QueryProvider } from "@/context/query-provider";
 import  {Analytics} from "@vercel/analytics/next"
 import Script from 'next/script';
 import { getSiteUrl, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
-// Both fonts are loaded as variable fonts (one font file each spanning the full
-// weight range) with `display:'swap'` so text paints immediately in a fallback
-// and swaps when the webfont arrives — no invisible-text (FOIT) delay on first
-// paint. Previously Jost enumerated all 9 static weights, pulling 9 separate
-// font files; the variable file covers the same range in one request.
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 
 const jostSans = Jost({ subsets: ["latin"], variable: "--font-jost", display: "swap" });
+
+// Fraunces is the display accent used across the marketing pages (the italic
+// serif words like "interfaces" / "actually ship"). It was referenced in the
+// markup via font-[family-name:var(--font-fraunces)] but never actually loaded,
+// so those words silently fell back to a system serif. Load the italic optical
+// axis at the light/regular weights the design uses.
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-fraunces",
+  display: "swap",
+  style: ["italic", "normal"],
+  weight: ["300", "400", "500"],
+});
 
 // Origin resolution lives in lib/site.ts so layout, sitemap, and robots agree.
 const SITE_URL = getSiteUrl();
@@ -85,16 +93,6 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // JSON-LD structured data. Search engines and AI answer engines (GEO) read
-  // this to describe Lateron in rich results and generated answers. Rendered as
-  // a static <script> in the server HTML so crawlers see it without executing JS.
-  //
-  // Modeled as an @graph of three cross-linked nodes (Organization, WebSite,
-  // SoftwareApplication) joined by @id. The cross-references are what let an
-  // answer engine resolve "who publishes Lateron" and "what is Lateron" as one
-  // entity rather than three loose blobs. Only fields backed by real data are
-  // included — no social `sameAs` (no profiles exist) and no FAQPage (Google
-  // requires FAQ schema to mirror on-page Q&A, which the site doesn't have).
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -135,7 +133,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className={cn("font-sans", geist.variable)} suppressHydrationWarning>
+    <html lang="en" className={cn("font-sans", geist.variable, fraunces.variable)} suppressHydrationWarning>
       <body className={cn(jostSans.variable, "antialiased")}>
         <script
           type="application/ld+json"

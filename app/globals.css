@@ -39,3 +39,61 @@
 body {
   font-family: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
 }
+
+/* The display accent uses Fraunces via the arbitrary `font-['Fraunces']`
+   utility scattered across the landing + alternatives pages. Tailwind emits
+   `font-family: Fraunces` for that, so we bind that selector to the loaded
+   next/font variable (see app/layout.tsx) with a serif fallback. Without this
+   the accent silently fell back to the browser's default serif. */
+[class*="font-['Fraunces']"],
+.font-fraunces {
+  font-family: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+/* Right-to-left marquee for the showcase strip (see marquee-gallery.tsx).
+   The track holds two copies of the item list; translating to -50% ends on the
+   start of the second copy, so the loop is seamless. Transform-only, so it runs
+   on the compositor. */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 40s linear infinite;
+}
+
+/* Honor reduced-motion: stop the loop and let the row scroll manually instead. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+    overflow-x: auto;
+  }
+}
+
+/* Ambient float for the hero output frame (see hero-output-frame.tsx). A slow,
+   small vertical drift so the "generated" interface feels alive without reading
+   as busy. Transform-only, so it runs on the compositor. */
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.hero-float {
+  animation: hero-float 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-float {
+    animation: none;
+  }
+}

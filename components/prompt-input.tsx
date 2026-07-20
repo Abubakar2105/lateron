@@ -86,7 +86,7 @@ const PromptInput = ({
                 ) : (
                   <>
                     <Wand2 className="h-3.5 w-3.5" />
-                    <span>Generate</span>
+                    <span>Design</span>
                     <div className="flex items-center gap-0.5 ml-1 opacity-40">
                       <CornerDownLeftIcon className="h-3 w-3" />
                     </div>
