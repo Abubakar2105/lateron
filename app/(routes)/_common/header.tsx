@@ -1,7 +1,11 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { ArrowLeftIcon, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
+import { ArrowLeftIcon, LayoutDashboard, LogOut, Mail, Menu, X } from "lucide-react";
+
+// Support inbox surfaced in the navbar (and dashboard sidebar) as a Contact
+// button. Kept as a mailto so it works without a backend form or extra route.
+const CONTACT_EMAIL = "abubakar16350@gmail.com";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useKindeBrowserClient } from "@kinde-oss/kinde-auth-nextjs";
@@ -86,6 +90,16 @@ const Header = ({
 
       {/* ── Right: Auth States (desktop) ── */}
       <div className="hidden md:flex items-center gap-3">
+        {!isProjectPage && (
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            onClick={() => trackEvent("contact-click", { location: "navbar" })}
+            className="font-sans text-[13px] font-medium px-4 py-[9px] rounded-full border-none cursor-pointer transition-colors bg-transparent text-[#A8A8A8] hover:text-[#FAFAFA] flex items-center gap-1.5"
+          >
+            <Mail className="size-3.5" />
+            Contact
+          </a>
+        )}
         {isLoading ? (
           <div className="flex items-center gap-3">
             <div className="h-[37px] w-[80px] rounded-full bg-zinc-800 animate-pulse" />
@@ -177,6 +191,20 @@ const Header = ({
                 {item.label}
               </a>
             ))}
+
+          {!isProjectPage && (
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              onClick={() => {
+                trackEvent("contact-click", { location: "navbar", mobile: true });
+                setMobileOpen(false);
+              }}
+              className="flex items-center gap-2 py-2.5 text-[15px] text-[#A8A8A8] hover:text-[#FAFAFA] transition-colors border-none bg-transparent"
+            >
+              <Mail className="size-4" />
+              Contact
+            </a>
+          )}
 
           <div className="h-px bg-[#2A2A2A] my-3" />
 

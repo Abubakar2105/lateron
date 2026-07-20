@@ -4,7 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { LayoutGrid, Crown, Settings, LogOut, User, Menu, X } from "lucide-react";
+import { LayoutGrid, Crown, Settings, LogOut, User, Menu, X, Mail } from "lucide-react";
+
+// Support inbox, surfaced as a Contact link above the user footer. mailto so it
+// needs no backend form; matches the CONTACT_EMAIL used in the landing navbar.
+const CONTACT_EMAIL = "abubakar16350@gmail.com";
 import { LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
 import { useCredits } from "@/features/credits/api/use-credits";
 import { useUser } from "@/features/user/api/use-user";
@@ -130,6 +134,15 @@ export default function Sidebar() {
             </Link>
           );
         })}
+
+        <a
+          href={`mailto:${CONTACT_EMAIL}`}
+          onClick={() => setMobileOpen(false)}
+          className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all relative group text-[#A8A8A8] hover:text-[#FAFAFA] hover:bg-[rgba(255,255,255,0.03)]"
+        >
+          <Mail className="size-[14px] shrink-0 text-[#5C5C5C] group-hover:text-[#A8A8A8] transition-colors" />
+          <span>Contact</span>
+        </a>
       </nav>
 
       <div className="mx-4 h-px bg-[#2A2A2A]" />
