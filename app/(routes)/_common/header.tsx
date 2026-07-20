@@ -146,7 +146,19 @@ const Header = ({
 
       {/* ── Mobile: Dropdown panel ── */}
       {mobileOpen && (
-        <div className="md:hidden absolute top-full left-0 right-0 border-b border-[#2A2A2A] bg-[rgba(10,10,10,0.95)] backdrop-blur-md px-6 py-5 flex flex-col gap-1">
+        <div
+          className={cn(
+            "md:hidden absolute top-full left-0 right-0 flex flex-col gap-1",
+            isProjectPage
+              ? // Full-width bar: panel spans edge-to-edge with a hairline base.
+                "border-b border-[#2A2A2A] bg-[rgba(10,10,10,0.95)] backdrop-blur-md px-6 py-5"
+              : // Floating pill: a matching rounded frosted card dropped just
+                // below the pill, so the two read as one detached component
+                // rather than a rectangle bolted under a rounded bar.
+                "mt-2 rounded-2xl border border-white/10 bg-[rgba(10,10,10,0.92)] backdrop-blur-xl shadow-[0_8px_32px_-12px_rgba(0,0,0,0.6)] px-5 py-4"
+          )}
+        >
+
           {!isProjectPage &&
             [
               { label: "Home", href: "/" },
