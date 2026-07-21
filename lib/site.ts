@@ -29,12 +29,15 @@ export const SITE_NAME = "Lateron";
 // they learn to distrust. Bump the relevant entry only when that page's actual
 // content changes. `default` covers pages without a specific entry.
 export const CONTENT_UPDATED: Record<string, string> & { default: string } = {
-  default: "2026-07-19",
-  "/": "2026-07-19",
-  "/alternatives": "2026-07-19",
-  "/alternatives/uizard": "2026-07-21",
-  "/alternatives/ux-pilot": "2026-07-21",
-  "/alternatives/banani": "2026-07-21",
+  default: "2026-07-22",
+  "/": "2026-07-22",
+  "/alternatives": "2026-07-22",
+  "/alternatives/uizard": "2026-07-22",
+  "/alternatives/ux-pilot": "2026-07-22",
+  "/alternatives/banani": "2026-07-22",
+  "/alternatives/ux-magic": "2026-07-22",
+  "/alternatives/visily": "2026-07-22",
+  "/alternatives/screensdesign": "2026-07-22",
 };
 
 /** Resolve the content-updated date for a path, falling back to `default`. */
