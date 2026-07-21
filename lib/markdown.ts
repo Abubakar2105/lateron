@@ -22,6 +22,7 @@ import {
   type Alternative,
   type AlternativeCategory,
 } from "@/lib/alternatives";
+import { FAQS, CAPABILITIES } from "@/lib/landing-content";
 import { getSiteUrl, SITE_NAME, SITE_DESCRIPTION, contentUpdated } from "@/lib/site";
 
 // Same category order the HTML hub renders in, so the Markdown mirror matches.
@@ -48,10 +49,11 @@ function factsBlock(): string {
   ].join("\n");
 }
 
-/** Home page as Markdown — product overview + facts + link to comparisons. */
+/** Home page as Markdown — mirrors the landing page (hero, capabilities,
+ * pricing, FAQ) so AI crawlers get the full, citable content, not a stub. */
 export function renderHomeMarkdown(): string {
   const base = getSiteUrl();
-  return [
+  const lines: string[] = [
     `# ${SITE_NAME} — AI design agent`,
     "",
     `> ${SITE_DESCRIPTION}`,
@@ -59,18 +61,59 @@ export function renderHomeMarkdown(): string {
     "## What is Lateron?",
     "",
     "Lateron is an AI design agent: you describe a screen in plain text and it",
-    "returns a high-fidelity UI mockup in seconds. It generates one design per",
-    "prompt, which you refine with follow-up prompts and download as a PNG.",
+    "returns a high-fidelity, ready-to-share UI mockup in seconds — layout,",
+    "palette, and components fully realized. It generates one design per prompt,",
+    "which you refine with follow-up prompts and download as a PNG.",
     "",
     factsBlock(),
     "",
+    "## How it works",
+    "",
+    "1. Describe the screen you want in plain language.",
+    "2. Lateron reads your prompt for layout, type scale, color, and platform",
+    "   conventions, then generates a high-fidelity mockup.",
+    "3. Refine it with follow-up prompts until it's right.",
+    "4. Download the result as a high-resolution PNG.",
+    "",
+    "## Capabilities",
+    "",
+  ];
+
+  for (const c of CAPABILITIES) {
+    lines.push(`- **${c.title}.** ${c.description}`);
+  }
+
+  lines.push(
+    "",
+    "## Pricing",
+    "",
+    "- **Pro — $9/month:** 50 generation credits per month, for individual",
+    "  designers and freelancers who need high-quality mockups on demand.",
+    "- **Ultimate — $30/month:** 200 generation credits per month, for design",
+    "  teams and agencies that need more volume.",
+    "",
+    "Each generation uses one credit; each edit uses half a credit.",
+    "",
+    "## FAQ",
+    ""
+  );
+
+  for (const f of FAQS) {
+    lines.push(`### ${f.q}`, "", f.a, "");
+  }
+
+  lines.push(
     "## Compare Lateron",
     "",
     `See how Lateron compares to 24 design and AI tools on the [alternatives hub](${base}/alternatives).`,
     "",
-    `_Last updated: ${contentUpdated("/")}._`,
+    `Markdown versions: ${base}/md/alternatives`,
     "",
-  ].join("\n");
+    `_Last updated: ${contentUpdated("/")}._`,
+    ""
+  );
+
+  return lines.join("\n");
 }
 
 /** /alternatives hub as Markdown — grouped list of every competitor page. */

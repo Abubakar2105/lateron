@@ -11,30 +11,7 @@ import MarqueeGallery from './marquee-gallery';
 import PlanCta from './plan-cta';
 import Reveal from './reveal';
 import TrackView from './track-view';
-
-
-const faqs = [
-  {
-    q: 'What is Lateron?',
-    a: 'Lateron is an AI design agent. You describe your vision in plain text and it generates high-fidelity, ready-to-share UI mockups in seconds every layout, palette, and component fully realized.',
-  },
-  {
-    q: 'How does Lateron work?',
-    a: 'Type what you want to design. Lateron reads your prompt for layout, type scale, color, and platform conventions, then generates a high-fidelity mockup. You can refine it with follow-up prompts until it is right.',
-  },
-  {
-    q: 'What formats can I export to?',
-    a: 'You can download your designs as PNG.',
-  },
-  {
-    q: 'Which platforms does Lateron design for?',
-    a: 'You can generate mockups for mobile app screens, web pages, and dashboards, each following the layout conventions of that platform.',
-  },
-  {
-    q: 'How much does Lateron cost?',
-    a: 'Lateron offers two plans: Pro at $9/month with 50 generation credits, and Ultimate at $30/month with 200 generation credits. Each generation uses one credit and each edit uses half a credit.',
-  },
-];
+import { FAQS as faqs } from '@/lib/landing-content';
 
 export default function Landing() {
   return (
