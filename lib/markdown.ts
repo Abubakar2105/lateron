@@ -105,7 +105,7 @@ export function renderHomeMarkdown(): string {
   lines.push(
     "## Compare Lateron",
     "",
-    `See how Lateron compares to 24 design and AI tools on the [alternatives hub](${base}/alternatives).`,
+    `See how Lateron compares to ${ALTERNATIVES.length} design and AI tools on the [alternatives hub](${base}/alternatives).`,
     "",
     `Markdown versions: ${base}/md/alternatives`,
     "",
@@ -122,7 +122,7 @@ export function renderHubMarkdown(): string {
   const lines: string[] = [
     `# ${SITE_NAME} alternatives`,
     "",
-    "> Compare Lateron with 24 popular design and AI tools and find the right fit",
+    `> Compare Lateron with ${ALTERNATIVES.length} AI UI design tools and find the right fit`,
     "> for turning prompts into high-fidelity UI mockups.",
     "",
     factsBlock(),
@@ -157,20 +157,40 @@ export function renderAlternativeMarkdown(slug: string): string | null {
   const base = getSiteUrl();
   const answer = alt.citableAnswer ?? alt.distinction;
 
-  return [
-    `# ${alt.name} alternative — ${SITE_NAME}`,
+  // Keyword-first H1 when a heroTagline is set (mirrors the HTML page), so the
+  // "[competitor] alternative for [category]" phrase leads for AI crawlers too.
+  const heading = alt.heroTagline
+    ? `# Best ${alt.name} alternative for ${alt.heroTagline} — ${SITE_NAME}`
+    : `# ${alt.name} alternative — ${SITE_NAME}`;
+
+  const lines: string[] = [
+    heading,
     "",
     `> Looking for a ${alt.name} alternative? ${SITE_NAME} is an AI design agent`,
     `> that turns a text prompt into a high-fidelity UI mockup — ${LATERON_FACTS.platforms}, downloadable as PNG.`,
     "",
+  ];
+
+  // Rich pages lead with the competitor definition (mirrors the HTML reorder):
+  // it captures branded/informational intent before the alternative pitch.
+  if (alt.rich) {
+    lines.push(`## What is ${alt.name}?`, "", alt.theyDo, "");
+  }
+
+  lines.push(
     `## Is ${SITE_NAME} a good ${alt.name} alternative?`,
     "",
     answer,
-    "",
-    `## What ${alt.name} does`,
-    "",
-    alt.theyDo,
-    "",
+    ""
+  );
+
+  // Compact pages keep the standalone "What {competitor} does" section; on rich
+  // pages that content already leads above, so it isn't repeated here.
+  if (!alt.rich) {
+    lines.push(`## What ${alt.name} does`, "", alt.theyDo, "");
+  }
+
+  lines.push(
     `## Where ${SITE_NAME} differs`,
     "",
     alt.distinction,
@@ -178,13 +198,113 @@ export function renderAlternativeMarkdown(slug: string): string | null {
     `## When ${alt.name} is the better choice`,
     "",
     alt.betterWithThem,
-    "",
+    ""
+  );
+
+  // Rich comparison content (hero pages only) — mirrors the HTML page so AI
+  // crawlers get the same table, decision lists, and Q&A.
+  if (alt.rich) {
+    lines.push(
+      // "What is {competitor}?" already leads the page above.
+      `## What is ${SITE_NAME}?`,
+      "",
+      `${SITE_NAME} is an AI design agent: describe a screen in plain text and get a high-fidelity UI mockup — ${LATERON_FACTS.platforms} — ready to ${LATERON_FACTS.export}.`,
+      "",
+      `- Output: ${LATERON_FACTS.output}`,
+      `- Editing: ${LATERON_FACTS.editing}`,
+      `- Export: ${LATERON_FACTS.export}`,
+      `- Pricing: ${LATERON_FACTS.pricing}`,
+      "",
+      `## Why people look for a ${alt.name} alternative`,
+      "",
+      ...alt.rich.whySwitch.map((s) => `- ${s}`),
+      "",
+      `## ${SITE_NAME} vs ${alt.name}, feature by feature`,
+      "",
+      `| Feature | ${SITE_NAME} | ${alt.name} |`,
+      "| --- | --- | --- |",
+      ...alt.rich.comparisonRows.map(
+        (r) => `| ${r.feature} | ${r.lateron} | ${r.them} |`
+      ),
+      "",
+      `## Choose ${SITE_NAME} if`,
+      "",
+      ...alt.rich.chooseLateronIf.map((s) => `- ${s}`),
+      "",
+      `## Choose ${alt.name} if`,
+      "",
+      ...alt.rich.chooseThemIf.map((s) => `- ${s}`),
+      "",
+      `## ${SITE_NAME} vs ${alt.name}, quick answers`,
+      ""
+    );
+    for (const qa of alt.rich.quickAnswers) {
+      lines.push(`### ${qa.q}`, "", qa.a, "");
+    }
+
+    // Long-tail use-case sections.
+    if (alt.rich.useCases?.length) {
+      for (const uc of alt.rich.useCases) {
+        lines.push(`## ${uc.heading}`, "", uc.body, "");
+        if (uc.bullets?.length) {
+          lines.push(...uc.bullets.map((b) => `- ${b}`), "");
+        }
+      }
+    }
+
+    // Persona sections.
+    if (alt.rich.personas?.length) {
+      for (const p of alt.rich.personas) {
+        lines.push(`## ${p.heading}`, "", p.body, "");
+      }
+    }
+
+    // Example workflow.
+    if (alt.rich.workflow) {
+      lines.push(`## ${alt.rich.workflow.title}`, "");
+      alt.rich.workflow.steps.forEach((step, i) =>
+        lines.push(`${i + 1}. ${step}`)
+      );
+      lines.push("");
+    }
+
+    // Example prompts.
+    if (alt.rich.examplePrompts?.length) {
+      lines.push(`## Example prompts to try in ${SITE_NAME}`, "");
+      for (const ep of alt.rich.examplePrompts) {
+        lines.push(`- **${ep.title}:** ${ep.prompt}`);
+      }
+      lines.push("");
+    }
+
+    // Honest "when not us".
+    if (alt.rich.whenNotUs?.length) {
+      lines.push(
+        `## When ${SITE_NAME} is not the right ${alt.name} alternative`,
+        "",
+        ...alt.rich.whenNotUs.map((s) => `- ${s}`),
+        ""
+      );
+    }
+
+    // Second Q&A block.
+    if (alt.rich.extraFaqs?.length) {
+      lines.push(`## More questions about ${SITE_NAME}`, "");
+      for (const f of alt.rich.extraFaqs) {
+        lines.push(`### ${f.q}`, "", f.a, "");
+      }
+    }
+  }
+
+  lines.push(
     factsBlock(),
     "",
     `Full comparison (HTML): ${base}/alternatives/${alt.slug}`,
     `All alternatives: ${base}/alternatives`,
     "",
     `_Last updated: ${contentUpdated(`/alternatives/${alt.slug}`)}._`,
-    "",
-  ].join("\n");
+    ""
+  );
+
+  return lines.join("\n");
 }

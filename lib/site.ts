@@ -32,6 +32,9 @@ export const CONTENT_UPDATED: Record<string, string> & { default: string } = {
   default: "2026-07-19",
   "/": "2026-07-19",
   "/alternatives": "2026-07-19",
+  "/alternatives/uizard": "2026-07-21",
+  "/alternatives/ux-pilot": "2026-07-21",
+  "/alternatives/banani": "2026-07-21",
 };
 
 /** Resolve the content-updated date for a path, falling back to `default`. */

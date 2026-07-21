@@ -34,7 +34,7 @@ export function GET(): Response {
     "## Key pages",
     "",
     `- [Lateron](${base}/): product overview and how it works`,
-    `- [Alternatives hub](${base}/alternatives): Lateron compared to 24 design tools`,
+    `- [Alternatives hub](${base}/alternatives): Lateron compared to ${ALTERNATIVES.length} AI UI design tools`,
     "",
     "## Markdown versions (clean text for AI crawlers)",
     "",

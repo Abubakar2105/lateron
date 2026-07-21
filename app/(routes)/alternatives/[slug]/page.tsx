@@ -30,8 +30,13 @@ export async function generateMetadata({
   const alt = ALTERNATIVE_BY_SLUG[slug];
   if (!alt) return {};
 
-  const title = `${alt.name} Alternative — ${SITE_NAME}`;
-  const description = `Looking for a ${alt.name} alternative? ${SITE_NAME} is an AI design agent that turns a text prompt into a high-fidelity UI mockup — ${LATERON_FACTS.platforms}, downloadable as PNG.`;
+  // Per-entry overrides (rich hero pages) beat the generic template: a
+  // competitor-aware title/description earns the click on high-intent
+  // "[tool] alternative" SERPs. Falls back to the template when unset.
+  const title = alt.metaTitle ?? `${alt.name} Alternative — ${SITE_NAME}`;
+  const description =
+    alt.metaDescription ??
+    `Looking for a ${alt.name} alternative? ${SITE_NAME} is an AI design agent that turns a text prompt into a high-fidelity UI mockup — ${LATERON_FACTS.platforms}, downloadable as PNG.`;
 
   return {
     title,
@@ -105,6 +110,12 @@ export default async function AlternativePage({
     },
   ];
 
+  // Comparison-focused Q&A (rich pages only). Kept separate from the product FAQ
+  // so questions never duplicate, then merged into the FAQPage JSON-LD below so
+  // both blocks are eligible for rich results / AI extraction.
+  const quickAnswers = alt.rich?.quickAnswers ?? [];
+  const extraFaqs = alt.rich?.extraFaqs ?? [];
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -121,6 +132,24 @@ export default async function AlternativePage({
         // competitive "[tool] alternative" query.
         author: { "@type": "Organization", name: `${SITE_NAME}`, url: base },
         publisher: { "@type": "Organization", name: `${SITE_NAME}`, url: base },
+        // Model the competitor as its own entity so answer/search engines see
+        // BOTH tools this page compares — a citation edge on "[tool] alternative"
+        // queries. Only widely-known homepage URL + name; no invented facts.
+        // Rendered only when the entry supplies competitorUrl (rich hero pages).
+        ...(alt.competitorUrl
+          ? {
+              mentions: {
+                "@type": "SoftwareApplication",
+                name: alt.name,
+                ...(alt.competitorAlternateName
+                  ? { alternateName: alt.competitorAlternateName }
+                  : {}),
+                applicationCategory: "DesignApplication",
+                operatingSystem: "Web",
+                url: alt.competitorUrl,
+              },
+            }
+          : {}),
       },
       {
         "@type": "BreadcrumbList",
@@ -141,12 +170,41 @@ export default async function AlternativePage({
       },
       {
         "@type": "FAQPage",
-        mainEntity: faqs.map((f) => ({
+        mainEntity: [...faqs, ...quickAnswers, ...extraFaqs].map((f) => ({
           "@type": "Question",
           name: f.q,
           acceptedAnswer: { "@type": "Answer", text: f.a },
         })),
       },
+      // SoftwareApplication: gives answer/search engines an entity to attach to
+      // Lateron on a competitive "[tool] alternative" query. Only on rich pages
+      // to keep the compact template lean. Facts come from LATERON_FACTS.
+      ...(alt.rich
+        ? [
+            {
+              "@type": "SoftwareApplication",
+              name: SITE_NAME,
+              applicationCategory: "DesignApplication",
+              operatingSystem: "Web",
+              url: base,
+              description: `${SITE_NAME} is an AI design agent that turns a text prompt into a high-fidelity UI mockup — ${LATERON_FACTS.platforms}, ${LATERON_FACTS.export}.`,
+              offers: [
+                {
+                  "@type": "Offer",
+                  name: "Pro",
+                  price: "9",
+                  priceCurrency: "USD",
+                },
+                {
+                  "@type": "Offer",
+                  name: "Ultimate",
+                  price: "30",
+                  priceCurrency: "USD",
+                },
+              ],
+            },
+          ]
+        : []),
     ],
   };
 
@@ -180,18 +238,42 @@ export default async function AlternativePage({
           </time>
         </div>
 
-        <h1 className="font-sans font-semibold text-[clamp(36px,5vw,68px)] leading-[1.02] tracking-[-0.03em] text-[#FAFAFA] mb-6">
-          The {SITE_NAME} alternative to{" "}
-          <span className="font-['Fraunces'] italic font-light text-[#FFB800]">
-            {alt.name}
-          </span>
-          .
-        </h1>
+        {/* Keyword-first H1 when heroTagline is set (front-loads the
+            "[competitor] alternative" phrase for branded + informational
+            intent); brand-first default otherwise. */}
+        {alt.heroTagline ? (
+          <h1 className="font-sans font-semibold text-[clamp(36px,5vw,68px)] leading-[1.02] tracking-[-0.03em] text-[#FAFAFA] mb-6">
+            Best{" "}
+            <span className="font-['Fraunces'] italic font-light text-[#FFB800]">
+              {alt.name}
+            </span>{" "}
+            alternative for {alt.heroTagline}.
+          </h1>
+        ) : (
+          <h1 className="font-sans font-semibold text-[clamp(36px,5vw,68px)] leading-[1.02] tracking-[-0.03em] text-[#FAFAFA] mb-6">
+            The {SITE_NAME} alternative to{" "}
+            <span className="font-['Fraunces'] italic font-light text-[#FFB800]">
+              {alt.name}
+            </span>
+            .
+          </h1>
+        )}
 
         <p className="text-base sm:text-lg leading-[1.6] text-[#A8A8A8] max-w-[680px] mb-9">
-          {SITE_NAME} is an AI design agent: describe a screen in plain text and
-          get {LATERON_FACTS.output}, covering {LATERON_FACTS.platforms}, ready to{" "}
-          {LATERON_FACTS.export}.
+          {alt.heroTagline ? (
+            <>
+              {SITE_NAME} is a {alt.name} alternative for founders and builders
+              who want to describe a screen in plain text and get{" "}
+              {LATERON_FACTS.output}, covering {LATERON_FACTS.platforms}, ready
+              to {LATERON_FACTS.export}.
+            </>
+          ) : (
+            <>
+              {SITE_NAME} is an AI design agent: describe a screen in plain text
+              and get {LATERON_FACTS.output}, covering {LATERON_FACTS.platforms},
+              ready to {LATERON_FACTS.export}.
+            </>
+          )}
         </p>
 
         <RegisterLink>
@@ -204,6 +286,24 @@ export default async function AlternativePage({
           </button>
         </RegisterLink>
       </section>
+
+      {/* Lead with "What is {competitor}?" on rich pages — a tight, factual
+          definition of the competitor entity placed above the pitch. This is
+          what captures branded + informational intent ("what is {competitor}",
+          "{competitor} review") and what AI answer engines lift for the
+          definitional query, before the page pivots to the alternative angle. */}
+      {alt.rich && (
+        <section className="relative z-[2] px-5 sm:px-8 md:px-12 pt-2 pb-6 max-w-[1000px] mx-auto">
+          <Reveal>
+            <h2 className="font-sans font-medium text-[clamp(26px,3.5vw,40px)] leading-tight tracking-[-0.02em] text-[#FAFAFA] mb-4">
+              What is {alt.name}?
+            </h2>
+            <p className="text-base leading-[1.7] text-[#C4C4C4] max-w-[760px]">
+              {alt.theyDo}
+            </p>
+          </Reveal>
+        </section>
+      )}
 
       {/* Front-loaded citable answer — the self-contained passage AI-search
           engines extract, and the unique long-form copy per page. Only renders
@@ -312,6 +412,285 @@ export default async function AlternativePage({
           </p>
         </Reveal>
 
+        {/* ── Rich comparison layout (hero pages only) ───────────────────────
+            Renders only when alt.rich is authored. Modeled on top-ranking
+            "[tool] alternative" pages: a feature table, why-switch bullets,
+            two decision lists, and a comparison Q&A block — all populated with
+            Lateron's verified facts, never features it lacks. */}
+        {alt.rich && (
+          <>
+            {/* What is Lateron? — entity-definition H2 for AI extraction.
+                ("What is {competitor}?" now leads the page, right under the
+                hero, so branded/informational searchers get the definition
+                first — see the section above the citable answer.) */}
+            <Reveal delay={135} className="mt-4">
+              <h2 className="font-sans font-medium text-[clamp(26px,3.5vw,40px)] leading-tight tracking-[-0.02em] mb-4">
+                What is {SITE_NAME}?
+              </h2>
+              <p className="text-base leading-[1.7] text-[#C4C4C4] max-w-[760px] mb-5">
+                {SITE_NAME} is an AI design agent: describe a screen in plain text
+                and get a high-fidelity UI mockup — {LATERON_FACTS.platforms} —
+                ready to {LATERON_FACTS.export}.
+              </p>
+              <ul className="flex flex-col gap-2 list-none max-w-[680px]">
+                {[
+                  `Output: ${LATERON_FACTS.output}`,
+                  `Editing: ${LATERON_FACTS.editing}`,
+                  `Export: ${LATERON_FACTS.export}`,
+                  `Pricing: ${LATERON_FACTS.pricing}`,
+                ].map((fact) => (
+                  <li key={fact} className="flex items-start gap-3 text-sm text-[#A8A8A8] leading-[1.6]">
+                    <span className="text-[#FFB800] mt-0.5 shrink-0">→</span>
+                    {fact}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+
+            {/* Feature-by-feature comparison table */}
+            <Reveal delay={140} className="mt-14">
+              <h2 className="font-sans font-medium text-[clamp(26px,3.5vw,40px)] leading-tight tracking-[-0.02em] mb-3">
+                {SITE_NAME} vs {alt.name}, feature by feature.
+              </h2>
+              <p className="text-sm text-[#A8A8A8] leading-[1.6] max-w-[680px] mb-8">
+                An honest, side-by-side look for teams choosing between the two.
+                Competitor details are kept at a widely-known level; verify
+                current specifics on {alt.name}&apos;s own site.
+              </p>
+              <div className="overflow-x-auto rounded-3xl border border-[#2A2A2A]">
+                <table className="w-full border-collapse text-left min-w-[560px]">
+                  <thead>
+                    <tr className="bg-[#000000]">
+                      <th className="p-5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#5C5C5C] font-medium">
+                        Feature
+                      </th>
+                      <th className="p-5 font-sans text-sm text-[#FFB800] font-semibold border-l border-[#2A2A2A]">
+                        {SITE_NAME}
+                      </th>
+                      <th className="p-5 font-sans text-sm text-[#FAFAFA] font-semibold border-l border-[#2A2A2A]">
+                        {alt.name}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {alt.rich.comparisonRows.map((row, i) => (
+                      <tr
+                        key={row.feature}
+                        className={i % 2 === 0 ? "bg-[#050505]" : "bg-[#000000]"}
+                      >
+                        <th
+                          scope="row"
+                          className="p-5 font-sans text-[13px] font-medium text-[#A8A8A8] align-top border-t border-[#2A2A2A]"
+                        >
+                          {row.feature}
+                        </th>
+                        <td className="p-5 text-[13px] text-[#FAFAFA] align-top border-t border-l border-[#2A2A2A] leading-[1.5]">
+                          {row.lateron}
+                        </td>
+                        <td className="p-5 text-[13px] text-[#A8A8A8] align-top border-t border-l border-[#2A2A2A] leading-[1.5]">
+                          {row.them}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Reveal>
+
+            {/* Why people look for an alternative */}
+            <Reveal delay={60} className="mt-14 bg-[#000000] border border-[#2A2A2A] rounded-3xl p-8">
+              <h2 className="font-sans font-medium text-[clamp(20px,3vw,28px)] leading-snug tracking-[-0.02em] mb-6">
+                Why people look for a {alt.name} alternative
+              </h2>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3.5 list-none">
+                {alt.rich.whySwitch.map((item) => (
+                  <li key={item} className="flex items-start gap-3">
+                    <span className="text-[#FFB800] mt-0.5 shrink-0">→</span>
+                    <span className="text-sm text-[#A8A8A8] leading-[1.5]">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+
+            {/* Two decision lists: choose Lateron / choose them */}
+            <Reveal delay={80} className="mt-[18px] grid grid-cols-1 md:grid-cols-2 gap-[18px]">
+              <div className="bg-[#000000] border border-[#FFB800] rounded-3xl p-8">
+                <h3 className="font-sans font-medium text-lg tracking-[-0.01em] mb-5 text-[#FAFAFA]">
+                  Choose {SITE_NAME} if
+                </h3>
+                <ul className="flex flex-col gap-3 list-none">
+                  {alt.rich.chooseLateronIf.map((item) => (
+                    <li key={item} className="flex items-start gap-3">
+                      <svg className="w-4 h-4 text-[#FFB800] mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
+                      <span className="text-sm text-[#A8A8A8] leading-[1.5]">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="bg-[#000000] border border-[#2A2A2A] rounded-3xl p-8">
+                <h3 className="font-sans font-medium text-lg tracking-[-0.01em] mb-5 text-[#FAFAFA]">
+                  Choose {alt.name} if
+                </h3>
+                <ul className="flex flex-col gap-3 list-none">
+                  {alt.rich.chooseThemIf.map((item) => (
+                    <li key={item} className="flex items-start gap-3">
+                      <svg className="w-4 h-4 text-[#5C5C5C] mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
+                      <span className="text-sm text-[#A8A8A8] leading-[1.5]">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+
+            {/* Comparison Q&A (distinct from the product FAQ; both in JSON-LD) */}
+            <div className="mt-14">
+              <h2 className="font-sans font-medium text-[clamp(26px,3.5vw,40px)] leading-tight tracking-[-0.02em] mb-8">
+                {SITE_NAME} vs {alt.name}, quick answers.
+              </h2>
+              <div className="grid grid-cols-1 gap-[18px]">
+                {quickAnswers.map((f, i) => (
+                  <div
+                    key={i}
+                    className="bg-[#000000] border border-[#2A2A2A] rounded-3xl p-7"
+                  >
+                    <h3 className="font-sans font-medium text-lg leading-snug tracking-[-0.01em] mb-3 text-[#FAFAFA]">
+                      {f.q}
+                    </h3>
+                    <p className="text-sm text-[#A8A8A8] leading-[1.6]">{f.a}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* ── Long-tail use-case sections (rich pages) ────────────────────────
+            Each heading targets a "[competitor] alternative for [use case]"
+            query. All content maps to real Lateron capabilities. */}
+        {alt.rich?.useCases && alt.rich.useCases.length > 0 && (
+          <div className="mt-16">
+            <h2 className="font-sans font-medium text-[clamp(26px,3.5vw,40px)] leading-tight tracking-[-0.02em] mb-3">
+              {SITE_NAME} as a {alt.name} alternative, by use case.
+            </h2>
+            <p className="text-sm text-[#A8A8A8] leading-[1.6] max-w-[680px] mb-10">
+              Where {SITE_NAME} fits best depends on what you&apos;re trying to
+              make. Here&apos;s an honest look at the jobs it does well.
+            </p>
+            <div className="flex flex-col gap-10">
+              {alt.rich.useCases.map((uc) => (
+                <div key={uc.heading}>
+                  <h3 className="font-sans font-medium text-xl sm:text-2xl leading-snug tracking-[-0.02em] mb-3 text-[#FAFAFA]">
+                    {uc.heading}
+                  </h3>
+                  <p className="text-sm sm:text-base text-[#A8A8A8] leading-[1.7] max-w-[760px]">
+                    {uc.body}
+                  </p>
+                  {uc.bullets && (
+                    <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2.5 list-none max-w-[760px]">
+                      {uc.bullets.map((b) => (
+                        <li key={b} className="flex items-start gap-3">
+                          <span className="text-[#FFB800] mt-0.5 shrink-0">→</span>
+                          <span className="text-sm text-[#A8A8A8] leading-[1.5]">{b}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Persona sections — "[competitor] alternative for [audience]" */}
+        {alt.rich?.personas && alt.rich.personas.length > 0 && (
+          <div className="mt-16">
+            <h2 className="font-sans font-medium text-[clamp(26px,3.5vw,40px)] leading-tight tracking-[-0.02em] mb-10">
+              {SITE_NAME} as a {alt.name} alternative, by who&apos;s using it.
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-[18px]">
+              {alt.rich.personas.map((p) => (
+                <div
+                  key={p.heading}
+                  className="bg-[#000000] border border-[#2A2A2A] rounded-3xl p-7"
+                >
+                  <h3 className="font-sans font-medium text-lg leading-snug tracking-[-0.01em] mb-3 text-[#FAFAFA]">
+                    {p.heading}
+                  </h3>
+                  <p className="text-sm text-[#A8A8A8] leading-[1.65]">{p.body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Example workflow */}
+        {alt.rich?.workflow && (
+          <div className="mt-16 bg-[#000000] border border-[#2A2A2A] rounded-3xl p-8">
+            <h2 className="font-sans font-medium text-[clamp(20px,3vw,28px)] leading-snug tracking-[-0.02em] mb-6">
+              {alt.rich.workflow.title}
+            </h2>
+            <ol className="flex flex-col gap-4 list-none counter-reset-none">
+              {alt.rich.workflow.steps.map((step, i) => (
+                <li key={i} className="flex items-start gap-4">
+                  <span className="font-mono text-[11px] text-[#FFB800] border border-[#FFB800] rounded-full w-6 h-6 grid place-items-center shrink-0 mt-0.5">
+                    {i + 1}
+                  </span>
+                  <span className="text-sm text-[#A8A8A8] leading-[1.6]">{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+
+        {/* Example prompts — long-tail + product demonstration */}
+        {alt.rich?.examplePrompts && alt.rich.examplePrompts.length > 0 && (
+          <div className="mt-16">
+            <h2 className="font-sans font-medium text-[clamp(26px,3.5vw,40px)] leading-tight tracking-[-0.02em] mb-3">
+              Example prompts to try in {SITE_NAME}.
+            </h2>
+            <p className="text-sm text-[#A8A8A8] leading-[1.6] max-w-[680px] mb-8">
+              Copy one of these to see how {SITE_NAME} turns a description into a
+              high-fidelity screen.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-[18px]">
+              {alt.rich.examplePrompts.map((ep) => (
+                <div
+                  key={ep.title}
+                  className="bg-[#000000] border border-[#2A2A2A] rounded-3xl p-7"
+                >
+                  <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#FFB800] mb-3">
+                    {ep.title}
+                  </div>
+                  <p className="text-sm text-[#C4C4C4] leading-[1.6] font-mono">
+                    &ldquo;{ep.prompt}&rdquo;
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Honest "when Lateron is NOT the right alternative" — trust signal */}
+        {alt.rich?.whenNotUs && alt.rich.whenNotUs.length > 0 && (
+          <div className="mt-16 bg-[#000000] border border-[#2A2A2A] rounded-3xl p-8">
+            <h2 className="font-sans font-medium text-[clamp(20px,3vw,28px)] leading-snug tracking-[-0.02em] mb-3">
+              When {SITE_NAME} is not the right {alt.name} alternative
+            </h2>
+            <p className="text-sm text-[#A8A8A8] leading-[1.6] max-w-[680px] mb-6">
+              To be straight about it — {alt.name} is the better choice in these
+              cases:
+            </p>
+            <ul className="flex flex-col gap-3 list-none">
+              {alt.rich.whenNotUs.map((item) => (
+                <li key={item} className="flex items-start gap-3">
+                  <span className="text-[#5C5C5C] mt-0.5 shrink-0">✕</span>
+                  <span className="text-sm text-[#A8A8A8] leading-[1.5]">{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {/* FAQ — mirrors the FAQPage JSON-LD above */}
         <div className="mt-14">
           <h2 className="font-sans font-medium text-[clamp(26px,3.5vw,40px)] leading-tight tracking-[-0.02em] mb-8">
@@ -330,6 +709,23 @@ export default async function AlternativePage({
               </div>
             ))}
           </div>
+
+          {/* Second Q&A block (rich pages) — more long-tail / AEO surface */}
+          {extraFaqs.length > 0 && (
+            <div className="mt-[18px] grid grid-cols-1 gap-[18px]">
+              {extraFaqs.map((f, i) => (
+                <div
+                  key={i}
+                  className="bg-[#000000] border border-[#2A2A2A] rounded-3xl p-7"
+                >
+                  <h3 className="font-sans font-medium text-lg leading-snug tracking-[-0.01em] mb-3 text-[#FAFAFA]">
+                    {f.q}
+                  </h3>
+                  <p className="text-sm text-[#A8A8A8] leading-[1.6]">{f.a}</p>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

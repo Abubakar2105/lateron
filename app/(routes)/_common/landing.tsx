@@ -7,7 +7,7 @@ import { RegisterLink } from '@kinde-oss/kinde-auth-nextjs/components';
 import Header from './header';
 import LandingPromptBox from './landing-prompt-box';
 
-import MarqueeGallery from './marquee-gallery';
+import ScatterGallery from './scatter-gallery';
 import PlanCta from './plan-cta';
 import Reveal from './reveal';
 import TrackView from './track-view';
@@ -89,15 +89,17 @@ export default function Landing() {
           </div>
         </Reveal>
 
-        <MarqueeGallery
+        <ScatterGallery
           items={[
-            { label: '// fitness · mobile', title: 'Runway', desc: 'iOS fitness tracker', img: '/a.webp', width: 1721, height: 914 },
-            { label: '// fintech · web app', title: 'Payday', desc: 'Gen-Z banking dashboard', img: '/b.webp', width: 1199, height: 1312 },
-            { label: '// brand · identity', title: 'Matcha', desc: 'Warm e-commerce brand', img: '/c.webp', width: 1024, height: 1536 },
-            { label: '// saas · desktop', title: 'Stackflow', desc: 'Project management suite', img: '/d.webp', width: 1024, height: 1536 },
-            { label: '// mobile · app', title: 'Pulse', desc: 'iOS mobile app screen', img: '/aa.webp', width: 1024, height: 1536 },
-            { label: '// mobile · app', title: 'Bloom', desc: 'iOS mobile app screen', img: '/bb.webp', width: 1024, height: 1536 },
-            { label: '// web · desktop', title: 'Horizon', desc: 'Web landing experience', img: '/cc.webp', width: 1536, height: 1024 },
+            { img: '/a.webp',    width: 1721, height: 914,  alt: 'iOS fitness tracker screen made with Lateron' },
+            { img: '/aa.webp',   width: 1024, height: 1536, alt: 'iOS mobile app screen made with Lateron' },
+            { img: '/res.webp',  width: 1536, height: 1024, alt: 'Web app interface made with Lateron' },
+            { img: '/c.webp',    width: 1024, height: 1536, alt: 'Warm e-commerce brand UI mockup made with Lateron' },
+            { img: '/ship.webp', width: 1536, height: 1024, alt: 'Dashboard interface made with Lateron' },
+            { img: '/bb.webp',   width: 1024, height: 1536, alt: 'iOS mobile app screen made with Lateron' },
+            { img: '/b.webp',    width: 1199, height: 1312, alt: 'Gen-Z banking dashboard made with Lateron' },
+            { img: '/cc.webp',   width: 1536, height: 1024, alt: 'Web landing experience made with Lateron' },
+            { img: '/d.webp',    width: 1024, height: 1536, alt: 'Project management suite screen made with Lateron' },
           ]}
         />
       </section>

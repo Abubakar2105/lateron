@@ -50,31 +50,6 @@ body {
   font-family: var(--font-fraunces), ui-serif, Georgia, serif;
 }
 
-/* Right-to-left marquee for the showcase strip (see marquee-gallery.tsx).
-   The track holds two copies of the item list; translating to -50% ends on the
-   start of the second copy, so the loop is seamless. Transform-only, so it runs
-   on the compositor. */
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.animate-marquee {
-  animation: marquee 40s linear infinite;
-}
-
-/* Honor reduced-motion: stop the loop and let the row scroll manually instead. */
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee {
-    animation: none;
-    overflow-x: auto;
-  }
-}
-
 /* Ambient float for the hero output frame (see hero-output-frame.tsx). A slow,
    small vertical drift so the "generated" interface feels alive without reading
    as busy. Transform-only, so it runs on the compositor. */

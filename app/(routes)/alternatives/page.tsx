@@ -13,7 +13,7 @@ import { getSiteUrl, SITE_NAME, contentUpdated } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Lateron Alternatives — AI Design Tools Compared",
   description:
-    "Compare Lateron with 24 popular design and AI tools — Canva, Figma, Midjourney, Uizard, Framer and more. See where an AI design agent that turns prompts into high-fidelity UI mockups fits best.",
+    "Compare Lateron with AI UI design tools like Uizard, UX Pilot, and Banani. See where an AI design agent that turns prompts into high-fidelity UI mockups fits best.",
   alternates: {
     canonical: "/alternatives",
     // Markdown twin for AI crawlers (see app/md/alternatives/route.ts).
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Lateron Alternatives — AI Design Tools Compared",
     description:
-      "Compare Lateron with 24 popular design and AI tools and find the right fit for turning prompts into high-fidelity UI mockups.",
+      "Compare Lateron with AI UI design tools like Uizard, UX Pilot, and Banani and find the right fit for turning prompts into high-fidelity UI mockups.",
     url: `${getSiteUrl()}/alternatives`,
     type: "website",
   },
@@ -100,8 +100,8 @@ export default function AlternativesHub() {
           Most design tools give you a blank canvas or a single image. Lateron is
           an AI design agent: describe a screen and get a high-fidelity UI mockup
           built to mobile, web, or dashboard conventions — downloadable as a PNG.
-          Here&apos;s an honest look at how it compares to 24 popular tools, and
-          when each one is the better choice.
+          Here&apos;s an honest look at how it compares to AI UI design tools like
+          Uizard, UX Pilot, and Banani, and when each one is the better choice.
         </p>
         <RegisterLink>
           <button
