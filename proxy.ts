@@ -26,9 +26,13 @@ export default withAuth({
   //    excluded by the matcher's extension list (which omits xml/txt), so they
   //    pass through withAuth and must be whitelisted or the login redirect
   //    makes them unreachable by crawlers.
+  //  - /md: the Markdown twins of the public pages (/md, /md/alternatives,
+  //    /md/alternatives/[slug]), served for AI crawlers. Same rationale as the
+  //    metadata routes — must be public or the login redirect hides them.
   publicPaths: [
     "/",
     "/alternatives",
+    "/md",
     "/api/webhook",
     "/api/health",
     "/sitemap.xml",

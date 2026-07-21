@@ -47,6 +47,10 @@ export const metadata: Metadata = {
   // Canonical for the homepage; per-route metadata can override this.
   alternates: {
     canonical: "/",
+    // Markdown twin for AI crawlers/answer engines (see app/md/route.ts).
+    types: {
+      "text/markdown": "/md",
+    },
   },
   // Search engine ownership verification. Next injects these as
   // `google-site-verification` and `yandex-verification` meta tags into <head>.

@@ -14,7 +14,11 @@ export const metadata: Metadata = {
   title: "Lateron Alternatives — AI Design Tools Compared",
   description:
     "Compare Lateron with 24 popular design and AI tools — Canva, Figma, Midjourney, Uizard, Framer and more. See where an AI design agent that turns prompts into high-fidelity UI mockups fits best.",
-  alternates: { canonical: "/alternatives" },
+  alternates: {
+    canonical: "/alternatives",
+    // Markdown twin for AI crawlers (see app/md/alternatives/route.ts).
+    types: { "text/markdown": "/md/alternatives" },
+  },
   openGraph: {
     title: "Lateron Alternatives — AI Design Tools Compared",
     description:
@@ -94,10 +98,10 @@ export default function AlternativesHub() {
         </h1>
         <p className="text-base leading-[1.55] text-[#A8A8A8] max-w-[620px] mb-9">
           Most design tools give you a blank canvas or a single image. Lateron is
-          an AI design agent: describe a screen and get four high-fidelity UI
-          mockups built to iOS, Android, or web conventions — exportable in a
-          click. Here&apos;s an honest look at how it compares to 24 popular
-          tools, and when each one is the better choice.
+          an AI design agent: describe a screen and get a high-fidelity UI mockup
+          built to mobile, web, or dashboard conventions — downloadable as a PNG.
+          Here&apos;s an honest look at how it compares to 24 popular tools, and
+          when each one is the better choice.
         </p>
         <RegisterLink>
           <button

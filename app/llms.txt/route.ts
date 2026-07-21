@@ -36,6 +36,12 @@ export function GET(): Response {
     `- [Lateron](${base}/): product overview and how it works`,
     `- [Alternatives hub](${base}/alternatives): Lateron compared to 24 design tools`,
     "",
+    "## Markdown versions (clean text for AI crawlers)",
+    "",
+    `- ${base}/md: homepage as Markdown`,
+    `- ${base}/md/alternatives: alternatives hub as Markdown`,
+    `- ${base}/md/alternatives/{slug}: each comparison as Markdown (slugs below)`,
+    "",
     "## Alternative comparisons",
     "",
     ...ALTERNATIVES.map(

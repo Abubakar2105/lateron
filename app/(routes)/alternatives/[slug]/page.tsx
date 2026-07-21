@@ -36,7 +36,11 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: { canonical: `/alternatives/${alt.slug}` },
+    alternates: {
+      canonical: `/alternatives/${alt.slug}`,
+      // Markdown twin for AI crawlers (see app/md/alternatives/[slug]/route.ts).
+      types: { "text/markdown": `/md/alternatives/${alt.slug}` },
+    },
     openGraph: {
       title,
       description,
