@@ -1,20 +1,7 @@
 "use client";
 
-/**
- * Landing hero prompt box (logged-out).
- *
- * A visitor types a prompt and hits Design. We stash the prompt (so it survives
- * the Kinde login round-trip and becomes their first project), show a brief
- * loader on the button, then send them straight to sign in. No fake "generating"
- * animation and no blurred locked preview — the click goes to real auth.
- *
- * The prompt survives login via localStorage (setPendingPrompt) and is claimed
- * on the dashboard. See features/project/lib/pending-prompt.ts and the
- * dashboard claim handler. Post-login redirect (/api/auth/success → /dashboard)
- * is configured in Kinde; this component only needs to reach /api/auth/login.
- */
-
-import { useState } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import { setPendingPrompt } from "@/features/project/lib/pending-prompt";
 import { trackEvent } from "@/lib/umami";
 
@@ -22,10 +9,34 @@ export default function LandingPromptBox() {
   const [prompt, setPrompt] = useState("");
   const [redirecting, setRedirecting] = useState(false);
   const [engaged, setEngaged] = useState(false);
+  const [generation, setGeneration] = useState<"idle" | "ready" | "generating" | "complete">("idle");
+  const promptRef = useRef<HTMLTextAreaElement>(null);
+  const generationRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const trimmed = prompt.trim();
+
+  useEffect(() => {
+    const handlePaymentPrompt = (event: Event) => {
+      const nextPrompt = (event as CustomEvent<string>).detail;
+      setEngaged(true);
+      setGeneration("ready");
+      promptRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+
+      window.setTimeout(() => {
+        setPrompt(nextPrompt);
+        promptRef.current?.focus({ preventScroll: true });
+      }, 450);
+    };
+
+    window.addEventListener("lateron:payment-prompt", handlePaymentPrompt);
+    return () => {
+      window.removeEventListener("lateron:payment-prompt", handlePaymentPrompt);
+      if (generationRef.current) clearTimeout(generationRef.current);
+    };
+  }, []);
 
   const handleChange = (value: string) => {
     setPrompt(value);
+    if (generation !== "idle") setGeneration("idle");
     if (!engaged && value.trim().length > 0) {
       setEngaged(true);
       trackEvent("hero-prompt-focus");
@@ -33,66 +44,127 @@ export default function LandingPromptBox() {
   };
 
   const handleDesign = () => {
-    if (redirecting) return;
+    if (redirecting || generation === "generating") return;
     trackEvent("hero-generate-click", {
       hasPrompt: trimmed.length > 0,
       promptLength: trimmed.length,
     });
-    // Stash the prompt so it becomes the user's first project after login.
+
+    if (generation === "ready") {
+      setPendingPrompt(trimmed);
+      setGeneration("generating");
+      window.dispatchEvent(new Event("lateron:generation-start"));
+      generationRef.current = setTimeout(() => {
+        setPrompt("");
+        setGeneration("complete");
+        window.dispatchEvent(new Event("lateron:generation-complete"));
+      }, 7000);
+      return;
+    }
+
     if (trimmed) setPendingPrompt(trimmed);
     setRedirecting(true);
-    // Straight to sign in — the loader shows until the navigation takes over.
     window.location.assign("/api/auth/login");
   };
 
   return (
-    <div className="relative bg-[#000000] border border-[#FFB800] rounded-[20px] p-3.5 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)]">
-      <textarea
-        autoFocus
-        value={prompt}
-        onChange={(e) => handleChange(e.target.value)}
-        maxLength={2000}
-        disabled={redirecting}
-        className="w-full bg-transparent border-none text-[#FAFAFA] font-sans text-[15px] leading-[1.5] resize-none px-2 py-1.5 min-h-20 outline-none placeholder:text-[#5C5C5C] disabled:opacity-60"
-        placeholder="a fitness app for runners — dark mode, pink accents, and a social feed..."
-      />
-      <div className="flex items-center justify-between pt-3 border-t border-[#2A2A2A]">
-        <div className="flex gap-1">
-          {[
-            <svg key="ref" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>,
-            <svg key="frame" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>,
-          ].map((icon, i) => (
-            <button
-              key={i}
-              type="button"
-              aria-label={i === 0 ? "Attach reference" : "Frame options"}
-              className={`w-8 h-8 rounded-lg border-none cursor-pointer grid place-items-center transition-all ${i === 0 ? 'bg-[rgba(255,45,135,0.12)] text-[#FFB800]' : 'bg-transparent text-[#5C5C5C] hover:bg-[#1C1C1C] hover:text-[#FAFAFA]'}`}
-            >
-              {icon}
-            </button>
-          ))}
+    <div className="w-full">
+      <div className="relative rounded-[20px] border border-[#FFB800] bg-[#000000] p-3.5 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)]">
+        <textarea
+          ref={promptRef}
+          autoFocus
+          value={prompt}
+          onChange={(event) => handleChange(event.target.value)}
+          maxLength={2000}
+          disabled={redirecting || generation === "generating"}
+          className="min-h-20 w-full resize-none border-none bg-transparent px-2 py-1.5 font-sans text-[15px] leading-[1.5] text-[#FAFAFA] outline-none placeholder:text-[#5C5C5C] disabled:opacity-60"
+          placeholder="Describe the interface you want to create…"
+        />
+
+        <div className="flex items-center justify-between border-t border-[#2A2A2A] pt-3">
+          <div className="flex gap-1">
+            {[
+              <svg key="ref" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>,
+              <svg key="frame" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>,
+            ].map((icon, index) => (
+              <button
+                key={index}
+                type="button"
+                aria-label={index === 0 ? "Attach reference" : "Frame options"}
+                className={`grid h-8 w-8 place-items-center rounded-lg border-none transition-all ${index === 0 ? "bg-[rgba(255,45,135,0.12)] text-[#FFB800]" : "bg-transparent text-[#5C5C5C] hover:bg-[#1C1C1C] hover:text-[#FAFAFA]"}`}
+              >
+                {icon}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleDesign}
+            disabled={redirecting || generation === "generating" || !trimmed}
+            className="group inline-flex min-w-[96px] items-center justify-center gap-2 rounded-[10px] border-none bg-[#FFB800] px-[18px] py-[9px] text-[13px] font-semibold text-[#0A0A0A] transition-all hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70 disabled:hover:translate-y-0"
+          >
+            {generation === "generating" || redirecting ? (
+              <>
+                {redirecting ? "Opening" : "Generating"}
+                <svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg>
+              </>
+            ) : (
+              <>
+                {generation === "ready" ? "Generate" : "Design"}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="transition-transform group-hover:translate-x-0.5 group-hover:-rotate-45"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </>
+            )}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={handleDesign}
-          disabled={redirecting}
-          className="bg-[#FFB800] text-[#0A0A0A] border-none px-[18px] py-[9px] rounded-[10px] font-semibold text-[13px] cursor-pointer inline-flex items-center gap-2 transition-all hover:-translate-y-0.5 group disabled:cursor-wait disabled:opacity-90 disabled:hover:translate-y-0"
-        >
-          {redirecting ? (
-            <>
-              Opening
-              <svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-              </svg>
-            </>
-          ) : (
-            <>
-              Design
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="transition-transform group-hover:translate-x-0.5 group-hover:-rotate-45"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-            </>
-          )}
-        </button>
       </div>
+
+      {generation === "generating" && (
+        <div className="relative z-10 mt-3 overflow-hidden rounded-2xl border border-[#2A2A2A] bg-[#080808] p-3 text-left shadow-[0_16px_40px_rgba(0,0,0,0.35)]">
+          <div className="animate-pulse space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="h-2.5 w-32 rounded-full bg-[#2A2A2A]" />
+              <div className="h-2 w-2 rounded-full bg-[#FFB800] shadow-[0_0_10px_rgba(255,184,0,0.7)]" />
+            </div>
+            <div className="aspect-[2/3] max-h-[360px] w-full overflow-hidden rounded-xl border border-white/[0.06] bg-[#101010] p-4">
+              <div className="h-3 w-2/5 rounded-full bg-[#2A2A2A]" />
+              <div className="mt-5 h-8 w-4/5 rounded-lg bg-[#242424]" />
+              <div className="mt-2 h-3 w-3/5 rounded-full bg-[#1D1D1D]" />
+              <div className="mx-auto mt-8 h-32 w-3/5 rotate-[-8deg] rounded-2xl bg-gradient-to-br from-[#2A2A2A] to-[#181818]" />
+              <div className="mt-8 grid grid-cols-3 gap-2">
+                <div className="h-12 rounded-lg bg-[#1D1D1D]" />
+                <div className="h-12 rounded-lg bg-[#1D1D1D]" />
+                <div className="h-12 rounded-lg bg-[#1D1D1D]" />
+              </div>
+            </div>
+            <div className="h-1 overflow-hidden rounded-full bg-[#1B1B1B]">
+              <div className="h-full w-full origin-left animate-[loading_7s_ease-in-out_forwards] rounded-full bg-[#FFB800]" />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {generation === "complete" && (
+        <div className="relative z-10 mt-3 overflow-hidden rounded-2xl border border-[#2A2A2A] bg-[#080808] text-left shadow-[0_16px_40px_rgba(0,0,0,0.35)] animate-[fade-in_500ms_ease-out]">
+          <div className="flex items-center justify-between border-b border-[#2A2A2A] px-3 py-2.5">
+            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#FFB800]">Generated preview</span>
+            <span className="text-[10px] text-[#777]">Ready to continue</span>
+          </div>
+          <div className="relative z-10 w-full overflow-hidden bg-[#111]">
+            <Image src="/bb.webp" alt="Generated payment app landing page with a credit card hero" width={1024} height={1536} sizes="(max-width: 640px) calc(100vw - 40px), 600px" priority className="relative z-10 h-auto max-h-[520px] w-full object-contain object-top" />
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              trackEvent("generated-preview-design-own-click", { preview: "payment-app" });
+              handleDesign();
+            }}
+            className="m-3 block w-[calc(100%-1.5rem)] rounded-xl bg-[#FFB800] px-4 py-3 text-center text-[12px] font-semibold text-[#0A0A0A] transition-transform hover:-translate-y-0.5"
+          >
+            Design your own
+          </button>
+        </div>
+      )}
     </div>
   );
 }

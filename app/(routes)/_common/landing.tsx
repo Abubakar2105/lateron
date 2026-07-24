@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { RegisterLink } from '@kinde-oss/kinde-auth-nextjs/components';
 import Header from './header';
 import LandingPromptBox from './landing-prompt-box';
+import MobileDynamicIsland from './mobile-dynamic-island';
 
 import ScatterGallery from './scatter-gallery';
 import PlanCta from './plan-cta';
@@ -20,6 +21,7 @@ export default function Landing() {
      {/* The "/" route redirects authenticated users to the dashboard, so the
          landing page only ever renders for logged-out visitors. */}
      <Header isAuthenticated={false} />
+      <MobileDynamicIsland />
 
       {/* Hero Section — a single, centered focal point. The bg.webp image
           fills the hero behind a dark scrim so the headline and the real
@@ -64,7 +66,7 @@ export default function Landing() {
               palette, and components fully realized, exportable in a click.
             </p>
 
-            <div className="w-full max-w-[600px]">
+            <div id="prompt" className="w-full max-w-[600px] scroll-mt-24">
               <LandingPromptBox />
             </div>
           </div>
