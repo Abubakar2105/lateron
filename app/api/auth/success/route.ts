@@ -1,15 +1,4 @@
-/**
- * app/api/auth/success/route.ts
- *
- * Kinde's post-login landing route (KINDE_POST_LOGIN_REDIRECT_URL).
- * Runs once per login on the server, right after Kinde completes the callback:
- * ensures the local User row exists (first sign-up creates it), then redirects
- * to the dashboard.
- *
- * This is the primary place user rows are created. getDbUserId() still upserts
- * lazily as a safety net for any authenticated request that somehow skips this
- * route (e.g. a direct API hit before the redirect completes).
- */
+
 
 import { NextRequest, NextResponse } from "next/server";
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
