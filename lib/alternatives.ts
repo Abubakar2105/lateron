@@ -1712,6 +1712,261 @@ export const ALTERNATIVES: Alternative[] = [
       ],
     },
   },
+
+  {
+    slug: "appalchemy",
+    name: "AppAlchemy",
+    category: "Professional design tool",
+    keyword: "AppAlchemy alternative",
+    theyDo:
+      "AppAlchemy is an AI mobile app builder: you build mobile apps by chatting with AI, preview them live on your phone, and export and launch iOS and Android apps — not just a static design.",
+    distinction:
+      "The overlap is that both start from a chat/prompt. The honest difference is what each is built to produce. AppAlchemy builds a real mobile app you can preview on your phone and launch to iOS and Android. Lateron leans into finished, high-fidelity design mockups: describe a screen and it renders one polished design you refine by prompting again, then download as PNG.",
+    betterWithThem:
+      "If your goal is to build and launch an actual working mobile app — one you preview live on your phone and ship to iOS and Android — AppAlchemy is aimed squarely at that. Lateron is a design-mockup tool, not an app builder.",
+    citableAnswer:
+      "AppAlchemy and Lateron both start from chatting with AI, so the choice comes down to what you want out of the other end. AppAlchemy is a mobile app builder: you describe an app, preview it live on your phone, and export and launch iOS and Android apps. Lateron is a generation-first design agent: you describe a screen, it renders one high-fidelity mockup with real components and platform-appropriate layout, and you refine it by prompting again rather than building a runnable app. You download the result as a PNG. It's $9 a month for 50 generations or $30 for 200, with each edit costing half a credit. Pick AppAlchemy if you want to build and launch a real iOS or Android app. Pick Lateron if you mainly want a finished-looking screen fast, from a description, to share, pitch, or hand to a developer.",
+    metaTitle: "Best AppAlchemy Alternative for UI Design — Lateron",
+    metaDescription:
+      "Compare AppAlchemy vs Lateron. AppAlchemy builds mobile apps; Lateron turns a text prompt into a high-fidelity UI mockup — mobile, web, or dashboard — downloadable as PNG.",
+    heroTagline: "AI UI Design",
+    competitorUrl: "https://appalchemy.ai",
+    rich: {
+      comparisonRows: [
+        {
+          feature: "Core approach",
+          lateron: "Generation-first: prompt → finished screen",
+          them: "App-builder: chat → real mobile app",
+        },
+        {
+          feature: "Text prompt to UI",
+          lateron: "Yes — one high-fidelity design per prompt",
+          them: "Yes — build by chatting with AI",
+        },
+        {
+          feature: "Refine after generating",
+          lateron: "Follow-up prompts (0.5 credit per edit)",
+          them: "Keep chatting to change the app",
+        },
+        {
+          feature: "Primary output",
+          lateron: "High-fidelity static mockup (PNG)",
+          them: "A runnable iOS / Android app",
+        },
+        {
+          feature: "Working app / launch",
+          lateron: "No — static design mockups",
+          them: "Yes — export and launch iOS & Android apps",
+        },
+        {
+          feature: "Live device preview",
+          lateron: "No — static image",
+          them: "Yes — preview live on your phone",
+        },
+        {
+          feature: "Platforms",
+          lateron: "Mobile app, web, and dashboard layouts",
+          them: "iOS and Android mobile apps",
+        },
+        {
+          feature: "Export",
+          lateron: "PNG download",
+          them: "Export & launch iOS / Android apps",
+        },
+        {
+          feature: "Best for",
+          lateron: "A finished-looking screen fast, from a sentence",
+          them: "Building and launching a real mobile app",
+        },
+      ],
+      whySwitch: [
+        "You want a finished, high-fidelity screen — not a whole app to build and launch",
+        "You'd rather refine by describing changes than manage an app build",
+        "You want one clear design per prompt to share, pitch, or hand off",
+        "You mainly need a downloadable PNG mockup, not a runnable app",
+        "You want web and dashboard layouts too, not only mobile apps",
+      ],
+      chooseThemIf: [
+        "You want to build and launch a real iOS or Android app, not just a screen",
+        "You want to preview your app live on your phone as you build",
+        "You're aiming to ship a working mobile app to the app stores",
+        "A runnable, exportable app matters more than a polished static mockup",
+      ],
+      chooseLateronIf: [
+        "You want a high-fidelity screen in seconds from a text prompt",
+        "You prefer refining with follow-up prompts over managing an app build",
+        "You need a quick, polished mockup to download as a PNG",
+        "You want mobile, web, or dashboard layout conventions applied automatically",
+        "You want simple pricing: $9/mo for 50 generations, $30/mo for 200",
+      ],
+      quickAnswers: [
+        {
+          q: "What is the best AppAlchemy alternative?",
+          a: "Lateron is a strong AppAlchemy alternative if you want a generation-first design workflow: describe a screen and get one high-fidelity mockup in seconds, refined by follow-up prompts and downloaded as a PNG — rather than building and launching a full iOS or Android app.",
+        },
+        {
+          q: "Is Lateron better than AppAlchemy?",
+          a: "It depends on the job. Lateron is better when you want a finished-looking screen fast from a description. AppAlchemy is better when your goal is to build and launch an actual working mobile app, not just a design mockup.",
+        },
+        {
+          q: "What is the difference between AppAlchemy and Lateron?",
+          a: "AppAlchemy is an AI mobile app builder: you build apps by chatting with AI, preview them live on your phone, and export and launch iOS and Android apps. Lateron is a generation-first design agent that renders one high-fidelity mockup per prompt, which you refine by prompting again and download as a PNG.",
+        },
+        {
+          q: "Does Lateron build a working app like AppAlchemy?",
+          a: "No. Lateron generates static high-fidelity design mockups, not runnable iOS or Android apps. If building and launching an actual mobile app is your priority, AppAlchemy is the better fit.",
+        },
+        {
+          q: "How much does Lateron cost compared to AppAlchemy?",
+          a: "Lateron has two plans: Pro at $9/month for 50 generations and Ultimate at $30/month for 200, with each edit costing half a credit. Compare against AppAlchemy's current plans for your specific needs, since pricing can change.",
+        },
+      ],
+      useCases: [
+        {
+          heading: "AppAlchemy alternative for high-fidelity mockups",
+          body: "If what you actually want is a finished-looking screen rather than a whole app to build and launch, Lateron is the more direct AppAlchemy alternative. AppAlchemy is oriented toward building a real mobile app you preview and ship. Lateron generates a high-fidelity mockup on the first pass — real type scale, consistent spacing, and components that look like a shipping product — then you refine it with follow-up prompts and download it as a PNG.",
+          bullets: [
+            "One high-fidelity design per prompt, not an app to build and launch",
+            "Real type scale, spacing, and components applied for you",
+            "Refine by describing changes, not building screens into an app",
+            "Download the result as a PNG to share or design against",
+          ],
+        },
+        {
+          heading: "AppAlchemy alternative for mobile app screens",
+          body: "For mobile app screens specifically, Lateron reads your prompt for mobile conventions and returns a screen laid out the way an app screen should be — navigation, safe areas, tap targets, and hierarchy. Describe an onboarding flow, a home feed, a settings page, or a paywall, and you get a high-fidelity mobile mockup you can iterate on. It's a fast AppAlchemy alternative when the deliverable is a concrete mobile screen rather than a fully built, launchable app.",
+          bullets: [
+            "Onboarding, home, feed, detail, settings, and paywall screens",
+            "Mobile layout conventions applied automatically",
+            "Refine any screen with a follow-up prompt",
+          ],
+        },
+        {
+          heading: "AppAlchemy alternative for web app and dashboard design",
+          body: "Lateron also generates web and dashboard layouts, which makes it a practical AppAlchemy alternative for SaaS and internal-tool screens. Describe an analytics dashboard, a pipeline view, or a settings area, and it returns a high-fidelity web mockup with a sensible information hierarchy, cards, tables, and navigation — the kind of density a dashboard needs, delivered as a design rather than an app you have to build.",
+          bullets: [
+            "Analytics overviews, tables, pipelines, and detail views",
+            "Web and dashboard conventions, not phone layouts stretched wide",
+            "A polished first draft you can take into any build tool",
+          ],
+        },
+        {
+          heading: "AppAlchemy alternative for landing-page mockups",
+          body: "When you need a landing-page mockup to explain a product before it exists, Lateron turns a description into a high-fidelity page — hero, feature sections, social proof, and a call to action. It's a quick AppAlchemy alternative for founders and marketers who want a credible visual for a waitlist, a pitch, or a design starting point, downloadable as a PNG.",
+        },
+        {
+          heading: "AppAlchemy alternative for non-designers and founders",
+          body: "AppAlchemy is powerful for building and launching a real app, but a full mobile app is more than you need when you just want to see the design. If you can describe what you want but don't want to build and ship an app, Lateron is the friendlier AppAlchemy alternative. You type a sentence, get a high-fidelity screen, and refine it in plain language — no app build, no live-device testing, no launch step.",
+          bullets: [
+            "No app build or launch step to manage",
+            "Plain-language prompts instead of building a live app",
+            "A presentable screen in seconds, not a development cycle",
+          ],
+        },
+        {
+          heading: "AppAlchemy alternative for text-to-UI generation",
+          body: "Both tools start from a chat prompt, so if that's the specific capability you're comparing, the difference is what you get back. AppAlchemy builds a real mobile app you can preview and launch. Lateron is tuned to return one high-fidelity screen per prompt that already looks close to done. As a text-to-UI AppAlchemy alternative, Lateron optimizes for a strong finished design over a runnable app.",
+        },
+        {
+          heading: "AppAlchemy alternative for quick design iteration",
+          body: "If your loop is 'generate, react, adjust, repeat,' Lateron makes iteration a matter of prompting rather than rebuilding an app. Each follow-up prompt costs half a credit and returns a revised high-fidelity screen, so you can explore directions quickly. It's a lightweight AppAlchemy alternative for anyone who'd rather describe the change than build it into a live app.",
+        },
+        {
+          heading: "AppAlchemy alternative for design handoff visuals",
+          body: "When you need a clear visual to hand a developer or an AI coding tool, a high-fidelity mockup communicates intent directly. Lateron produces a PNG you can attach to a ticket, a spec, or a build prompt so the person (or tool) implementing it has a concrete target. Note: Lateron exports PNGs — it does not build or launch the app, so if you need a runnable iOS or Android app, AppAlchemy is the better fit.",
+        },
+      ],
+      personas: [
+        {
+          heading: "AppAlchemy alternative for startup founders",
+          body: "Founders usually need a believable screen fast — for a waitlist, an investor deck, or a build brief — before committing to building the app. Lateron is a founder-friendly AppAlchemy alternative: describe the app, get high-fidelity screens, refine by prompt, and download PNGs to drop into a landing page or pitch, then decide what to build.",
+        },
+        {
+          heading: "AppAlchemy alternative for product managers",
+          body: "PMs can use Lateron to turn a written idea into a concrete screen the team can react to in a meeting, without booking design time or building an app. It's a quick AppAlchemy alternative for illustrating a concept, though teams that want to move straight into building and launching a real mobile app may still prefer AppAlchemy.",
+        },
+        {
+          heading: "AppAlchemy alternative for developers",
+          body: "Developers often know how to build but stall on design direction. Lateron gives you a high-fidelity reference screen from a sentence, which you can use as a visual target while you build with your own stack. It doesn't build the app for you — it gives you a clear PNG to implement against, which is often enough to unblock the front end.",
+        },
+        {
+          heading: "AppAlchemy alternative for agencies and freelancers",
+          body: "Agencies can generate first-round concept screens in seconds to show a client what a direction could look like, then refine live. As an AppAlchemy alternative for client work, Lateron is fastest at the concept and pitch stage; actually building and launching the mobile app is where an app-builder fits better.",
+        },
+      ],
+      examplePrompts: [
+        {
+          title: "Fitness app",
+          prompt:
+            "Design a premium iOS fitness app. Include onboarding, a workout dashboard, a workout detail screen, a progress screen, and a subscription upgrade. Make it bold, energetic, and easy to scan.",
+        },
+        {
+          title: "Finance dashboard",
+          prompt:
+            "Create a web dashboard for freelancers to track income, expenses, invoices, and tax savings. Include an overview with charts, an expenses table, an invoice list, and a settings area. Make it clean and trustworthy.",
+        },
+        {
+          title: "Marketplace app",
+          prompt:
+            "Design a mobile marketplace app for buying and selling used furniture. Include a browse feed, a product detail screen, a seller profile, and a chat preview. Make it modern, trustworthy, and mobile-first.",
+        },
+        {
+          title: "SaaS landing page",
+          prompt:
+            "Create a landing page for an AI note-taking app. Include a hero with a clear value prop, a three-feature section, social proof, pricing, and a call to action. Make it modern and high-contrast.",
+        },
+        {
+          title: "Onboarding flow",
+          prompt:
+            "Design a three-screen mobile onboarding flow for a habit-tracking app: a welcome screen, a goal-setup screen, and a notifications-permission screen. Keep it calm and focused.",
+        },
+        {
+          title: "Analytics dashboard",
+          prompt:
+            "Design a mobile SaaS dashboard for sales managers. Include an overview, a pipeline view, a lead detail screen, and a task list. Make it professional, clear, and data-friendly.",
+        },
+      ],
+      workflow: {
+        title: "From idea to a shareable screen with Lateron",
+        steps: [
+          "Write your idea as a prompt — the screen, the platform, and the vibe (e.g. 'a calm iOS meditation app home screen').",
+          "Generate the first high-fidelity mockup in seconds.",
+          "Refine with follow-up prompts — change the layout, colors, copy, or components until it lands (each edit is half a credit).",
+          "Download the screen as a PNG.",
+          "Use it wherever you need it: a waitlist page, a pitch deck, a spec, or a build reference for your developer or AI coding tool.",
+        ],
+      },
+      whenNotUs: [
+        "You want to build and launch an actual mobile app — Lateron makes static design mockups, not apps.",
+        "You want to preview a working app live on your phone — that's an app-builder's job, not Lateron's.",
+        "You want to ship a real iOS or Android app to the app stores, not just communicate a design.",
+        "You need editable design files (Figma layers) or exported code — Lateron exports PNGs only.",
+        "You're doing deep, production-level UX work with a design system — a dedicated editor fits better.",
+      ],
+      extraFaqs: [
+        {
+          q: "Can Lateron replace AppAlchemy?",
+          a: "Lateron can replace AppAlchemy for generating high-fidelity screen mockups quickly from a prompt. It is not a replacement for building and launching an actual mobile app — for building, live phone preview, and shipping to iOS and Android, keep using AppAlchemy.",
+        },
+        {
+          q: "Is Lateron an app builder?",
+          a: "No. Lateron is a design-mockup generator: it turns a prompt into a high-fidelity screen you download as a PNG. If you need to build and launch a working iOS or Android app, AppAlchemy is the better fit.",
+        },
+        {
+          q: "Does Lateron export to Figma or code?",
+          a: "No. Lateron exports high-resolution PNGs. If editable Figma layers or exported code are must-haves for your workflow, AppAlchemy or a dedicated design/build tool is the better choice.",
+        },
+        {
+          q: "What screens should I generate first in Lateron?",
+          a: "Start with onboarding, the home or main screen, a core feature screen, a detail or result screen, and a paywall or upgrade screen. Add settings and empty states as needed.",
+        },
+        {
+          q: "Can I use Lateron mockups as a build reference?",
+          a: "Yes. Download the PNG and attach it to a ticket, a spec, or an AI coding-tool prompt so whoever builds it has a concrete visual target. Lateron gives you the reference image, not the app itself.",
+        },
+      ],
+    },
+  },
 ];
 
 /** Fast slug → Alternative lookup for the dynamic route. */
