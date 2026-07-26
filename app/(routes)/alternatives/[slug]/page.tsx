@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { RegisterLink } from "@kinde-oss/kinde-auth-nextjs/components";
+import { SignUpButton } from "@clerk/nextjs";
 import Header from "../../_common/header";
 import Reveal from "../../_common/reveal";
 import {
@@ -276,7 +276,7 @@ export default async function AlternativePage({
           )}
         </p>
 
-        <RegisterLink>
+        <SignUpButton>
           <button
             data-umami-event={`alternatives-cta-${alt.slug}`}
             className="font-sans text-[13px] font-semibold px-5 py-3 rounded-full border-none cursor-pointer transition-all hover:-translate-y-0.5 bg-[#FFB800] text-[#0A0A0A] inline-flex items-center gap-1.5"
@@ -284,7 +284,7 @@ export default async function AlternativePage({
             Try {SITE_NAME}
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
           </button>
-        </RegisterLink>
+        </SignUpButton>
       </section>
 
       {/* Lead with "What is {competitor}?" on rich pages — a tight, factual

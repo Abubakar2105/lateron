@@ -59,7 +59,7 @@ const CreditErrorBanner = memo(function CreditErrorBanner({ error, onDismiss }: 
         </p>
         <button
           type="button"
-          onClick={() => router.push("/dashboard?tab=upgrade")}
+          onClick={() => router.push("/dashboard/upgrade")}
           className={cn(
             "mt-2 inline-flex items-center gap-1 text-[11px] font-semibold font-mono uppercase tracking-wider px-2.5 py-1 rounded transition-colors cursor-pointer",
             isNoPlan

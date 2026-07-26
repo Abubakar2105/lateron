@@ -1,10 +1,10 @@
 /**
  * features/project/lib/pending-prompt.ts
  *
- * Carries a prompt typed on the (logged-out) landing page across the Kinde login
+ * Carries a prompt typed on the (logged-out) landing page across the Clerk login
  * round-trip and into a freshly created project.
  *
- * Why localStorage: logging in is a full navigation out to Kinde and back, so
+ * Why localStorage: logging in is a full navigation out to Clerk and back, so
  * component state and query caches are wiped. A URL param would work but leaks a
  * 2000-char prompt into history/referrers. localStorage survives the OAuth
  * round-trip and is same-origin only.

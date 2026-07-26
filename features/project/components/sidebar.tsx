@@ -9,7 +9,7 @@ import { LayoutGrid, Crown, Settings, LogOut, User, Menu, X, Mail } from "lucide
 // Support inbox, surfaced as a Contact link above the user footer. mailto so it
 // needs no backend form; matches the CONTACT_EMAIL used in the landing navbar.
 const CONTACT_EMAIL = "abubakar16350@gmail.com";
-import { LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
+import { SignOutButton } from "@clerk/nextjs";
 import { useCredits } from "@/features/credits/api/use-credits";
 import { useUser } from "@/features/user/api/use-user";
 
@@ -149,7 +149,7 @@ export default function Sidebar() {
 
       {/* User footer */}
       <div className="p-3">
-        <LogoutLink>
+        <SignOutButton redirectUrl="/">
           <div className="flex items-center gap-3 px-3 py-3 rounded-xl bg-[#0A0A0A] border border-[#2A2A2A] hover:border-[#3A3A3A] hover:bg-[#111111] transition-all group cursor-pointer">
             {/* Avatar */}
             <div className="h-8 w-8 rounded-lg bg-[rgba(255,184,0,0.12)] border border-[rgba(255,184,0,0.2)] flex items-center justify-center shrink-0 text-[11px] font-bold text-[#FFB800] font-mono">
@@ -170,7 +170,7 @@ export default function Sidebar() {
 
             <LogOut className="size-3.5 text-[#5C5C5C] group-hover:text-red-400 transition-colors shrink-0" />
           </div>
-        </LogoutLink>
+        </SignOutButton>
       </div>
       </aside>
     </>

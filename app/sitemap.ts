@@ -3,7 +3,7 @@ import { getSiteUrl, contentUpdated } from "@/lib/site";
 import { ALTERNATIVES } from "@/lib/alternatives";
 
 // Only public, crawlable routes belong here. The dashboard, project, and API
-// routes sit behind Kinde auth (see middleware `publicPaths`) — crawlers can't
+// routes sit behind Clerk auth (see proxy.ts route matcher) — crawlers can't
 // reach them, so listing them would only advertise dead-end URLs. Public,
 // indexable surfaces today: the landing page, the /alternatives hub, and one
 // page per competitor (/alternatives/[slug]).

@@ -4,7 +4,7 @@
 // (/alternatives/[slug]) — the pattern that ranks for "[tool] alternative".
 import type { Metadata } from "next";
 import Link from "next/link";
-import { RegisterLink } from "@kinde-oss/kinde-auth-nextjs/components";
+import { SignUpButton } from "@clerk/nextjs";
 import Header from "../_common/header";
 import Reveal from "../_common/reveal";
 import { ALTERNATIVES, type AlternativeCategory } from "@/lib/alternatives";
@@ -103,16 +103,16 @@ export default function AlternativesHub() {
           Here&apos;s an honest look at how it compares to AI UI design tools like
           Uizard, UX Pilot, and Banani, and when each one is the better choice.
         </p>
-        <RegisterLink>
+        <SignUpButton>
           <button
-            
+
             data-umami-event="alternatives-signup-click"
             className="font-sans text-[13px] font-semibold px-5 py-[11px] rounded-full border-none cursor-pointer transition-all hover:-translate-y-0.5 bg-[#FFB800] text-[#0A0A0A] inline-flex items-center gap-1.5"
           >
             Try Lateron
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
           </button>
-        </RegisterLink>
+        </SignUpButton>
       </section>
 
       {/* Comparison grid, grouped by category */}

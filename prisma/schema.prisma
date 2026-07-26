@@ -29,7 +29,7 @@ enum MessageRole {
 
 model User {
   id             String        @id @default(auto()) @map("_id") @db.ObjectId
-  kindeId        String        @unique
+  clerkId        String        @unique
   email          String        @unique
   name           String?
   plan           Plan          @default(FREE)
@@ -37,14 +37,6 @@ model User {
   // Informational only: the next Polar renewal date. Credits are NOT reset
   // from this — they accumulate via webhook grants (see grantSubscriptionCredits).
   creditsResetAt DateTime?
-  // Polar linkage. polarCustomerId lets the customer portal resolve the caller;
-  // subscriptionId tracks the active subscription for cancel/downgrade events.
-  // NOT @unique: on MongoDB that builds a standard unique index which treats
-  // null as a value, so the many users with polarCustomerId: null (anyone who
-  // hasn't subscribed) collide (E11000). Prisma can't declare a sparse/partial
-  // unique index, and nothing looks a user up by this field (the portal route
-  // resolves the user first, the webhook only writes it), so the uniqueness
-  // constraint bought nothing. Left as a plain optional field.
   polarCustomerId     String?
   polarSubscriptionId String?
   projects       Project[]
@@ -82,7 +74,7 @@ model ProcessedWebhook {
 model Project {
   id        String    @id @default(auto()) @map("_id") @db.ObjectId
   // References User.id (ObjectId), consistent with Transaction.userId. Every
-  // project query therefore filters by the DB user's ObjectId — never the Kinde
+  // project query therefore filters by the DB user's ObjectId — never the Clerk
   // session id — so routes resolve the DB user first.
   userId    String    @db.ObjectId
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)

@@ -64,7 +64,10 @@ export default function LandingPromptBox() {
 
     if (trimmed) setPendingPrompt(trimmed);
     setRedirecting(true);
-    window.location.assign("/api/auth/login");
+    // Navigate to the dedicated sign-up page. The stashed prompt is claimed on
+    // the dashboard after auth (see dashboard/projects page) to create the
+    // project.
+    window.location.assign("/sign-up");
   };
 
   return (

@@ -1,7 +1,7 @@
 /**
  * features/credits/lib/pending-plan.ts
  *
- * Carries a plan choice made on the (logged-out) landing page across the Kinde
+ * Carries a plan choice made on the (logged-out) landing page across the Clerk
  * signup round-trip and into a Polar checkout.
  *
  * Why this exists: the landing pricing buttons ("Get started with Pro/Ultimate")
@@ -10,7 +10,7 @@
  * mirror features/project/lib/pending-prompt.ts: stash the plan before the login
  * redirect, claim it once on arrival, and send the user straight to checkout.
  *
- * Why localStorage: signup is a full navigation out to Kinde and back, so
+ * Why localStorage: signup is a full navigation out to Clerk and back, so
  * component state and query caches are wiped. localStorage survives the OAuth
  * round-trip and is same-origin only. All access is SSR-guarded and wrapped so a
  * disabled/full localStorage never throws into the render path.

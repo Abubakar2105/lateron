@@ -4,7 +4,7 @@
  * Opens the Polar customer portal so a subscriber can view invoices and manage
  * or cancel their subscription.
  *
- * Security: the Polar customer id is resolved from the authenticated Kinde
+ * Security: the Polar customer id is resolved from the authenticated Clerk
  * session's local user row — never from a client-supplied value — so one user
  * can't open another user's billing portal.
  *
@@ -15,7 +15,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { CustomerPortal } from "@polar-sh/nextjs";
-import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+import { auth } from "@clerk/nextjs/server";
+import { getDbUserId } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 
 const portalHandler = CustomerPortal({
@@ -29,19 +30,18 @@ const portalHandler = CustomerPortal({
 });
 
 export async function GET(req: NextRequest) {
-  const { getUser, isAuthenticated } = getKindeServerSession();
-
-  if (!(await isAuthenticated())) {
+  const { userId: clerkId } = await auth();
+  if (!clerkId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const kindeUser = await getUser();
-  if (!kindeUser?.id) {
+  const { userId } = await getDbUserId();
+  if (!userId) {
     return NextResponse.json({ error: "Invalid session" }, { status: 400 });
   }
 
   const user = await prisma.user.findUnique({
-    where: { kindeId: kindeUser.id },
+    where: { id: userId },
     select: { polarCustomerId: true },
   });
 

@@ -19,11 +19,10 @@ const serverEnvSchema = z.object({
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
   OPENAI_API_KEY: z.string().min(1, "OPENAI_API_KEY is required"),
 
-  // Kinde auth
-  KINDE_CLIENT_ID: z.string().min(1),
-  KINDE_CLIENT_SECRET: z.string().min(1),
-  KINDE_ISSUER_URL: z.string().url(),
-
+  // Clerk auth. The publishable key is client-safe (NEXT_PUBLIC_) but still
+  // required for the SDK to boot; the secret key authenticates server calls.
+  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string().min(1),
+  CLERK_SECRET_KEY: z.string().min(1),
   // Polar billing — asserted with `!` at module load in the checkout/portal/
   // webhook routes, so validate them here to fail fast instead.
   POLAR_ACCESS_TOKEN: z.string().min(1),

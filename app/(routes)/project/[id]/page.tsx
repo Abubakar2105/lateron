@@ -8,7 +8,7 @@
  *   loading.tsx spinner → bundle mount → in-component spinner → client fetch.
  * Now the canvas hydrates with data on first paint. (App H2 + M4)
  *
- * The DB user row is created at login by /api/auth/success, not here.
+ * The DB user row is provisioned lazily via getDbUserId (Clerk), not here.
  */
 
 import { notFound } from "next/navigation";

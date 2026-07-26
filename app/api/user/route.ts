@@ -6,44 +6,19 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+import { getDbUserId } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { parseBody, NameSchema } from "@/lib/validation";
-import { PLAN_CREDITS, CREDIT_COST, syncKindeUser } from "@/features/credits/lib/credits";
+import { PLAN_CREDITS, CREDIT_COST } from "@/features/credits/lib/credits";
 
 export async function GET() {
-  const { getUser, isAuthenticated } = getKindeServerSession();
+  const { userId } = await getDbUserId();
+  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  if (!(await isAuthenticated())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const kindeUser = await getUser();
-  if (!kindeUser?.id) {
-    return NextResponse.json({ error: "Invalid session" }, { status: 401 });
-  }
-
-  let user = await prisma.user.findUnique({
-    where: { kindeId: kindeUser.id },
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
     select: { name: true, email: true, plan: true, credits: true, creditsResetAt: true },
   });
-
-  // The row is normally created at login by /api/auth/success. Self-heal by
-  // upserting here (idempotent) in case this read somehow beats that route,
-  // rather than 404-ing a valid, brand-new account.
-  if (!user && kindeUser.email) {
-    await syncKindeUser({
-      kindeId: kindeUser.id,
-      email: kindeUser.email,
-      name: [kindeUser.given_name, kindeUser.family_name]
-        .filter(Boolean)
-        .join(" ") || null,
-    });
-    user = await prisma.user.findUnique({
-      where: { kindeId: kindeUser.id },
-      select: { name: true, email: true, plan: true, credits: true, creditsResetAt: true },
-    });
-  }
 
   if (!user) {
     return NextResponse.json({ error: "User not found" }, { status: 404 });
@@ -67,28 +42,20 @@ export async function GET() {
 }
 
 export async function PATCH(req: NextRequest) {
-  const { getUser, isAuthenticated } = getKindeServerSession();
-
-  if (!(await isAuthenticated())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const kindeUser = await getUser();
-  if (!kindeUser?.id) {
-    return NextResponse.json({ error: "Invalid session" }, { status: 401 });
-  }
+  const { userId } = await getDbUserId();
+  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const parsed = await parseBody(req, NameSchema);
   if (!parsed.ok) return parsed.response;
   const { name } = parsed.data;
 
-  // Guard the missing-row case: unlike GET (which self-heals via syncKindeUser),
+  // Guard the missing-row case even though getDbUserId provisions lazily:
   // a bare update on a not-yet-created row throws Prisma P2025, which would
   // otherwise surface as an unhandled 500 and leak a Prisma stack. A guarded
   // updateMany returns count === 0 instead, which we map to a clean 404 —
   // consistent with PATCH /api/project/[id].
   const result = await prisma.user.updateMany({
-    where: { kindeId: kindeUser.id },
+    where: { id: userId },
     data: { name },
   });
 
@@ -97,7 +64,7 @@ export async function PATCH(req: NextRequest) {
   }
 
   const updated = await prisma.user.findUnique({
-    where: { kindeId: kindeUser.id },
+    where: { id: userId },
     select: { name: true, email: true, plan: true },
   });
 

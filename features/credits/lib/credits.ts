@@ -59,25 +59,24 @@ export type DeductResult =
 
 /**
  * Called on every authenticated request.
- * Creates the user row if it doesn't exist yet (first Kinde login).
+ * Creates the user row if it doesn't exist yet (first Clerk login).
  * Does NOT reset credits here — that happens on plan activation.
  */
-export async function syncKindeUser(params: {
-  kindeId: string;
+export async function syncClerkUser(params: {
+  clerkId: string;
   email: string;
   name?: string | null;
 }) {
   return prisma.user.upsert({
-    where: { kindeId: params.kindeId },
+    where: { clerkId: params.clerkId },
     create: {
-      kindeId: params.kindeId,
+      clerkId: params.clerkId,
       email: params.email,
       name: params.name ?? null,
       plan: "FREE",
       credits: 0,
     },
     update: {
-      // Keep email / name in sync with Kinde in case they change it
       email: params.email,
       name: params.name ?? null,
     },
@@ -391,9 +390,9 @@ export function buildCreditInfo(user: {
   };
 }
 
-export async function getUserCreditInfo(kindeId: string) {
+export async function getUserCreditInfo(clerkId: string) {
   const user = await prisma.user.findUnique({
-    where: { kindeId },
+    where: { clerkId },
     select: {
       id: true,
       plan: true,

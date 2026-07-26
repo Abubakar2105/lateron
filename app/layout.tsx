@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "sonner";
 import { QueryProvider } from "@/context/query-provider";
+import { ClerkProvider } from "@clerk/nextjs";
 import  {Analytics} from "@vercel/analytics/next"
 import Script from 'next/script';
 import { getSiteUrl, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
@@ -139,6 +140,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={cn("font-sans", geist.variable, fraunces.variable)} suppressHydrationWarning>
       <body className={cn(jostSans.variable, "antialiased")}>
+        <ClerkProvider prefetchUI={false}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -159,7 +161,8 @@ export default function RootLayout({
             <Toaster richColors position="bottom-center" />
             <Analytics/>
           </ThemeProvider>
-            </QueryProvider>  
+            </QueryProvider>
+        </ClerkProvider>
           </body>
     </html>
   );

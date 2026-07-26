@@ -8,24 +8,16 @@
  */
 
 import { NextResponse } from "next/server";
-import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+import { getDbUserId } from "@/lib/auth";
 import  prisma  from "@/lib/prisma";
 import { PLAN_CREDITS, CREDIT_COST } from "@/features/credits/lib/credits";
 
 export async function GET() {
-  const { getUser, isAuthenticated } = getKindeServerSession();
-
-  if (!(await isAuthenticated())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const kindeUser = await getUser();
-  if (!kindeUser?.id) {
-    return NextResponse.json({ error: "Invalid session" }, { status: 400 });
-  }
+  const { userId } = await getDbUserId();
+  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const user = await prisma.user.findUnique({
-    where: { kindeId: kindeUser.id },
+    where: { id: userId },
     select: {
       id: true,
       plan: true,

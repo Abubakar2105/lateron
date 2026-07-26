@@ -9,8 +9,8 @@ import { ArrowLeftIcon, LayoutDashboard, LogOut, Mail, Menu, X } from "lucide-re
 const CONTACT_EMAIL = "abubakar16350@gmail.com";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useKindeBrowserClient } from "@kinde-oss/kinde-auth-nextjs";
-import { LoginLink, RegisterLink, LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
+import { useAuth } from "@clerk/nextjs";
+import { SignInButton, SignOutButton, SignUpButton } from "@clerk/nextjs";
 import { trackEvent } from "@/lib/umami";
 
 const Header = ({
@@ -20,17 +20,17 @@ const Header = ({
   projectName?: string;
   // Auth is known server-side at both call sites (the landing route redirects
   // authed users away; the project route is behind auth), so it's passed in as
-  // a prop. That skips the client Kinde round-trip and its skeleton flash on
+  // a prop. That skips the client Clerk round-trip and its skeleton flash on
   // first paint (App M1). The client hook stays as a fallback for any caller
   // that doesn't pass it.
   isAuthenticated?: boolean;
 }) => {
   const router = useRouter();
-  const client = useKindeBrowserClient();
+  const { isLoaded, isSignedIn } = useAuth();
   const authKnown = isAuthenticatedProp !== undefined;
-  const isAuthenticated = authKnown ? isAuthenticatedProp : client.isAuthenticated;
+  const isAuthenticated = authKnown ? isAuthenticatedProp : Boolean(isSignedIn);
   // When auth is supplied by the server, there's nothing to wait for.
-  const isLoading = authKnown ? false : client.isLoading;
+  const isLoading = authKnown ? false : !isLoaded;
   const isProjectPage = !!projectName;
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -118,27 +118,27 @@ const Header = ({
               </button>
             )}
 
-            <LogoutLink>
+            <SignOutButton redirectUrl="/">
               <button  className="font-sans text-[13px] font-medium px-4 py-[9px] rounded-full border-none cursor-pointer transition-colors bg-transparent text-[#A8A8A8] hover:text-red-400 flex items-center gap-1.5">
                 <LogOut className="size-3.5" />
                 Log out
               </button>
-            </LogoutLink>
+            </SignOutButton>
           </>
         ) : (
           <>
-            <LoginLink>
+            <SignInButton>
               <button data-umami-event="signin-click" className="font-sans text-[13px] font-medium px-4 py-[9px] rounded-full border-none cursor-pointer transition-colors bg-transparent text-[#A8A8A8] hover:text-[#FAFAFA]">
                 Sign in
               </button>
-            </LoginLink>
+            </SignInButton>
 
-            <RegisterLink>
+            <SignUpButton>
               <button data-umami-event="signup-click" className="font-sans text-[13px] font-semibold px-4 py-[9px] rounded-full border-none cursor-pointer transition-all hover:-translate-y-0.5 bg-[#FFB800] text-[#0A0A0A] flex items-center gap-1.5">
                 Start designing
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
               </button>
-            </RegisterLink>
+            </SignUpButton>
           </>
         )}
       </div>
@@ -229,27 +229,27 @@ const Header = ({
                 </button>
               )}
 
-              <LogoutLink className="w-full">
+              <SignOutButton redirectUrl="/">
                 <button className="w-full font-sans text-[14px] font-medium px-4 py-3 rounded-full border border-[#2A2A2A] cursor-pointer transition-colors bg-transparent text-[#A8A8A8] hover:text-red-400 flex items-center justify-center gap-2">
                   <LogOut className="size-4" />
                   Log out
                 </button>
-              </LogoutLink>
+              </SignOutButton>
             </>
           ) : (
             <>
-              <LoginLink className="w-full">
+              <SignInButton>
                 <button data-umami-event="mobile-signin-click" className="w-full font-sans text-[14px] font-medium px-4 py-3 rounded-full border border-[#2A2A2A] cursor-pointer transition-colors bg-transparent text-[#FAFAFA]">
                   Sign in
                 </button>
-              </LoginLink>
+              </SignInButton>
 
-              <RegisterLink className="w-full">
+              <SignUpButton>
                 <button data-umami-event="mobile-signup-click" className="w-full font-sans text-[14px] font-semibold px-4 py-3 rounded-full border-none cursor-pointer transition-all bg-[#FFB800] text-[#0A0A0A] flex items-center justify-center gap-2">
                   Start designing
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                 </button>
-              </RegisterLink>
+              </SignUpButton>
             </>
           )}
         </div>

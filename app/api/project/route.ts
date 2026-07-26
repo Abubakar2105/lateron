@@ -11,7 +11,7 @@ const MAX_PAGE_SIZE = 50;
 export async function GET(request: Request) {
     try {
         // Project.userId references User.id (ObjectId), so resolve the DB user
-        // before filtering — not the Kinde session id.
+        // before filtering — not the Clerk session id.
         const { userId, reason } = await getDbUserId();
         if (!userId) {
             return reason === "UNAUTHENTICATED"

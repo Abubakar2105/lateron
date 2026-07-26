@@ -78,7 +78,7 @@ export default function ProjectsPage() {
 
     // The arrival signal for the whole funnel: fired once when a visitor
     // actually lands on the dashboard. Compare its count against the landing
-    // click events — if clicks fire but this doesn't, they dropped at the Kinde
+    // click events — if clicks fire but this doesn't, they dropped at the Clerk
     // signup wall (never made it back). `intent` records what carried them
     // here: a plan (headed to checkout), a prompt, or neither.
     trackEvent("dashboard-arrival", {
@@ -99,9 +99,8 @@ export default function ProjectsPage() {
 
     (async () => {
       try {
-        // Project creation needs the local User row, which /api/auth/success
-        // creates at login; POST /api/project also upserts it lazily via
-        // getDbUserId, so no explicit sync is needed here.
+        // Project creation needs the local User row; POST /api/project
+        // upserts it lazily via getDbUserId, so no explicit sync is needed here.
         const name = pending.slice(0, 60);
         const res = await axios.post("/api/project", { name });
         const projectId = res.data?.data?.id;

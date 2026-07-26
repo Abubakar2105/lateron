@@ -8,7 +8,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+import { getDbUserId } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { deductCredits, refundCredits, buildCreditInfo } from "@/features/credits/lib/credits";
 import {
@@ -75,13 +75,9 @@ const GenerateSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const { getUser, isAuthenticated } = getKindeServerSession();
-  if (!(await isAuthenticated())) {
+  const { userId } = await getDbUserId();
+  if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-  const kindeUser = await getUser();
-  if (!kindeUser?.id) {
-    return NextResponse.json({ error: "Invalid session" }, { status: 401 });
   }
 
   const parsed = await parseBody(req, GenerateSchema);
@@ -100,7 +96,7 @@ export async function POST(req: NextRequest) {
   const [dbUser, project, existingFrame] =
     await Promise.all([
       prisma.user.findUnique({
-        where: { kindeId: kindeUser.id },
+        where: { id: userId },
         select: { id: true, plan: true, credits: true, creditsResetAt: true },
       }),
       prisma.project.findFirst({

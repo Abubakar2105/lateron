@@ -3,7 +3,7 @@
 // and crawlable SEO. The interactive Header is a Client Component child, which
 // a Server Component can render directly.
 import Image from 'next/image';
-import { RegisterLink } from '@kinde-oss/kinde-auth-nextjs/components';
+import { SignUpButton } from '@clerk/nextjs';
 import Header from './header';
 import LandingPromptBox from './landing-prompt-box';
 import MobileDynamicIsland from './mobile-dynamic-island';
@@ -406,12 +406,12 @@ export default function Landing() {
             Join thousands of designers shipping faster
           </p>
           <div className="flex gap-3 items-center relative">
-            <RegisterLink>
+            <SignUpButton>
               <button data-umami-event="cta-register" className="font-sans text-[13px] font-semibold px-4 py-[9px] rounded-full border-none cursor-pointer transition-all hover:-translate-y-0.5 bg-[#0A0A0A] text-[#FFB800] shadow-[0_0_0_1px_#0A0A0A,0_8px_24px_-8px_rgba(0,0,0,0.3)] hover:shadow-[0_0_0_1px_#0A0A0A,0_12px_28px_-6px_rgba(0,0,0,0.4)] flex items-center gap-1.5">
                 Get started
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
               </button>
-            </RegisterLink>
+            </SignUpButton>
           </div>
         </Reveal>
       </section>

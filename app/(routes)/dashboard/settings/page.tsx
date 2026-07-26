@@ -2,8 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Loader2, LogOut, Trash2, User, Check } from "lucide-react";
-import { useKindeBrowserClient } from "@kinde-oss/kinde-auth-nextjs";
-import { LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
+import { SignOutButton } from "@clerk/nextjs";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { toast } from "sonner";
@@ -163,12 +162,12 @@ function AccountSection() {
             <p className="text-[13px] font-medium text-[#FAFAFA]">Sign out</p>
             <p className="text-[11px] text-[#A8A8A8] mt-0.5">End your current session</p>
           </div>
-          <LogoutLink>
+          <SignOutButton redirectUrl="/">
             <button className="flex items-center gap-2 text-[12px] font-medium text-[#A8A8A8] bg-[#020202] border border-[#2A2A2A] hover:border-[#3A3A3A] hover:text-[#FAFAFA] px-3.5 py-2 rounded-lg transition-colors cursor-pointer">
               <LogOut className="size-3.5" />
               Sign out
             </button>
-          </LogoutLink>
+          </SignOutButton>
         </div>
 
         <div className="flex items-center justify-between py-3">

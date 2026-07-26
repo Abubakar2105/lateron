@@ -4,7 +4,7 @@
  * Starts a Polar checkout for a subscription plan. This is a GET handler (the
  * Polar adapter performs the redirect to Polar's hosted checkout).
  *
- * Security: the customer identity is derived from the Kinde session and pinned
+ * Security: the customer identity is derived from the Clerk session and pinned
  * to the checkout via `customerExternalId` / `customerEmail`. The client only
  * chooses which product to buy — it can never spoof who the purchase is for, so
  * the webhook can trust `externalCustomerId` when granting credits.
@@ -19,7 +19,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { Checkout } from "@polar-sh/nextjs";
-import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+import { currentUser } from "@clerk/nextjs/server";
+import { getDbUserId } from "@/lib/auth";
 
 // Map our plan ids to configured Polar product ids.
 const PRODUCT_BY_PLAN: Record<string, string | undefined> = {
@@ -35,14 +36,17 @@ const checkoutHandler = Checkout({
 });
 
 export async function GET(req: NextRequest) {
-  const { getUser, isAuthenticated } = getKindeServerSession();
-
-  if (!(await isAuthenticated())) {
+  const { userId, clerkId, reason } = await getDbUserId();
+  if (!clerkId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  if (!userId || reason) {
+    return NextResponse.json({ error: "Invalid session" }, { status: 400 });
+  }
 
-  const kindeUser = await getUser();
-  if (!kindeUser?.id || !kindeUser.email) {
+  const clerkUser = await currentUser();
+  const email = clerkUser?.emailAddresses[0]?.emailAddress;
+  if (!clerkUser || !email) {
     return NextResponse.json({ error: "Invalid session" }, { status: 400 });
   }
 
@@ -61,12 +65,12 @@ export async function GET(req: NextRequest) {
   // customer identity. We overwrite any client-supplied customer params.
   const url = new URL(req.url);
   url.searchParams.set("products", productId);
-  url.searchParams.set("customerExternalId", kindeUser.id);
-  url.searchParams.set("customerEmail", kindeUser.email);
-  if (kindeUser.given_name || kindeUser.family_name) {
+  url.searchParams.set("customerExternalId", userId);
+  url.searchParams.set("customerEmail", email);
+  if (clerkUser.firstName || clerkUser.lastName) {
     url.searchParams.set(
       "customerName",
-      [kindeUser.given_name, kindeUser.family_name].filter(Boolean).join(" ")
+      [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(" ")
     );
   }
   url.searchParams.delete("customerId");

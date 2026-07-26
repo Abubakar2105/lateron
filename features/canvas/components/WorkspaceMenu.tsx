@@ -202,7 +202,7 @@ const WorkspaceMenu = memo(function WorkspaceMenu({ projectName }: WorkspaceMenu
           <div className="px-2 space-y-0.5 pb-1">
             <button
               type="button"
-              onClick={() => handleNavigate("/dashboard?tab=upgrade")}
+              onClick={() => handleNavigate("/dashboard/upgrade")}
               className="w-full flex items-center gap-2.5 px-3 py-2 text-[13px] text-[#FFB800] hover:text-[#FFB800]/90 hover:bg-[rgba(255,184,0,0.05)] transition-colors cursor-pointer rounded-lg font-medium"
             >
               <Crown className="size-3.5" />

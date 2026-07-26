@@ -13,7 +13,7 @@
  *    ProcessedWebhook (unique index) BEFORE granting; a duplicate insert throws
  *    (P2002) and we no-op. This is what stops a redelivery from double-granting.
  *  - The subscriber is resolved via `customer.externalId`, which the checkout
- *    route pinned to the Kinde user id server-side — so we never trust a
+ *    route pinned to the Clerk user id server-side — so we never trust a
  *    client-supplied identity.
  *
  * Required env:
@@ -100,7 +100,7 @@ async function applyOrder(order: any, eventId: string, eventType: string) {
   }
 
   const user = await prisma.user.findUnique({
-    where: { kindeId: externalId },
+    where: { id: externalId },
     select: { id: true },
   });
   if (!user) {
@@ -152,7 +152,7 @@ async function handleDowngrade(sub: any, eventId: string, eventType: string) {
   if (!externalId) return;
 
   const user = await prisma.user.findUnique({
-    where: { kindeId: externalId },
+    where: { id: externalId },
     select: { id: true },
   });
   if (!user) return;
