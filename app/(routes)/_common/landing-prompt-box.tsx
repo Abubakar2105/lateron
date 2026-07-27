@@ -85,7 +85,12 @@ export default function LandingPromptBox() {
 
   return (
     <div className="w-full">
-      <div className="relative rounded-[20px] border border-[#FFB800] bg-[#000000] p-3.5 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)]">
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
+        className="relative rounded-[20px] border border-[#FFB800] bg-[#000000] p-3.5 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)]"
+      >
         <textarea
           ref={promptRef}
           autoFocus
@@ -116,12 +121,16 @@ export default function LandingPromptBox() {
             ))}
           </div>
 
-          <button
+          <motion.button
             type="button"
             onClick={handleDesign}
             disabled={redirecting || generation === "generating" || !trimmed}
             aria-describedby="landing-prompt-status"
-            className={`group inline-flex min-w-[96px] items-center justify-center gap-2 rounded-[10px] border-none bg-[#FFB800] px-[18px] py-[9px] text-[13px] font-semibold text-[#0A0A0A] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_26px_-8px_rgba(255,184,0,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB800] focus-visible:ring-offset-2 focus-visible:ring-offset-[#000000] active:translate-y-px active:scale-[0.99] disabled:cursor-wait disabled:opacity-70 disabled:hover:translate-y-0 disabled:hover:shadow-none ${ctaReadyPulse ? "cta-ready" : ""}`}
+            whileHover={reduceMotion ? undefined : { y: -2, scale: 1.015 }}
+            whileTap={reduceMotion ? undefined : { y: 1, scale: 0.985 }}
+            animate={ctaReadyPulse && !reduceMotion ? { boxShadow: ["0 0 0 0 rgba(255,184,0,0)", "0 0 0 6px rgba(255,184,0,0.14)", "0 8px 24px -8px rgba(255,184,0,0.35)"] } : undefined}
+            transition={{ duration: 0.42, ease: "easeOut" }}
+            className="group inline-flex min-w-[96px] items-center justify-center gap-2 rounded-[10px] border-none bg-[#FFB800] px-[18px] py-[9px] text-[13px] font-semibold text-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB800] focus-visible:ring-offset-2 focus-visible:ring-offset-[#000000] disabled:cursor-wait disabled:opacity-70"
           >
             {generation === "generating" || redirecting ? (
               <>
@@ -134,9 +143,9 @@ export default function LandingPromptBox() {
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="transition-transform group-hover:translate-x-0.5 group-hover:-rotate-45"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
               </>
             )}
-          </button>
+          </motion.button>
         </div>
-      </div>
+      </motion.div>
 
       <div id="landing-prompt-status" className="sr-only" aria-live="polite" aria-atomic="true">
         {redirecting ? "Opening sign up" : generation === "generating" ? "Generating your preview" : generation === "complete" ? "Generated preview ready" : ""}

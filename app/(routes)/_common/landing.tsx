@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { SignUpButton } from '@clerk/nextjs';
 import Header from './header';
 import LandingPromptBox from './landing-prompt-box';
+import LandingHeroMotion, { HeroItem } from './landing-hero-motion';
 import MobileDynamicIsland from './mobile-dynamic-island';
 
 import ScatterGallery from './scatter-gallery';
@@ -59,22 +60,28 @@ export default function Landing({ showSignupPromotion }: { showSignupPromotion: 
               className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[820px] h-[560px] max-w-[120vw] z-[-1] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(2,2,2,0.72),rgba(2,2,2,0.5)_45%,transparent_72%)] blur-2xl pointer-events-none"
             />
 
-          
+            <LandingHeroMotion>
+              <HeroItem>
+                <h1 className="font-sans font-semibold text-[clamp(44px,6.2vw,84px)] leading-[0.98] tracking-[-0.04em] text-[#FAFAFA] mb-6">
+                  A sentence in.<br />
+                  An <span className="font-['Fraunces'] italic font-light text-[#FFB800] tracking-[-0.02em]">interface</span> out.
+                </h1>
+              </HeroItem>
 
-            <h1 className="font-sans font-semibold text-[clamp(44px,6.2vw,84px)] leading-[0.98] tracking-[-0.04em] text-[#FAFAFA] mb-6">
-              A sentence in.<br />
-              An <span className="font-['Fraunces'] italic font-light text-[#FFB800] tracking-[-0.02em]">interface</span> out.
-            </h1>
+              <HeroItem className="flex justify-center">
+                <p className="text-[17px] leading-[1.55] text-[#C4C4C4] max-w-[520px] mb-10">
+                  Describe the screen you have in mind. Lateron returns a
+                  <strong className="text-[#FAFAFA] font-medium"> high-fidelity, ready-to-share mockup</strong> — layout,
+                  palette, and components fully realized, exportable in a click.
+                </p>
+              </HeroItem>
 
-            <p className="text-[17px] leading-[1.55] text-[#C4C4C4] max-w-[520px] mb-10">
-              Describe the screen you have in mind. Lateron returns a
-              <strong className="text-[#FAFAFA] font-medium"> high-fidelity, ready-to-share mockup</strong> — layout,
-              palette, and components fully realized, exportable in a click.
-            </p>
-
-            <div id="prompt" className="w-full max-w-[600px] scroll-mt-24">
-              <LandingPromptBox />
-            </div>
+              <HeroItem className="w-full max-w-[600px]">
+                <div id="prompt" className="w-full scroll-mt-24">
+                  <LandingPromptBox />
+                </div>
+              </HeroItem>
+            </LandingHeroMotion>
           </div>
         </div>
       </section>

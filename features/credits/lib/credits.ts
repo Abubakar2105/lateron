@@ -176,7 +176,7 @@ export async function deductCredits(params: {
   try {
     const balanceAfter = await prisma.$transaction(async (tx) => {
       const updated = await tx.user.updateMany({
-        where: { id: userId, plan: { not: "FREE" }, credits: { gte: cost } },
+        where: { id: userId, credits: { gte: cost } },
         data: { credits: { decrement: cost } },
       });
 
