@@ -57,7 +57,7 @@ export const metadata: Metadata = {
   // `google-site-verification` and `yandex-verification` meta tags into <head>.
   verification: {
     google: "MroX9Sseih8sS5KwSjGgTcwNznoK8xAc-tbST_FWz6w",
-    yandex: "d4df7f022e952460",
+    yandex: "5c1b8c0ae5bb5c47",
   },
   robots: {
     index: true,
