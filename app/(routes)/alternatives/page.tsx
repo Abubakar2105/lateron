@@ -127,6 +127,7 @@ export default function AlternativesHub() {
                 <Link
                   key={a.slug}
                   href={`/alternatives/${a.slug}`}
+                  prefetch={false}
                   className="group bg-[#000000] border border-[#2A2A2A] rounded-3xl p-7 transition-all hover:border-[#3A3A3A] hover:-translate-y-0.5 no-underline"
                 >
                   <div className="flex items-center justify-between mb-3">
