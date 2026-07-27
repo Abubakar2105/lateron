@@ -34,7 +34,7 @@ export default function PlanCta({
         data-umami-event={umamiEvent}
         // Persist before navigating to sign-up — must be synchronous in the click handler.
         onClick={() => setPendingPlan(plan)}
-        className={`${className} block mb-8`}
+        className={`${className} group mb-8 active:translate-y-px active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB800] focus-visible:ring-offset-2 focus-visible:ring-offset-[#020202]`}
       >
         {label}
       </button>

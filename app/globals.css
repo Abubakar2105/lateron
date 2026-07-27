@@ -70,6 +70,37 @@ body {
   }
 }
 
+@keyframes prompt-state-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cta-ready {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 184, 0, 0);
+  }
+  45% {
+    box-shadow: 0 0 0 5px rgba(255, 184, 0, 0.12), 0 8px 24px -8px rgba(255, 184, 0, 0.5);
+  }
+  100% {
+    box-shadow: 0 8px 24px -8px rgba(255, 184, 0, 0.35);
+  }
+}
+
+.prompt-state-in {
+  animation: prompt-state-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cta-ready {
+  animation: cta-ready 420ms ease-out both;
+}
+
 /* Ambient float for the hero output frame (see hero-output-frame.tsx). A slow,
    small vertical drift so the "generated" interface feels alive without reading
    as busy. Transform-only, so it runs on the compositor. */
@@ -88,7 +119,9 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-float {
+  .hero-float,
+  .prompt-state-in,
+  .cta-ready {
     animation: none;
   }
 }

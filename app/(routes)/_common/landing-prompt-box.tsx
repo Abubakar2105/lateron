@@ -10,6 +10,7 @@ export default function LandingPromptBox() {
   const [redirecting, setRedirecting] = useState(false);
   const [engaged, setEngaged] = useState(false);
   const [generation, setGeneration] = useState<"idle" | "ready" | "generating" | "complete">("idle");
+  const [ctaReadyPulse, setCtaReadyPulse] = useState(false);
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const generationRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const trimmed = prompt.trim();
@@ -34,9 +35,19 @@ export default function LandingPromptBox() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!ctaReadyPulse) return;
+    const timeout = window.setTimeout(() => setCtaReadyPulse(false), 450);
+    return () => window.clearTimeout(timeout);
+  }, [ctaReadyPulse]);
+
   const handleChange = (value: string) => {
+    const wasEmpty = !trimmed;
     setPrompt(value);
     if (generation !== "idle") setGeneration("idle");
+    if (wasEmpty && value.trim().length > 0) {
+      setCtaReadyPulse(true);
+    }
     if (!engaged && value.trim().length > 0) {
       setEngaged(true);
       trackEvent("hero-prompt-focus");
@@ -80,7 +91,9 @@ export default function LandingPromptBox() {
           onChange={(event) => handleChange(event.target.value)}
           maxLength={2000}
           disabled={redirecting || generation === "generating"}
-          className="min-h-20 w-full resize-none border-none bg-transparent px-2 py-1.5 font-sans text-[15px] leading-[1.5] text-[#FAFAFA] outline-none placeholder:text-[#5C5C5C] disabled:opacity-60"
+          aria-label="Describe the interface you want to create"
+          aria-describedby="landing-prompt-status"
+          className="min-h-20 w-full resize-none border-none bg-transparent px-2 py-1.5 font-sans text-[15px] leading-[1.5] text-[#FAFAFA] outline-none placeholder:text-[#5C5C5C] transition-opacity duration-200 focus-visible:ring-2 focus-visible:ring-[#FFB800]/50 disabled:opacity-60"
           placeholder="Describe the interface you want to create…"
         />
 
@@ -105,7 +118,8 @@ export default function LandingPromptBox() {
             type="button"
             onClick={handleDesign}
             disabled={redirecting || generation === "generating" || !trimmed}
-            className="group inline-flex min-w-[96px] items-center justify-center gap-2 rounded-[10px] border-none bg-[#FFB800] px-[18px] py-[9px] text-[13px] font-semibold text-[#0A0A0A] transition-all hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70 disabled:hover:translate-y-0"
+            aria-describedby="landing-prompt-status"
+            className={`group inline-flex min-w-[96px] items-center justify-center gap-2 rounded-[10px] border-none bg-[#FFB800] px-[18px] py-[9px] text-[13px] font-semibold text-[#0A0A0A] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_26px_-8px_rgba(255,184,0,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB800] focus-visible:ring-offset-2 focus-visible:ring-offset-[#000000] active:translate-y-px active:scale-[0.99] disabled:cursor-wait disabled:opacity-70 disabled:hover:translate-y-0 disabled:hover:shadow-none ${ctaReadyPulse ? "cta-ready" : ""}`}
           >
             {generation === "generating" || redirecting ? (
               <>
@@ -122,8 +136,12 @@ export default function LandingPromptBox() {
         </div>
       </div>
 
+      <div id="landing-prompt-status" className="sr-only" aria-live="polite" aria-atomic="true">
+        {redirecting ? "Opening sign up" : generation === "generating" ? "Generating your preview" : generation === "complete" ? "Generated preview ready" : ""}
+      </div>
+
       {generation === "generating" && (
-        <div className="relative z-10 mt-3 overflow-hidden rounded-2xl border border-[#2A2A2A] bg-[#080808] p-3 text-left shadow-[0_16px_40px_rgba(0,0,0,0.35)]">
+        <div className="prompt-state-in relative z-10 mt-3 overflow-hidden rounded-2xl border border-[#2A2A2A] bg-[#080808] p-3 text-left shadow-[0_16px_40px_rgba(0,0,0,0.35)]">
           <div className="animate-pulse space-y-3">
             <div className="flex items-center justify-between">
               <div className="h-2.5 w-32 rounded-full bg-[#2A2A2A]" />
@@ -148,7 +166,7 @@ export default function LandingPromptBox() {
       )}
 
       {generation === "complete" && (
-        <div className="relative z-10 mt-3 overflow-hidden rounded-2xl border border-[#2A2A2A] bg-[#080808] text-left shadow-[0_16px_40px_rgba(0,0,0,0.35)] animate-[fade-in_500ms_ease-out]">
+        <div className="prompt-state-in relative z-10 mt-3 overflow-hidden rounded-2xl border border-[#2A2A2A] bg-[#080808] text-left shadow-[0_16px_40px_rgba(0,0,0,0.35)]">
           <div className="flex items-center justify-between border-b border-[#2A2A2A] px-3 py-2.5">
             <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#FFB800]">Generated preview</span>
             <span className="text-[10px] text-[#777]">Ready to continue</span>
@@ -162,7 +180,7 @@ export default function LandingPromptBox() {
               trackEvent("generated-preview-design-own-click", { preview: "payment-app" });
               handleDesign();
             }}
-            className="m-3 block w-[calc(100%-1.5rem)] rounded-xl bg-[#FFB800] px-4 py-3 text-center text-[12px] font-semibold text-[#0A0A0A] transition-transform hover:-translate-y-0.5"
+            className="m-3 block w-[calc(100%-1.5rem)] rounded-xl bg-[#FFB800] px-4 py-3 text-center text-[12px] font-semibold text-[#0A0A0A] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_26px_-8px_rgba(255,184,0,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB800] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080808] active:translate-y-px active:scale-[0.99]"
           >
             Design your own
           </button>
