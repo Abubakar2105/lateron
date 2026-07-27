@@ -122,7 +122,7 @@ export async function GET() {
     maxCredits,
     creditsUsed: Math.max(0, creditsUsed),
     creditsResetAt: user.creditsResetAt,
-    canGenerate: user.plan !== "FREE" && user.credits >= 1,
+    canGenerate: user.credits >= 1,
     // Chart
     chartData,
     // Month totals

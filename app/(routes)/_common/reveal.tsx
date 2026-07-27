@@ -1,22 +1,11 @@
 "use client";
 
-/**
- * Reveal — scroll-triggered micro animation wrapper.
- *
- * Uses a single IntersectionObserver to fade + slide its child up as it enters
- * the viewport. The hidden state lives in globals.css keyed off `data-reveal-ready`,
- * which we only set on mount — so if JS never runs (or reduced-motion is on),
- * the content stays fully visible. Reveal is one-shot: once shown it unobserves,
- * so scrolling back up won't replay it.
- */
-
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
+import { motion, useReducedMotion } from "framer-motion";
 
 interface RevealProps {
   children: React.ReactNode;
-  /** ms delay before this element animates in — used to stagger siblings. */
   delay?: number;
-  /** wrapper element tag; defaults to a div. */
   as?: "div" | "section" | "li";
   className?: string;
 }
@@ -27,45 +16,22 @@ export default function Reveal({
   as = "div",
   className,
 }: RevealProps) {
-  const ref = useRef<HTMLElement | null>(null);
-  const [revealed, setRevealed] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    // Respect reduced-motion: skip observing, leave content visible.
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-
-    // Mark ready so the CSS hidden-state applies only now that we can animate.
-    el.dataset.revealReady = "true";
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setRevealed(true);
-            observer.unobserve(entry.target);
-          }
-        }
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  const Tag = as;
+  const reduceMotion = useReducedMotion();
+  const MotionTag = motion[as];
 
   return (
-    <Tag
-      ref={ref as React.Ref<never>}
-      data-revealed={revealed ? "true" : "false"}
-      style={delay ? ({ "--reveal-delay": `${delay}ms` } as React.CSSProperties) : undefined}
+    <MotionTag
+      initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12, margin: "0px 0px -8% 0px" }}
+      transition={{
+        duration: 0.65,
+        delay: delay / 1000,
+        ease: [0.16, 1, 0.3, 1],
+      }}
       className={className}
     >
       {children}
-    </Tag>
+    </MotionTag>
   );
 }

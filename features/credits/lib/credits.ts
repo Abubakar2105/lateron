@@ -101,11 +101,6 @@ export async function checkCredits(
 
   if (!user) return { ok: false, reason: "NO_PLAN", balance: 0 };
 
-  // Free plan users can never generate
-  if (user.plan === "FREE") {
-    return { ok: false, reason: "NO_PLAN", balance: 0 };
-  }
-
   const balance = user.credits;
   const cost = CREDIT_COST[operation];
 
@@ -157,7 +152,6 @@ export async function deductCredits(params: {
     }));
 
   if (!user) return { ok: false, reason: "NO_PLAN", balance: 0 };
-  if (user.plan === "FREE") return { ok: false, reason: "NO_PLAN", balance: 0 };
 
   const currentBalance = user.credits;
   if (currentBalance < cost) {
@@ -386,8 +380,8 @@ export function buildCreditInfo(user: {
     credits: user.credits,
     maxCredits: PLAN_CREDITS[user.plan],
     creditsResetAt: user.creditsResetAt,
-    canGenerate: user.plan !== "FREE" && user.credits >= CREDIT_COST.GENERATE,
-    canEdit: user.plan !== "FREE" && user.credits >= CREDIT_COST.EDIT,
+    canGenerate: user.credits >= CREDIT_COST.GENERATE,
+    canEdit: user.credits >= CREDIT_COST.EDIT,
   };
 }
 

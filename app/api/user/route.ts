@@ -35,8 +35,8 @@ export async function GET() {
       credits: user.credits,
       maxCredits: PLAN_CREDITS[user.plan],
       creditsResetAt: user.creditsResetAt,
-      canGenerate: user.plan !== "FREE" && user.credits >= CREDIT_COST.GENERATE,
-      canEdit: user.plan !== "FREE" && user.credits >= CREDIT_COST.EDIT,
+      canGenerate: user.credits >= CREDIT_COST.GENERATE,
+      canEdit: user.credits >= CREDIT_COST.EDIT,
     },
   });
 }

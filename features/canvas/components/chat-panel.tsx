@@ -192,7 +192,7 @@ export default function ChatPanel({ projectId }: { projectId: string }) {
 
       {/* Banners */}
       {lastCreditError && <CreditErrorBanner error={lastCreditError} />}
-      {!lastCreditError && plan === "FREE" && <FreePlanBanner />}
+      {!lastCreditError && plan === "FREE" && !canGenerate && <FreePlanBanner />}
       {isPromptLimitReached && <PromptLimitBanner limit={promptLimit} />}
 
       <div

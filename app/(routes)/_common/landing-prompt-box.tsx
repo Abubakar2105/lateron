@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { setPendingPrompt } from "@/features/project/lib/pending-prompt";
 import { trackEvent } from "@/lib/umami";
@@ -11,6 +12,7 @@ export default function LandingPromptBox() {
   const [engaged, setEngaged] = useState(false);
   const [generation, setGeneration] = useState<"idle" | "ready" | "generating" | "complete">("idle");
   const [ctaReadyPulse, setCtaReadyPulse] = useState(false);
+  const reduceMotion = useReducedMotion();
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const generationRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const trimmed = prompt.trim();
@@ -140,8 +142,16 @@ export default function LandingPromptBox() {
         {redirecting ? "Opening sign up" : generation === "generating" ? "Generating your preview" : generation === "complete" ? "Generated preview ready" : ""}
       </div>
 
-      {generation === "generating" && (
-        <div className="prompt-state-in relative z-10 mt-3 overflow-hidden rounded-2xl border border-[#2A2A2A] bg-[#080808] p-3 text-left shadow-[0_16px_40px_rgba(0,0,0,0.35)]">
+      <AnimatePresence initial={false} mode="wait">
+        {generation === "generating" && (
+          <motion.div
+            key="generating"
+            initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.99 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.3, ease: "easeOut" }}
+            className="relative z-10 mt-3 overflow-hidden rounded-2xl border border-[#2A2A2A] bg-[#080808] p-3 text-left shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
+          >
           <div className="animate-pulse space-y-3">
             <div className="flex items-center justify-between">
               <div className="h-2.5 w-32 rounded-full bg-[#2A2A2A]" />
@@ -162,11 +172,18 @@ export default function LandingPromptBox() {
               <div className="h-full w-full origin-left animate-[loading_7s_ease-in-out_forwards] rounded-full bg-[#FFB800]" />
             </div>
           </div>
-        </div>
-      )}
+        </motion.div>
+        )}
 
-      {generation === "complete" && (
-        <div className="prompt-state-in relative z-10 mt-3 overflow-hidden rounded-2xl border border-[#2A2A2A] bg-[#080808] text-left shadow-[0_16px_40px_rgba(0,0,0,0.35)]">
+        {generation === "complete" && (
+          <motion.div
+            key="complete"
+            initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.99 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-10 mt-3 overflow-hidden rounded-2xl border border-[#2A2A2A] bg-[#080808] text-left shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
+          >
           <div className="flex items-center justify-between border-b border-[#2A2A2A] px-3 py-2.5">
             <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#FFB800]">Generated preview</span>
             <span className="text-[10px] text-[#777]">Ready to continue</span>
@@ -184,8 +201,9 @@ export default function LandingPromptBox() {
           >
             Design your own
           </button>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
