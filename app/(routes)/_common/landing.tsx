@@ -14,13 +14,19 @@ import Reveal from './reveal';
 import TrackView from './track-view';
 import { FAQS as faqs } from '@/lib/landing-content';
 
-export default function Landing() {
+export default function Landing({ showSignupPromotion }: { showSignupPromotion: boolean }) {
   return (
     <div className="min-h-screen bg-[#020202] text-[#FAFAFA] font-sans antialiased overflow-x-hidden relative">
 
      {/* The "/" route redirects authenticated users to the dashboard, so the
          landing page only ever renders for logged-out visitors. */}
      <Header isAuthenticated={false} />
+      {showSignupPromotion && (
+        <div className="absolute inset-x-5 top-[92px] z-20 mx-auto flex max-w-fit items-center justify-center gap-2 rounded-full border border-[#FFB800]/30 bg-[#171208]/90 px-4 py-2 text-center text-[12px] font-medium text-[#FFE8A3] shadow-lg backdrop-blur-md sm:inset-x-8">
+          <span aria-hidden className="text-[#FFB800]">✦</span>
+          New user promotion: sign up now and get 1 free credit.
+        </div>
+      )}
       <MobileDynamicIsland />
 
       {/* Hero Section — a single, centered focal point. The bg.webp image

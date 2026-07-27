@@ -23,6 +23,7 @@
 import prisma from "@/lib/prisma"
 
 import { Plan, TransactionType, Prisma } from "@/lib/generated/prisma";
+import { isSignupPromotionActive } from "@/features/credits/lib/signup-promotion";
 
 // The interactive-transaction client Prisma hands to a `$transaction(async tx …)`
 // callback. Functions that must run inside a caller-owned transaction accept this
@@ -74,7 +75,7 @@ export async function syncClerkUser(params: {
       email: params.email,
       name: params.name ?? null,
       plan: "FREE",
-      credits: 0,
+      credits: isSignupPromotionActive() ? 1 : 0,
     },
     update: {
       email: params.email,
