@@ -1,6 +1,4 @@
-import type { Variants } from "framer-motion";
-
-export const revealItem: Variants = {
+export const revealItem = {
   hidden: { opacity: 0, y: 28 },
   visible: {
     opacity: 1,
@@ -9,14 +7,14 @@ export const revealItem: Variants = {
   },
 };
 
-export const staggerReveal: Variants = {
+export const staggerReveal = {
   hidden: {},
   visible: {
     transition: { staggerChildren: 0.1, delayChildren: 0.04 },
   },
 };
 
-export const cardReveal: Variants = {
+export const cardReveal = {
   hidden: { opacity: 0, y: 24, scale: 0.98 },
   visible: {
     opacity: 1,
@@ -26,7 +24,7 @@ export const cardReveal: Variants = {
   },
 };
 
-export const heroItem: Variants = {
+export const heroItem = {
   hidden: { opacity: 0, y: 24, filter: "blur(8px)" },
   visible: {
     opacity: 1,
