@@ -17,15 +17,17 @@ import { FAQS as faqs } from '@/lib/landing-content';
 
 export default function Landing({ showSignupPromotion }: { showSignupPromotion: boolean }) {
   return (
-    <div className="min-h-screen bg-[#020202] text-[#FAFAFA] font-sans antialiased overflow-x-hidden relative">
+    <div className="min-h-screen bg-[#020202] text-[#FAFAFA] font-sans antialiased overflow-x-clip relative">
 
      {/* The "/" route redirects authenticated users to the dashboard, so the
          landing page only ever renders for logged-out visitors. */}
      <Header isAuthenticated={false} />
       {showSignupPromotion && (
-        <div className="absolute inset-x-5 top-[92px] z-20 mx-auto flex max-w-fit items-center justify-center gap-2 rounded-full border border-[#FFB800]/30 bg-[#171208]/90 px-4 py-2 text-center text-[12px] font-medium text-[#FFE8A3] shadow-lg backdrop-blur-md sm:inset-x-8">
-          <span aria-hidden className="text-[#FFB800]">✦</span>
-          New user promotion: sign up now and get 1 free credit.
+        <div className="sticky top-[92px] z-[60] flex h-0 justify-center px-5 sm:px-8">
+          <div className="flex max-w-fit items-center justify-center gap-2 rounded-full border border-[#FFB800]/30 bg-[#171208]/90 px-4 py-2 text-center text-[12px] font-medium text-[#FFE8A3] shadow-lg backdrop-blur-md">
+            <span aria-hidden className="text-[#FFB800]">✦</span>
+            New user promotion: sign up now and get 1 free credit.
+          </div>
         </div>
       )}
       <MobileDynamicIsland />
