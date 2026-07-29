@@ -45,6 +45,7 @@ function factsBlock(): string {
     `- **Platforms:** ${LATERON_FACTS.platforms}`,
     `- **Export:** ${LATERON_FACTS.export}`,
     `- **Pricing:** ${LATERON_FACTS.pricing}`,
+    `- **Credits:** ${LATERON_FACTS.perGeneration}`,
   ].join("\n");
 }
 
@@ -60,9 +61,9 @@ export function renderHomeMarkdown(): string {
     "## What is Lateron?",
     "",
     "Lateron is an AI design agent: you describe a screen in plain text and it",
-    "returns a high-fidelity, ready-to-share UI mockup in seconds — layout,",
-    "palette, and components fully realized. It generates one design per prompt,",
-    "which you refine with follow-up prompts and download as a PNG.",
+    "returns a high-fidelity, ready-to-share interactive UI in seconds — layout,",
+    "palette, and components fully realized. It generates one interface per prompt,",
+    "which you refine with follow-up prompts and download as code or PNG.",
     "",
     factsBlock(),
     "",
@@ -70,9 +71,9 @@ export function renderHomeMarkdown(): string {
     "",
     "1. Describe the screen you want in plain language.",
     "2. Lateron reads your prompt for layout, type scale, color, and platform",
-    "   conventions, then generates a high-fidelity mockup.",
+    "   conventions, then generates a high-fidelity interactive interface.",
     "3. Refine it with follow-up prompts until it's right.",
-    "4. Download the result as a high-resolution PNG.",
+    "4. Download the result as source code or a high-resolution PNG.",
     "",
     "## Capabilities",
     "",
@@ -86,9 +87,9 @@ export function renderHomeMarkdown(): string {
     "",
     "## Pricing",
     "",
-    "- **Pro — $9/month:** 50 generation credits per month, for individual",
-    "  designers and freelancers who need high-quality mockups on demand.",
-    "- **Ultimate — $30/month:** 200 generation credits per month, for design",
+    "- **Pro — $9/month:** 50 credits per month, for individual",
+    "  designers and freelancers who need high-quality interfaces on demand.",
+    "- **Ultimate — $30/month:** 200 credits per month, for design",
     "  teams and agencies that need more volume.",
     "",
     "## FAQ",
@@ -164,7 +165,7 @@ export function renderAlternativeMarkdown(slug: string): string | null {
     heading,
     "",
     `> Looking for a ${alt.name} alternative? ${SITE_NAME} is an AI design agent`,
-    `> that turns a text prompt into a high-fidelity UI mockup — ${LATERON_FACTS.platforms}, downloadable as PNG.`,
+    `> that turns a text prompt into a high-fidelity interactive UI — ${LATERON_FACTS.platforms}, downloadable as code or PNG.`,
     "",
   ];
 
@@ -205,7 +206,7 @@ export function renderAlternativeMarkdown(slug: string): string | null {
       // "What is {competitor}?" already leads the page above.
       `## What is ${SITE_NAME}?`,
       "",
-      `${SITE_NAME} is an AI design agent: describe a screen in plain text and get a high-fidelity UI mockup — ${LATERON_FACTS.platforms} — ready to ${LATERON_FACTS.export}.`,
+      `${SITE_NAME} is an AI design agent: describe a screen in plain text and get a high-fidelity interactive UI — ${LATERON_FACTS.platforms} — ready to ${LATERON_FACTS.export}.`,
       "",
       `- Output: ${LATERON_FACTS.output}`,
       `- Editing: ${LATERON_FACTS.editing}`,

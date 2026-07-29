@@ -54,9 +54,9 @@ const PLANS = [
     price: 9,
     credits: 50,
     features: [
-      "50 generation credits per month",
-      "Commercial usage rights",
-      "Standard 4K upscaling",
+      "50 credits per month",
+      "Interactive interface generation",
+      "Source code and PNG downloads",
       "Priority Rendering",
     ],
   },
@@ -67,9 +67,9 @@ const PLANS = [
     price: 30,
     credits: 200,
     features: [
-      "200 generation credits per month",
-      "Commercial usage rights",
-      "Standard 4K upscaling",
+      "200 credits per month",
+      "Interactive interface generation",
+      "Source code and PNG downloads",
       "Priority Rendering",
     ],
   },
@@ -140,7 +140,7 @@ export default function BillingPage() {
       </h1>
       <p className="text-[13px] text-[#A8A8A8] leading-[1.5] mt-2">
         {!isLoading && showUpgradeOnly
-          ? "Subscribe to unlock generation credits and start creating high-fidelity mockups."
+          ? "Subscribe to unlock generation credits and start creating high-fidelity interfaces."
           : "Monitor your monthly generation metrics and subscription configuration."}
       </p>
     </div>

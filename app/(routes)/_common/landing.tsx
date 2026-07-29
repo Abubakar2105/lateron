@@ -84,8 +84,8 @@ export default function Landing({ showSignupPromotion }: { showSignupPromotion: 
               <HeroItem className="flex justify-center">
                 <p className="text-[17px] leading-[1.55] text-[#C4C4C4] max-w-[520px] mb-10">
                   Describe the screen you have in mind. Lateron returns a
-                  <strong className="text-[#FAFAFA] font-medium"> high-fidelity, ready-to-share mockup</strong> — layout,
-                  palette, and components fully realized, exportable in a click.
+                  <strong className="text-[#FAFAFA] font-medium"> high-fidelity, ready-to-share interface</strong> — layout,
+                  palette, and components fully realized, interactive and exportable in a click.
                 </p>
               </HeroItem>
 
@@ -242,11 +242,11 @@ export default function Landing({ showSignupPromotion }: { showSignupPromotion: 
               Download your designs.
             </h3>
             <p className="text-sm text-[#A8A8A8] leading-[1.5] max-w-[360px]">
-              Export any mockup as a high-resolution PNG, ready to share or drop into a deck.
+              Export any interface as source code or a high-resolution PNG, ready to use or share.
             </p>
             <div className="mt-5 bg-[#000000] border border-[#2A2A2A] rounded-xl p-3.5">
               {[
-                { name: 'format', type: 'PNG', value: 'high-res' },
+                { name: 'formats', type: 'CODE + PNG', value: 'ready' },
               ].map((format, i) => (
                 <div key={i} className="flex items-center gap-2 py-1.5 font-mono text-[10px] text-[#A8A8A8]">
                   <span className="text-[#5C5C5C] w-14 shrink-0">{format.name}</span>
@@ -265,7 +265,7 @@ export default function Landing({ showSignupPromotion }: { showSignupPromotion: 
               Platform-specific outputs.
             </h3>
             <p className="text-sm text-[#A8A8A8] leading-[1.5] max-w-[360px]">
-              Generate mockups tailored for iOS, Android, or web with correct conventions.
+              Generate interactive interfaces tailored for iOS, Android, or web with correct conventions.
             </p>
             <div className="flex gap-1.5 mt-5">
               {['iOS', 'Android', 'Web'].map((platform, i) => (
@@ -310,7 +310,7 @@ export default function Landing({ showSignupPromotion }: { showSignupPromotion: 
               <span className="font-mono text-[12px] text-[#5C5C5C]">/month</span>
             </div>
             <p className="text-sm text-[#A8A8A8] leading-[1.5] mb-8 max-w-[320px]">
-              Perfect for individual designers and freelancers who need high-quality mockups on demand.
+              Perfect for individual designers and freelancers who need high-quality interfaces on demand.
             </p>
             <PlanCta
               plan="PRO"
@@ -320,9 +320,9 @@ export default function Landing({ showSignupPromotion }: { showSignupPromotion: 
             />
             <div className="space-y-3">
               {[
-              "50 generation credits per month",
-      "Commercial usage rights",
-      "Standard 4K upscaling",
+              "50 credits per month",
+      "Interactive interface generation",
+      "Source code and PNG downloads",
       "Priority Rendering"
               ].map((feature, i) => (
                 <div key={i} className="flex items-start gap-3">
@@ -354,9 +354,9 @@ export default function Landing({ showSignupPromotion }: { showSignupPromotion: 
             />
             <div className="space-y-3">
               {[
-                  "200 generation credits per month",
-      "Commercial usage rights",
-      "Standard 4K upscaling",
+                  "200 credits per month",
+      "Interactive interface generation",
+      "Source code and PNG downloads",
       "Priority Rendering",
               ].map((feature, i) => (
                 <div key={i} className="flex items-start gap-3">

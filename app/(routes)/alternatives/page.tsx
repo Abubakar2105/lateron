@@ -98,9 +98,9 @@ export default function AlternativesHub() {
         </h1>
         <p className="text-base leading-[1.55] text-[#A8A8A8] max-w-[620px] mb-9">
           Most design tools give you a blank canvas or a single image. Lateron is
-          an AI design agent: describe a screen and get a high-fidelity UI mockup
-          built to mobile, web, or dashboard conventions — downloadable as a PNG.
-          Here&apos;s an honest look at how it compares to AI UI design tools like
+          an AI design agent: describe a screen and get a high-fidelity interactive
+          UI built to mobile, web, or dashboard conventions — downloadable as code
+          or PNG. Here&apos;s an honest look at how it compares to AI UI design tools like
           Uizard, UX Pilot, and Banani, and when each one is the better choice.
         </p>
         <SignUpButton>

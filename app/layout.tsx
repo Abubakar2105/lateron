@@ -88,7 +88,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Lateron — AI design agent",
-    description: "Generate high-fidelity UI mockups from a text prompt.",
+    description: "Generate high-fidelity interactive interfaces from a text prompt.",
     images: ["/opengraph-image.png"],
   },
 };
@@ -108,7 +108,7 @@ export default function RootLayout({
         url: SITE_URL,
         logo: `${SITE_URL}/opengraph-image.png`,
         description:
-          "Lateron AI helps teams go from idea to high-fidelity mockups in seconds, not days.",
+          "Lateron AI helps teams go from idea to high-fidelity interactive interfaces in seconds, not days.",
         contactPoint: {
           "@type": "ContactPoint",
           email: "abubakar16350@gmail.com",

@@ -36,7 +36,7 @@ export async function generateMetadata({
   const title = alt.metaTitle ?? `${alt.name} Alternative — ${SITE_NAME}`;
   const description =
     alt.metaDescription ??
-    `Looking for a ${alt.name} alternative? ${SITE_NAME} is an AI design agent that turns a text prompt into a high-fidelity UI mockup — ${LATERON_FACTS.platforms}, downloadable as PNG.`;
+    `Looking for a ${alt.name} alternative? ${SITE_NAME} is an AI design agent that turns a text prompt into a high-fidelity interactive UI — ${LATERON_FACTS.platforms}, downloadable as code or PNG.`;
 
   return {
     title,
@@ -98,11 +98,11 @@ export default async function AlternativePage({
   const faqs = [
     {
       q: `How much does ${SITE_NAME} cost?`,
-      a: `${SITE_NAME} has two plans: Pro at $9/month for 50 generations and Ultimate at $30/month for 200.`,
+      a: `${SITE_NAME} has two plans: Pro at $9/month with 50 credits and Ultimate at $30/month with 200 credits.`,
     },
     {
       q: `What do you get from each generation?`,
-      a: `One high-fidelity design per prompt, covering mobile app, web, and dashboard layouts. You can download the result as a PNG.`,
+      a: `One high-fidelity interactive interface per prompt, covering mobile app, web, and dashboard layouts. You can download the result as source code or PNG.`,
     },
     {
       q: `Can you change a ${SITE_NAME} design after generating it?`,
@@ -187,7 +187,7 @@ export default async function AlternativePage({
               applicationCategory: "DesignApplication",
               operatingSystem: "Web",
               url: base,
-              description: `${SITE_NAME} is an AI design agent that turns a text prompt into a high-fidelity UI mockup — ${LATERON_FACTS.platforms}, ${LATERON_FACTS.export}.`,
+              description: `${SITE_NAME} is an AI design agent that turns a text prompt into a high-fidelity interactive UI — ${LATERON_FACTS.platforms}, ${LATERON_FACTS.export}.`,
               offers: [
                 {
                   "@type": "Offer",
@@ -352,7 +352,7 @@ export default async function AlternativePage({
             </div>
             <figcaption className="mt-4 text-[13px] text-[#5C5C5C] leading-[1.6]">
               Actual output from {SITE_NAME} — each screen was produced from a
-              single text prompt, then downloadable as PNG.
+              single text prompt, then downloadable as source code or PNG.
             </figcaption>
           </figure>
         </Reveal>
@@ -429,7 +429,7 @@ export default async function AlternativePage({
               </h2>
               <p className="text-base leading-[1.7] text-[#C4C4C4] max-w-[760px] mb-5">
                 {SITE_NAME} is an AI design agent: describe a screen in plain text
-                and get a high-fidelity UI mockup — {LATERON_FACTS.platforms} —
+                and get {LATERON_FACTS.output}, covering {LATERON_FACTS.platforms},
                 ready to {LATERON_FACTS.export}.
               </p>
               <ul className="flex flex-col gap-2 list-none max-w-[680px]">

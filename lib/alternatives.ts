@@ -160,7 +160,7 @@ export const ALTERNATIVES: Alternative[] = [
     betterWithThem:
       "If you want to convert sketches to wireframes, or build a clickable prototype you keep editing inside one tool, Uizard is squarely built for that.",
     citableAnswer:
-      "Uizard and Lateron are genuinely similar, both take a text prompt and give you a UI, so the choice comes down to what you want out of the other end. Uizard is a design editor: it produces editable wireframes and clickable prototypes you keep working on inside its canvas, and sketch-to-wireframe is one of its signature features. Lateron is a generation-first design agent: you describe a screen, it renders one high-fidelity mockup with real components and platform-appropriate layout, and you refine it by prompting again rather than dragging elements around. You download the result as a PNG. It's $9 a month for 50 generations or $30 for 200. Pick Uizard if editing and prototyping in one tool matters most. Pick Lateron if you mainly want a finished-looking screen fast, from a description.",
+      "Uizard and Lateron are genuinely similar, both take a text prompt and give you a UI, so the choice comes down to what you want out of the other end. Uizard is a design editor: it produces editable wireframes and clickable prototypes you keep working on inside its canvas, and sketch-to-wireframe is one of its signature features. Lateron is a generation-first design agent: you describe a screen, it renders one high-fidelity interactive interface with real components and platform-appropriate layout, and you refine it by prompting again rather than dragging elements around. You download the result as a PNG. It's $9 a month for 50 credits or $30 for 200. Pick Uizard if editing and prototyping in one tool matters most. Pick Lateron if you mainly want a finished-looking screen fast, from a description.",
     metaTitle: "Best Uizard Alternative for Mobile App Design — Lateron",
     metaDescription:
       "Compare Uizard vs Lateron for mobile app design. Lateron turns a text prompt into a high-fidelity mockup — mobile, web, or dashboard — downloadable as PNG. No canvas needed.",
@@ -176,7 +176,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Text prompt to UI",
-          lateron: "Yes — one high-fidelity design per prompt",
+          lateron: "Yes — one high-fidelity interactive interface per prompt",
           them: "Yes",
         },
         {
@@ -191,7 +191,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Clickable prototypes",
-          lateron: "No — static mockups",
+          lateron: "Interactive interface, not a linked multi-screen prototype",
           them: "Yes",
         },
         {
@@ -206,7 +206,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Export",
-          lateron: "PNG download",
+          lateron: "source code or PNG",
           them: "Editor-based, varies by plan",
         },
         {
@@ -231,14 +231,14 @@ export const ALTERNATIVES: Alternative[] = [
       chooseLateronIf: [
         "You want a high-fidelity screen in seconds from a text prompt",
         "You prefer refining with follow-up prompts over manual editing",
-        "You need a quick, polished mockup to download as a PNG",
+        "You need a quick, polished mockup to download as source code or PNG",
         "You want mobile, web, or dashboard layout conventions applied automatically",
-        "You want simple pricing: $9/mo for 50 generations, $30/mo for 200",
+        "You want simple pricing: $9/mo for 50 credits, $30/mo for 200",
       ],
       quickAnswers: [
         {
           q: "What is the best Uizard alternative?",
-          a: "Lateron is a strong Uizard alternative if you want a generation-first workflow: describe a screen and get one high-fidelity mockup in seconds, refined by follow-up prompts and downloaded as a PNG — rather than assembling wireframes and prototypes in an editor.",
+          a: "Lateron is a strong Uizard alternative if you want a generation-first workflow: describe a screen and get one high-fidelity interactive interface in seconds, refined by follow-up prompts and downloaded as a PNG — rather than assembling wireframes and prototypes in an editor.",
         },
         {
           q: "Is Lateron better than Uizard?",
@@ -246,15 +246,15 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "What is the difference between Uizard and Lateron?",
-          a: "Uizard is an editor-first tool for wireframes, prototypes, and sketch-to-UI that your team keeps editing. Lateron is a generation-first design agent that renders one high-fidelity mockup per prompt, which you refine by prompting again and download as a PNG.",
+          a: "Uizard is an editor-first tool for wireframes, prototypes, and sketch-to-UI that your team keeps editing. Lateron is a generation-first design agent that renders one high-fidelity interactive interface per prompt, which you refine by prompting again and download as source code or PNG.",
         },
         {
           q: "Does Lateron do wireframes and prototypes like Uizard?",
-          a: "No. Lateron generates static high-fidelity mockups, not editable wireframes or clickable prototypes. If sketch scanning and prototyping are your priority, Uizard is the better fit.",
+          a: "No. Lateron generates high-fidelity interactive interfaces, not editable wireframes or clickable prototypes. If sketch scanning and prototyping are your priority, Uizard is the better fit.",
         },
         {
           q: "How much does Lateron cost compared to Uizard?",
-          a: "Lateron has two plans: Pro at $9/month for 50 generations and Ultimate at $30/month for 200. Compare against Uizard's current plans for your specific volume, since pricing can change.",
+          a: "Lateron has two plans: Pro at $9/month for 50 credits and Ultimate at $30/month with 200. Compare against Uizard's current plans for your specific volume, since pricing can change.",
         },
       ],
       useCases: [
@@ -262,7 +262,7 @@ export const ALTERNATIVES: Alternative[] = [
           heading: "Uizard alternative for high-fidelity mockups",
           body: "If what you actually want is a finished-looking screen rather than a wireframe you build up, Lateron is the more direct Uizard alternative. Uizard often starts you at low or mid fidelity so your team can shape the structure. Lateron generates a high-fidelity mockup on the first pass — real type scale, consistent spacing, and components that look like a shipping product — then you refine it with follow-up prompts and download it as a PNG.",
           bullets: [
-            "One high-fidelity design per prompt, not a blank canvas",
+            "One high-fidelity interactive interface per prompt, not a blank canvas",
             "Real type scale, spacing, and components applied for you",
             "Refine by describing changes, not dragging elements",
             "Download the result as a PNG to share or design against",
@@ -323,7 +323,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           heading: "Uizard alternative for developers",
-          body: "Developers often know how to build but stall on design direction. Lateron gives you a high-fidelity reference screen from a sentence, which you can use as a visual target while you build. It doesn't export code — it gives you a clear PNG to implement against, which is often enough to unblock the front end.",
+          body: "Developers often know how to build but stall on design direction. Lateron gives you a high-fidelity interface from a sentence, which you can use as a visual target or download as source code to continue building. You can also export a PNG when a shareable reference is enough to unblock the front end.",
         },
         {
           heading: "Uizard alternative for agencies and freelancers",
@@ -377,10 +377,10 @@ export const ALTERNATIVES: Alternative[] = [
         ],
       },
       whenNotUs: [
-        "You need clickable, interactive prototypes to test flows — Lateron makes static mockups.",
+        "You need clickable, interactive prototypes to test flows — Lateron makes interactive interfaces.",
         "You want to scan a hand-drawn sketch or a screenshot into editable UI — that's a Uizard strength.",
         "Your team needs a shared canvas for real-time collaborative editing and review.",
-        "You need editable design files (Figma layers) or exported code — Lateron exports PNGs only.",
+        "You need editable design files (Figma layers) or exported code — Lateron exports source code and PNGs, but not editable Figma layers.",
         "You're doing deep, production-level UX work with a design system — a dedicated editor fits better.",
       ],
       extraFaqs: [
@@ -402,7 +402,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "Can I use Lateron mockups as a build reference?",
-          a: "Yes. Download the PNG and attach it to a ticket, a spec, or an AI coding-tool prompt so whoever builds it has a concrete visual target. Lateron gives you the reference image, not the code itself.",
+          a: "Yes. Download the source code to continue building or export the PNG as a visual reference for a ticket, spec, developer, or AI coding tool.",
         },
       ],
     },
@@ -417,16 +417,16 @@ export const ALTERNATIVES: Alternative[] = [
     competitorAlternateName: "UXPilot",
     metaTitle: "Best UX Pilot Alternative for App & Web Design | Lateron",
     metaDescription:
-      "A UX Pilot alternative for founders and non-designers: describe a screen, get one high-fidelity mockup, refine by prompt, download a PNG. No Figma plugin or code export needed.",
+      "A UX Pilot alternative for founders and non-designers: describe a screen, get one high-fidelity interactive interface, refine by prompt, download a PNG. No Figma plugin or code export needed.",
     heroTagline: "App & Web Design",
     theyDo:
       "UX Pilot is an AI UI generator aimed at designers and developers. You describe a screen and it generates UI fast, with its signature strength being a Figma plugin plus export to Figma and to code, so the output drops into a designer or developer workflow.",
     distinction:
-      "UX Pilot optimizes for handing work off into Figma and code. Lateron optimizes for the finished picture: describe a screen and get one high-fidelity mockup you refine by prompting again and download as a PNG — no Figma round-trip, no editor to learn.",
+      "UX Pilot optimizes for handing work off into Figma and code. Lateron optimizes for the finished picture: describe a screen and get one high-fidelity interactive interface you refine by prompting again and download as source code or PNG — no Figma round-trip, no editor to learn.",
     betterWithThem:
       "If your team lives in Figma and you need generated screens as editable Figma layers or code to keep building, UX Pilot is built for exactly that. Lateron gives you a PNG mockup, not editable layers or code.",
     citableAnswer:
-      "UX Pilot and Lateron both turn a text prompt into UI, so the honest split is what happens after the first screen. UX Pilot is designer- and developer-facing: its calling card is a Figma plugin and export to Figma and to code, so the generated design is meant to continue inside your existing tooling. Lateron is generation-first for people who want the picture, not the pipeline. You describe a screen — say a mobile paywall or a web dashboard — and it renders one high-fidelity mockup with a real type scale, spacing, and components for mobile, web, or dashboard, which you refine by prompting again and download as a PNG. It's $9/month for 50 generations or $30/month for 200. Pick UX Pilot if you need editable Figma layers or code to keep building. Pick Lateron if you mainly want a polished, shareable screen fast, from a sentence.",
+      "UX Pilot and Lateron both turn a text prompt into UI, so the honest split is what happens after the first screen. UX Pilot is designer- and developer-facing: its calling card is a Figma plugin and export to Figma and to code, so the generated design is meant to continue inside your existing tooling. Lateron is generation-first for people who want the picture, not the pipeline. You describe a screen — say a mobile paywall or a web dashboard — and it renders one high-fidelity interactive interface with a real type scale, spacing, and components for mobile, web, or dashboard, which you refine by prompting again and download as source code or PNG. It's $9/month with 50 credits or $30/month with 200 credits. Pick UX Pilot if you need editable Figma layers or code to keep building. Pick Lateron if you mainly want a polished, shareable screen fast, from a sentence.",
     rich: {
       comparisonRows: [
         {
@@ -436,17 +436,17 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Text prompt to UI",
-          lateron: "Yes — one high-fidelity design per prompt",
+          lateron: "Yes — one high-fidelity interactive interface per prompt",
           them: "Yes",
         },
         {
           feature: "Figma export",
-          lateron: "No — PNG only",
+          lateron: "No — source code and PNG instead",
           them: "Yes — a signature feature (Figma plugin)",
         },
         {
           feature: "Code / HTML export",
-          lateron: "No",
+          lateron: "Yes — downloadable source code",
           them: "Yes — export to code",
         },
         {
@@ -466,7 +466,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Export",
-          lateron: "PNG download",
+          lateron: "source code or PNG",
           them: "Figma layers and code",
         },
         {
@@ -493,12 +493,12 @@ export const ALTERNATIVES: Alternative[] = [
         "You prefer refining with follow-up prompts over editing in Figma",
         "You need a polished PNG mockup to share, pitch, or design against",
         "You're a founder or non-designer, not a Figma power user",
-        "You want simple pricing: $9/mo for 50 generations, $30/mo for 200",
+        "You want simple pricing: $9/mo for 50 credits, $30/mo for 200",
       ],
       quickAnswers: [
         {
           q: "What is the best UX Pilot alternative?",
-          a: "Lateron is a strong UX Pilot alternative if you want a generation-first workflow: describe a screen and get one high-fidelity mockup in seconds, refined by follow-up prompts and downloaded as a PNG — rather than generating UI to continue in Figma or code.",
+          a: "Lateron is a strong UX Pilot alternative if you want a generation-first workflow: describe a screen and get one high-fidelity interactive interface in seconds, refined by follow-up prompts and downloaded as a PNG — rather than generating UI to continue in Figma or code.",
         },
         {
           q: "Is Lateron better than UX Pilot?",
@@ -506,15 +506,15 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "What is the difference between UX Pilot and Lateron?",
-          a: "UX Pilot is designer- and developer-facing, with a Figma plugin and export to Figma and code so the design continues in your tooling. Lateron is generation-first: it renders one high-fidelity mockup per prompt that you refine by prompting and download as a PNG.",
+          a: "UX Pilot is designer- and developer-facing, with a Figma plugin and export to Figma and code so the design continues in your tooling. Lateron is generation-first: it renders one high-fidelity interactive interface per prompt that you refine by prompting and download as source code or PNG.",
         },
         {
           q: "Does Lateron export to Figma or code like UX Pilot?",
-          a: "No. Lateron exports high-resolution PNGs only — not editable Figma layers or code. If Figma or code export is essential, UX Pilot is the better fit.",
+          a: "No. Lateron exports source code and high-resolution PNGs, not editable Figma layers. If Figma or code export is essential, UX Pilot is the better fit.",
         },
         {
           q: "How much does Lateron cost compared to UX Pilot?",
-          a: "Lateron has two plans: Pro at $9/month for 50 generations and Ultimate at $30/month for 200. Check UX Pilot's current plans for your specific volume, since pricing can change.",
+          a: "Lateron has two plans: Pro at $9/month for 50 credits and Ultimate at $30/month with 200. Check UX Pilot's current plans for your specific volume, since pricing can change.",
         },
       ],
       useCases: [
@@ -522,7 +522,7 @@ export const ALTERNATIVES: Alternative[] = [
           heading: "UX Pilot alternative for high-fidelity mockups",
           body: "If the deliverable you actually want is a finished-looking screen — not a file to keep editing in Figma — Lateron is the more direct UX Pilot alternative. You describe the screen and get a high-fidelity mockup on the first pass, with a real type scale, consistent spacing, and components that read like a shipping product. Refine it with follow-up prompts and download it as a PNG. There's no plugin to install and no Figma round-trip.",
           bullets: [
-            "One high-fidelity design per prompt, not a starting file",
+            "One high-fidelity interactive interface per prompt, not a starting file",
             "Real type scale, spacing, and components applied for you",
             "Refine by describing changes, not editing layers",
             "Download the result as a PNG to share or design against",
@@ -656,7 +656,7 @@ export const ALTERNATIVES: Alternative[] = [
         ],
       },
       whenNotUs: [
-        "You need generated screens as editable Figma layers — Lateron exports PNGs only.",
+        "You need generated screens as editable Figma layers — Lateron exports source code and PNGs, but not editable Figma layers.",
         "You want to export UI to code or HTML to keep building — that's a UX Pilot strength.",
         "You're a designer who works primarily inside Figma and wants to stay there.",
         "Your handoff process depends on design files, not images.",
@@ -681,7 +681,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "Can I use Lateron mockups as a build reference?",
-          a: "Yes. Download the PNG and attach it to a ticket, a spec, or an AI coding-tool prompt so whoever builds it has a concrete visual target. Lateron gives you the reference image, not the code itself.",
+          a: "Yes. Download the source code to continue building or export the PNG as a visual reference for a ticket, spec, developer, or AI coding tool.",
         },
       ],
     },
@@ -696,16 +696,16 @@ export const ALTERNATIVES: Alternative[] = [
     competitorAlternateName: "Banani.co",
     metaTitle: "Best Banani Alternative for Web & Mobile App Design — Lateron",
     metaDescription:
-      "A Banani alternative for founders and non-designers: describe a screen, get one high-fidelity mockup, refine by prompt, download a PNG. No editor, Figma round-trip, or code export.",
+      "A Banani alternative for founders and non-designers: describe a screen, get one high-fidelity interactive interface, refine by prompt, download a PNG. No editor, Figma round-trip, or code export.",
     heroTagline: "Web & Mobile App Design",
     theyDo:
       "Banani is an AI UI design tool that turns text prompts, screenshots, or reference links into editable, multi-screen designs and clickable prototypes. Its signature strengths are reference-based design, an editable canvas, and export to Figma and to HTML/CSS, with an MCP connection so coding agents can read the designs.",
     distinction:
-      "Banani optimizes for an editable, multi-screen project you keep working on and hand off to Figma or code. Lateron optimizes for the finished picture: describe one screen and get a single high-fidelity mockup you refine by prompting again and download as a PNG — no canvas, no Figma round-trip, no export pipeline.",
+      "Banani optimizes for an editable, multi-screen project you keep working on and hand off to Figma or code. Lateron optimizes for the finished picture: describe one screen and get a single high-fidelity mockup you refine by prompting again and download as source code or PNG — no canvas, no Figma round-trip, no export pipeline.",
     betterWithThem:
       "If you want editable multi-screen designs, clickable prototypes, reference-based recreation, or export to Figma and code, Banani is built for exactly that. Lateron gives you a PNG mockup, not editable layers, prototypes, or code.",
     citableAnswer:
-      "Banani and Lateron both turn a text prompt into UI, so the honest split is what happens after the first screen. Banani is an editor: it produces editable, multi-screen designs and clickable prototypes, it can recreate a look from a screenshot or a Figma link, and it exports to Figma and to HTML/CSS, so the design is meant to keep moving through your tooling. Lateron is generation-first for people who want the picture, not the pipeline. You describe one screen — say a mobile paywall or a web dashboard — and it renders a single high-fidelity mockup with a real type scale, spacing, and components for mobile, web, or dashboard, which you refine by prompting again and download as a PNG. It's $9/month for 50 generations or $30/month for 200. Pick Banani if you need an editable project, prototypes, or Figma and code export. Pick Lateron if you mainly want a polished, shareable screen fast, from a sentence.",
+      "Banani and Lateron both turn a text prompt into UI, so the honest split is what happens after the first screen. Banani is an editor: it produces editable, multi-screen designs and clickable prototypes, it can recreate a look from a screenshot or a Figma link, and it exports to Figma and to HTML/CSS, so the design is meant to keep moving through your tooling. Lateron is generation-first for people who want the picture, not the pipeline. You describe one screen — say a mobile paywall or a web dashboard — and it renders a single high-fidelity mockup with a real type scale, spacing, and components for mobile, web, or dashboard, which you refine by prompting again and download as source code or PNG. It's $9/month with 50 credits or $30/month with 200 credits. Pick Banani if you need an editable project, prototypes, or Figma and code export. Pick Lateron if you mainly want a polished, shareable screen fast, from a sentence.",
     rich: {
       comparisonRows: [
         {
@@ -715,7 +715,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Text prompt to UI",
-          lateron: "Yes — one high-fidelity design per prompt",
+          lateron: "Yes — one high-fidelity interactive interface per prompt",
           them: "Yes — editable, multi-screen",
         },
         {
@@ -725,7 +725,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Clickable prototypes",
-          lateron: "No — static mockups",
+          lateron: "Interactive interface, not a linked multi-screen prototype",
           them: "Yes",
         },
         {
@@ -735,12 +735,12 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Figma export",
-          lateron: "No — PNG only",
+          lateron: "No — source code and PNG instead",
           them: "Yes",
         },
         {
           feature: "Code / HTML export",
-          lateron: "No",
+          lateron: "Yes — downloadable source code",
           them: "Yes — HTML/CSS export",
         },
         {
@@ -750,7 +750,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Export",
-          lateron: "PNG download",
+          lateron: "source code or PNG",
           them: "Figma, HTML/CSS, and images",
         },
         {
@@ -777,12 +777,12 @@ export const ALTERNATIVES: Alternative[] = [
         "You prefer refining with follow-up prompts over editing on a canvas",
         "You need a polished PNG mockup to share, pitch, or design against",
         "You're a founder or non-designer, not an editor power user",
-        "You want simple pricing: $9/mo for 50 generations, $30/mo for 200",
+        "You want simple pricing: $9/mo for 50 credits, $30/mo for 200",
       ],
       quickAnswers: [
         {
           q: "What is the best Banani alternative?",
-          a: "Lateron is a strong Banani alternative if you want a generation-first workflow: describe a screen and get one high-fidelity mockup in seconds, refined by follow-up prompts and downloaded as a PNG — rather than building an editable, multi-screen project you export to Figma or code.",
+          a: "Lateron is a strong Banani alternative if you want a generation-first workflow: describe a screen and get one high-fidelity interactive interface in seconds, refined by follow-up prompts and downloaded as a PNG — rather than building an editable, multi-screen project you export to Figma or code.",
         },
         {
           q: "Is Lateron better than Banani?",
@@ -790,7 +790,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "What is the difference between Banani and Lateron?",
-          a: "Banani is an editor-first tool for editable, multi-screen designs, clickable prototypes, reference-based recreation, and export to Figma and HTML/CSS. Lateron is generation-first: it renders one high-fidelity mockup per prompt that you refine by prompting and download as a PNG.",
+          a: "Banani is an editor-first tool for editable, multi-screen designs, clickable prototypes, reference-based recreation, and export to Figma and HTML/CSS. Lateron is generation-first: it renders one high-fidelity interactive interface per prompt that you refine by prompting and download as source code or PNG.",
         },
         {
           q: "Does Lateron export to Figma or code like Banani?",
@@ -798,15 +798,15 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "How much does Lateron cost compared to Banani?",
-          a: "Lateron has two plans: Pro at $9/month for 50 generations and Ultimate at $30/month for 200. Check Banani's current plans for your specific volume, since pricing can change.",
+          a: "Lateron has two plans: Pro at $9/month for 50 credits and Ultimate at $30/month with 200. Check Banani's current plans for your specific volume, since pricing can change.",
         },
       ],
       useCases: [
         {
           heading: "Banani alternative for high-fidelity mockups",
-          body: "Banani produces editable, multi-screen designs you keep working on. If what you actually want is a finished-looking screen rather than an editable project, Lateron is the more direct Banani alternative. Describe the screen and get one high-fidelity mockup with real type scale, spacing, and components — then refine it with follow-up prompts and download it as a PNG.",
+          body: "Banani produces editable, multi-screen designs you keep working on. If what you actually want is a finished-looking screen rather than an editable project, Lateron is the more direct Banani alternative. Describe the screen and get one high-fidelity interactive interface with real type scale, spacing, and components — then refine it with follow-up prompts and download it as a PNG.",
           bullets: [
-            "One high-fidelity design per prompt, not an editable canvas",
+            "One high-fidelity interactive interface per prompt, not an editable canvas",
             "Real type scale, spacing, and components applied for you",
             "Refine by describing changes, not editing on a canvas",
           ],
@@ -858,7 +858,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           heading: "Banani alternative for developers",
-          body: "Developers often know how to build but stall on design direction. Lateron gives you a high-fidelity reference screen from a sentence, which you can use as a visual target while you build. It doesn't export code — it gives you a clear PNG to implement against, which is often enough to unblock the front end.",
+          body: "Developers often know how to build but stall on design direction. Lateron gives you a high-fidelity interface from a sentence, which you can use as a visual target or download as source code to continue building. You can also export a PNG when a shareable reference is enough to unblock the front end.",
         },
         {
           heading: "Banani alternative for agencies and freelancers",
@@ -899,19 +899,19 @@ export const ALTERNATIVES: Alternative[] = [
       },
       whenNotUs: [
         "You need editable, multi-screen designs you keep working on — Banani's canvas is built for that.",
-        "You want clickable, interactive prototypes to test flows — Lateron makes static mockups.",
+        "You want clickable, interactive prototypes to test flows — Lateron makes interactive interfaces.",
         "You need to recreate a look from a screenshot or a Figma reference — that's a Banani strength.",
-        "You need export to Figma or HTML/CSS — Lateron exports PNGs only.",
+        "You need export to Figma or HTML/CSS — Lateron exports source code and PNGs, but not editable Figma layers.",
         "Your team needs a shared canvas for real-time collaborative editing and review.",
       ],
       extraFaqs: [
         {
           q: "Does Lateron have a canvas like Banani?",
-          a: "No. Lateron is generation-first: you describe a screen, get one high-fidelity mockup, and refine it by prompting again. There is no canvas to arrange elements on. If you need an editable canvas, Banani is the better fit.",
+          a: "No. Lateron is generation-first: you describe a screen, get one high-fidelity interactive interface, and refine it by prompting again. There is no canvas to arrange elements on. If you need an editable canvas, Banani is the better fit.",
         },
         {
           q: "Can I use Lateron mockups as a build reference?",
-          a: "Yes. Download the PNG and attach it to a ticket, a spec, or an AI coding-tool prompt so whoever builds it has a concrete visual target. Lateron gives you the reference image, not the code itself.",
+          a: "Yes. Download the source code to continue building or export the PNG as a visual reference for a ticket, spec, developer, or AI coding tool.",
         },
       ],
     },
@@ -926,16 +926,16 @@ export const ALTERNATIVES: Alternative[] = [
     competitorAlternateName: "UXMagic.ai",
     metaTitle: "Best UX Magic Alternative for Mobile & Web App Design — Lateron",
     metaDescription:
-      "A UX Magic alternative for founders and non-designers: describe a screen, get one high-fidelity mockup, refine by prompt, download a PNG. No Figma round-trip or code export.",
+      "A UX Magic alternative for founders and non-designers: describe a screen, get one high-fidelity interactive interface, refine by prompt, download a PNG. No Figma round-trip or code export.",
     heroTagline: "Mobile & Web App Design",
     theyDo:
       "UX Magic is an AI UI design generator that turns text prompts, sketches, screenshots, and URLs into high-fidelity, Figma-ready designs. Its signature strengths are multi-screen generation, website cloning from a URL, and export to Figma, HTML, React, and Webflow, aimed at designers, product managers, and startup teams.",
     distinction:
-      "UX Magic optimizes for a Figma-and-code pipeline: multi-screen projects you export to Figma, HTML, React, or Webflow to keep building. Lateron optimizes for the finished picture: describe one screen and get a single high-fidelity mockup you refine by prompting again and download as a PNG — no Figma round-trip, no code export, no editor to learn.",
+      "UX Magic optimizes for a Figma-and-code pipeline: multi-screen projects you export to Figma, HTML, React, or Webflow to keep building. Lateron optimizes for the finished picture: describe one screen and get a single high-fidelity mockup you refine by prompting again and download as source code or PNG — no Figma round-trip, no code export, no editor to learn.",
     betterWithThem:
       "If you want Figma-ready multi-screen designs, website cloning from a URL, or export to Figma, HTML, React, or Webflow to keep building, UX Magic is built for exactly that. Lateron gives you a PNG mockup, not editable layers or code.",
     citableAnswer:
-      "UX Magic and Lateron both turn a text prompt into UI, so the honest split is what happens after the first screen. UX Magic is designer- and developer-facing: it generates Figma-ready multi-screen designs, can clone a site from a URL or a screenshot, and exports to Figma, HTML, React, and Webflow, so the design is meant to continue through your tooling. Lateron is generation-first for people who want the picture, not the pipeline. You describe one screen — say a mobile paywall or a web dashboard — and it renders a single high-fidelity mockup with a real type scale, spacing, and components for mobile, web, or dashboard, which you refine by prompting again and download as a PNG. It's $9/month for 50 generations or $30/month for 200. Pick UX Magic if you need Figma layers, code export, or multi-screen projects. Pick Lateron if you mainly want a polished, shareable screen fast, from a sentence.",
+      "UX Magic and Lateron both turn a text prompt into UI, so the honest split is what happens after the first screen. UX Magic is designer- and developer-facing: it generates Figma-ready multi-screen designs, can clone a site from a URL or a screenshot, and exports to Figma, HTML, React, and Webflow, so the design is meant to continue through your tooling. Lateron is generation-first for people who want the picture, not the pipeline. You describe one screen — say a mobile paywall or a web dashboard — and it renders a single high-fidelity mockup with a real type scale, spacing, and components for mobile, web, or dashboard, which you refine by prompting again and download as source code or PNG. It's $9/month with 50 credits or $30/month with 200 credits. Pick UX Magic if you need Figma layers, code export, or multi-screen projects. Pick Lateron if you mainly want a polished, shareable screen fast, from a sentence.",
     rich: {
       comparisonRows: [
         {
@@ -945,7 +945,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Text prompt to UI",
-          lateron: "Yes — one high-fidelity design per prompt",
+          lateron: "Yes — one high-fidelity interactive interface per prompt",
           them: "Yes — multi-screen",
         },
         {
@@ -955,12 +955,12 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Figma export",
-          lateron: "No — PNG only",
+          lateron: "No — source code and PNG instead",
           them: "Yes — editable layers + plugin",
         },
         {
           feature: "Code export",
-          lateron: "No",
+          lateron: "Yes — downloadable source code",
           them: "Yes — HTML, React, Webflow",
         },
         {
@@ -980,7 +980,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Export",
-          lateron: "PNG download",
+          lateron: "source code or PNG",
           them: "Figma, HTML, React, Webflow",
         },
         {
@@ -1007,12 +1007,12 @@ export const ALTERNATIVES: Alternative[] = [
         "You prefer refining with follow-up prompts over editing in Figma",
         "You need a polished PNG mockup to share, pitch, or design against",
         "You're a founder or non-designer, not a Figma power user",
-        "You want simple pricing: $9/mo for 50 generations, $30/mo for 200",
+        "You want simple pricing: $9/mo for 50 credits, $30/mo for 200",
       ],
       quickAnswers: [
         {
           q: "What is the best UX Magic alternative?",
-          a: "Lateron is a strong UX Magic alternative if you want a generation-first workflow: describe a screen and get one high-fidelity mockup in seconds, refined by follow-up prompts and downloaded as a PNG — rather than generating multi-screen designs to continue in Figma or code.",
+          a: "Lateron is a strong UX Magic alternative if you want a generation-first workflow: describe a screen and get one high-fidelity interactive interface in seconds, refined by follow-up prompts and downloaded as a PNG — rather than generating multi-screen designs to continue in Figma or code.",
         },
         {
           q: "Is Lateron better than UX Magic?",
@@ -1020,15 +1020,15 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "What is the difference between UX Magic and Lateron?",
-          a: "UX Magic is designer- and developer-facing, generating Figma-ready multi-screen designs with export to Figma, HTML, React, and Webflow. Lateron is generation-first: it renders one high-fidelity mockup per prompt that you refine by prompting and download as a PNG.",
+          a: "UX Magic is designer- and developer-facing, generating Figma-ready multi-screen designs with export to Figma, HTML, React, and Webflow. Lateron is generation-first: it renders one high-fidelity interactive interface per prompt that you refine by prompting and download as source code or PNG.",
         },
         {
           q: "Does Lateron export to Figma or code like UX Magic?",
-          a: "No. Lateron exports high-resolution PNGs only — not editable Figma layers or code. If Figma, HTML, React, or Webflow export is essential, UX Magic is the better fit.",
+          a: "No. Lateron exports source code and high-resolution PNGs, not editable Figma layers. If Figma, HTML, React, or Webflow export is essential, UX Magic is the better fit.",
         },
         {
           q: "How much does Lateron cost compared to UX Magic?",
-          a: "Lateron has two plans: Pro at $9/month for 50 generations and Ultimate at $30/month for 200. Check UX Magic's current plans for your specific volume, since pricing can change.",
+          a: "Lateron has two plans: Pro at $9/month for 50 credits and Ultimate at $30/month with 200. Check UX Magic's current plans for your specific volume, since pricing can change.",
         },
       ],
       useCases: [
@@ -1036,7 +1036,7 @@ export const ALTERNATIVES: Alternative[] = [
           heading: "UX Magic alternative for high-fidelity mockups",
           body: "If the deliverable you actually want is a finished-looking screen — not a file to keep editing in Figma — Lateron is the more direct UX Magic alternative. You describe the screen and get a high-fidelity mockup on the first pass, with a real type scale, consistent spacing, and components that read like a shipping product. Refine it with follow-up prompts and download it as a PNG. There's no plugin to install and no Figma round-trip.",
           bullets: [
-            "One high-fidelity design per prompt, not a starting file",
+            "One high-fidelity interactive interface per prompt, not a starting file",
             "Real type scale, spacing, and components applied for you",
             "Refine by describing changes, not editing layers or code",
             "Download the result as a PNG to share or design against",
@@ -1166,7 +1166,7 @@ export const ALTERNATIVES: Alternative[] = [
         ],
       },
       whenNotUs: [
-        "You need generated screens as editable Figma layers — Lateron exports PNGs only.",
+        "You need generated screens as editable Figma layers — Lateron exports source code and PNGs, but not editable Figma layers.",
         "You want to export UI to HTML, React, or Webflow to keep building — that's a UX Magic strength.",
         "You want to clone a site from a URL or a screenshot — Lateron generates from a description, not a reference.",
         "You're a designer who works primarily inside Figma and wants to stay there.",
@@ -1191,7 +1191,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "Can I use Lateron mockups as a build reference?",
-          a: "Yes. Download the PNG and attach it to a ticket, a spec, or an AI coding-tool prompt so whoever builds it has a concrete visual target. Lateron gives you the reference image, not the code itself.",
+          a: "Yes. Download the source code to continue building or export the PNG as a visual reference for a ticket, spec, developer, or AI coding tool.",
         },
       ],
     },
@@ -1206,16 +1206,16 @@ export const ALTERNATIVES: Alternative[] = [
     competitorAlternateName: "Visily.ai",
     metaTitle: "Best Visily Alternative for App UI Design — Lateron",
     metaDescription:
-      "A Visily alternative for founders and non-designers: describe a screen, get one high-fidelity mockup, refine by prompt, download a PNG. No wireframing or editor to learn.",
+      "A Visily alternative for founders and non-designers: describe a screen, get one high-fidelity interactive interface, refine by prompt, download a PNG. No wireframing or editor to learn.",
     heroTagline: "App UI Design",
     theyDo:
       "Visily is an AI-powered UI design tool aimed at non-designers, product managers, and startup founders. It generates designs from screenshots, text prompts, diagrams, and templates, and its signature strengths are wireframing and auto-prototyping for both mobile and web, plus real-time collaboration and a Figma plugin.",
     distinction:
-      "Visily leans into wireframes, prototypes, and a collaborative editor you assemble screens in. Lateron leans into the finished picture: describe one screen and get a single high-fidelity mockup you refine by prompting again and download as a PNG — no wireframing step, no canvas, no editor to learn.",
+      "Visily leans into wireframes, prototypes, and a collaborative editor you assemble screens in. Lateron leans into the finished picture: describe one screen and get a single high-fidelity mockup you refine by prompting again and download as source code or PNG — no wireframing step, no canvas, no editor to learn.",
     betterWithThem:
       "If you want to wireframe, auto-prototype, collaborate in real time, or start from screenshots and diagrams, Visily is built for exactly that. Lateron gives you a static PNG mockup, not editable wireframes, prototypes, or a shared canvas.",
     citableAnswer:
-      "Visily and Lateron both turn a text prompt into UI, so the honest split is what you get back and what you do with it. Visily is a wireframing and prototyping tool for non-designers: it starts from screenshots, text, diagrams, or templates, builds editable wireframes and auto-prototypes, and adds real-time collaboration and a Figma plugin, so a team keeps working on the design inside its canvas. Lateron is generation-first for people who want the picture, not the project. You describe one screen — say a mobile onboarding flow or a web dashboard — and it renders a single high-fidelity mockup with a real type scale, spacing, and components for mobile, web, or dashboard, which you refine by prompting again and download as a PNG. It's $9/month for 50 generations or $30/month for 200. Pick Visily if you want wireframes, prototypes, and a collaborative canvas. Pick Lateron if you mainly want a polished, shareable screen fast, from a sentence.",
+      "Visily and Lateron both turn a text prompt into UI, so the honest split is what you get back and what you do with it. Visily is a wireframing and prototyping tool for non-designers: it starts from screenshots, text, diagrams, or templates, builds editable wireframes and auto-prototypes, and adds real-time collaboration and a Figma plugin, so a team keeps working on the design inside its canvas. Lateron is generation-first for people who want the picture, not the project. You describe one screen — say a mobile onboarding flow or a web dashboard — and it renders a single high-fidelity mockup with a real type scale, spacing, and components for mobile, web, or dashboard, which you refine by prompting again and download as source code or PNG. It's $9/month with 50 credits or $30/month with 200 credits. Pick Visily if you want wireframes, prototypes, and a collaborative canvas. Pick Lateron if you mainly want a polished, shareable screen fast, from a sentence.",
     rich: {
       comparisonRows: [
         {
@@ -1225,7 +1225,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Text prompt to UI",
-          lateron: "Yes — one high-fidelity design per prompt",
+          lateron: "Yes — one high-fidelity interactive interface per prompt",
           them: "Yes — generates editable wireframes",
         },
         {
@@ -1240,7 +1240,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Prototypes",
-          lateron: "No — static mockups",
+          lateron: "Interactive interface, not a linked multi-screen prototype",
           them: "Yes — auto-prototyping",
         },
         {
@@ -1260,7 +1260,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Export",
-          lateron: "PNG download",
+          lateron: "source code or PNG",
           them: "Editor-based; Figma plugin",
         },
         {
@@ -1287,12 +1287,12 @@ export const ALTERNATIVES: Alternative[] = [
         "You prefer refining with follow-up prompts over editing on a canvas",
         "You need a polished PNG mockup to share, pitch, or design against",
         "You're a founder or non-designer who wants the screen, not a project",
-        "You want simple pricing: $9/mo for 50 generations, $30/mo for 200",
+        "You want simple pricing: $9/mo for 50 credits, $30/mo for 200",
       ],
       quickAnswers: [
         {
           q: "What is the best Visily alternative?",
-          a: "Lateron is a strong Visily alternative if you want a generation-first workflow: describe a screen and get one high-fidelity mockup in seconds, refined by follow-up prompts and downloaded as a PNG — rather than building editable wireframes and prototypes in a collaborative editor.",
+          a: "Lateron is a strong Visily alternative if you want a generation-first workflow: describe a screen and get one high-fidelity interactive interface in seconds, refined by follow-up prompts and downloaded as a PNG — rather than building editable wireframes and prototypes in a collaborative editor.",
         },
         {
           q: "Is Lateron better than Visily?",
@@ -1300,15 +1300,15 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "What is the difference between Visily and Lateron?",
-          a: "Visily is a wireframing and prototyping tool for non-designers, with screenshot/diagram input, auto-prototyping, and real-time collaboration. Lateron is generation-first: it renders one high-fidelity mockup per prompt that you refine by prompting and download as a PNG.",
+          a: "Visily is a wireframing and prototyping tool for non-designers, with screenshot/diagram input, auto-prototyping, and real-time collaboration. Lateron is generation-first: it renders one high-fidelity interactive interface per prompt that you refine by prompting and download as source code or PNG.",
         },
         {
           q: "Does Lateron do wireframes and prototypes like Visily?",
-          a: "No. Lateron generates static high-fidelity mockups, not editable wireframes or auto-prototypes. If wireframing, prototyping, and collaboration are your priority, Visily is the better fit.",
+          a: "No. Lateron generates high-fidelity interactive interfaces, not editable wireframes or auto-prototypes. If wireframing, prototyping, and collaboration are your priority, Visily is the better fit.",
         },
         {
           q: "How much does Lateron cost compared to Visily?",
-          a: "Lateron has two plans: Pro at $9/month for 50 generations and Ultimate at $30/month for 200. Check Visily's current plans for your specific volume, since pricing can change.",
+          a: "Lateron has two plans: Pro at $9/month for 50 credits and Ultimate at $30/month with 200. Check Visily's current plans for your specific volume, since pricing can change.",
         },
       ],
       useCases: [
@@ -1316,7 +1316,7 @@ export const ALTERNATIVES: Alternative[] = [
           heading: "Visily alternative for high-fidelity mockups",
           body: "If what you actually want is a finished-looking screen rather than a wireframe you build up, Lateron is the more direct Visily alternative. Visily often starts you in wireframe territory so a team can shape the structure. Lateron generates a high-fidelity mockup on the first pass — real type scale, consistent spacing, and components that look like a shipping product — then you refine it with follow-up prompts and download it as a PNG.",
           bullets: [
-            "One high-fidelity design per prompt, not a wireframe to build up",
+            "One high-fidelity interactive interface per prompt, not a wireframe to build up",
             "Real type scale, spacing, and components applied for you",
             "Refine by describing changes, not editing on a canvas",
             "Download the result as a PNG to share or design against",
@@ -1377,7 +1377,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           heading: "Visily alternative for developers",
-          body: "Developers often know how to build but stall on design direction. Lateron gives you a high-fidelity reference screen from a sentence, which you can use as a visual target while you build. It doesn't export code — it gives you a clear PNG to implement against, which is often enough to unblock the front end.",
+          body: "Developers often know how to build but stall on design direction. Lateron gives you a high-fidelity interface from a sentence, which you can use as a visual target or download as source code to continue building. You can also export a PNG when a shareable reference is enough to unblock the front end.",
         },
         {
           heading: "Visily alternative for agencies and freelancers",
@@ -1434,7 +1434,7 @@ export const ALTERNATIVES: Alternative[] = [
         "You need editable wireframes or auto-prototypes — Visily is built for that.",
         "You want real-time collaboration, commenting, and shared libraries.",
         "You want to start from a screenshot, diagram, or template — Lateron generates from a description.",
-        "You need editable design files or a Figma plugin — Lateron exports PNGs only.",
+        "You need editable design files or a Figma plugin — Lateron exports source code and PNGs, but not editable Figma layers.",
         "You're doing deep, production-level UX work with a design system — a dedicated editor fits better.",
       ],
       extraFaqs: [
@@ -1456,7 +1456,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "Can I use Lateron mockups as a build reference?",
-          a: "Yes. Download the PNG and attach it to a ticket, a spec, or an AI coding-tool prompt so whoever builds it has a concrete visual target. Lateron gives you the reference image, not the code itself.",
+          a: "Yes. Download the source code to continue building or export the PNG as a visual reference for a ticket, spec, developer, or AI coding tool.",
         },
       ],
     },
@@ -1471,16 +1471,16 @@ export const ALTERNATIVES: Alternative[] = [
     competitorAlternateName: "Screens Design",
     metaTitle: "Best ScreensDesign Alternative for App UI Design — Lateron",
     metaDescription:
-      "A ScreensDesign alternative that generates screens instead of only showing them. Describe a screen, get one high-fidelity mockup, refine by prompt, download a PNG.",
+      "A ScreensDesign alternative that generates screens instead of only showing them. Describe a screen, get one high-fidelity interactive interface, refine by prompt, download a PNG.",
     heroTagline: "App UI Design",
     theyDo:
       "ScreensDesign is an app design library and UI inspiration resource, known for its collection of real iOS app screens and design examples. Founders and designers browse it to see how shipping apps handle onboarding, paywalls, feeds, and other common screens before designing their own.",
     distinction:
-      "ScreensDesign shows you other apps' finished screens for inspiration; it's a reference library, not a design tool. Lateron generates your screen: describe what you want and it renders a high-fidelity mockup for your own app, which you refine by prompting again and download as a PNG.",
+      "ScreensDesign shows you other apps' finished screens for inspiration; it's a reference library, not a design tool. Lateron generates your screen: describe what you want and it renders a high-fidelity mockup for your own app, which you refine by prompting again and download as source code or PNG.",
     betterWithThem:
       "If what you want is to browse real, shipping app screens for inspiration and patterns, ScreensDesign is a curated library built for exactly that. Lateron doesn't host a gallery of other apps — it generates a screen for yours.",
     citableAnswer:
-      "ScreensDesign and Lateron solve adjacent but different problems, so it comes down to whether you want inspiration or a design. ScreensDesign is an app design library: a curated collection of real iOS app screens and flows you browse to see how shipping products handle onboarding, paywalls, feeds, and settings. It's where you go to get ideas, not to make something. Lateron is a generation-first design agent: you describe the screen you want — say a mobile onboarding flow or a web dashboard — and it renders one high-fidelity mockup with a real type scale, spacing, and components for mobile, web, or dashboard, which you refine by prompting again and download as a PNG. It's $9/month for 50 generations or $30/month for 200. Use ScreensDesign to gather inspiration from other apps; use Lateron to turn your own idea into an actual screen. In practice they pair well — browse for direction, then generate your version.",
+      "ScreensDesign and Lateron solve adjacent but different problems, so it comes down to whether you want inspiration or a design. ScreensDesign is an app design library: a curated collection of real iOS app screens and flows you browse to see how shipping products handle onboarding, paywalls, feeds, and settings. It's where you go to get ideas, not to make something. Lateron is a generation-first design agent: you describe the screen you want — say a mobile onboarding flow or a web dashboard — and it renders one high-fidelity interactive interface with a real type scale, spacing, and components for mobile, web, or dashboard, which you refine by prompting again and download as source code or PNG. It's $9/month with 50 credits or $30/month with 200 credits. Use ScreensDesign to gather inspiration from other apps; use Lateron to turn your own idea into an actual screen. In practice they pair well — browse for direction, then generate your version.",
     rich: {
       comparisonRows: [
         {
@@ -1495,7 +1495,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Text prompt to UI",
-          lateron: "Yes — one high-fidelity design per prompt",
+          lateron: "Yes — one high-fidelity interactive interface per prompt",
           them: "No — it's a curated reference library",
         },
         {
@@ -1515,7 +1515,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Export",
-          lateron: "PNG download of your design",
+          lateron: "source code or PNG of your design",
           them: "Reference material, not your asset",
         },
         {
@@ -1542,12 +1542,12 @@ export const ALTERNATIVES: Alternative[] = [
         "You want a design for your own app, not examples from others",
         "You prefer refining with follow-up prompts over hunting for references",
         "You need a polished PNG mockup to share, pitch, or design against",
-        "You want simple pricing: $9/mo for 50 generations, $30/mo for 200",
+        "You want simple pricing: $9/mo for 50 credits, $30/mo for 200",
       ],
       quickAnswers: [
         {
           q: "What is the best ScreensDesign alternative?",
-          a: "It depends on what you need. If you want to generate your own screens rather than browse other apps for inspiration, Lateron is a strong ScreensDesign alternative: describe a screen and get one high-fidelity mockup in seconds, refined by follow-up prompts and downloaded as a PNG.",
+          a: "It depends on what you need. If you want to generate your own screens rather than browse other apps for inspiration, Lateron is a strong ScreensDesign alternative: describe a screen and get one high-fidelity interactive interface in seconds, refined by follow-up prompts and downloaded as a PNG.",
         },
         {
           q: "Is Lateron better than ScreensDesign?",
@@ -1555,7 +1555,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "What is the difference between ScreensDesign and Lateron?",
-          a: "ScreensDesign is an inspiration library of real iOS app screens you browse for ideas and patterns. Lateron is an AI design generator: you describe a screen and it renders one high-fidelity mockup for your own app, which you refine by prompting and download as a PNG.",
+          a: "ScreensDesign is an inspiration library of real iOS app screens you browse for ideas and patterns. Lateron is an AI design generator: you describe a screen and it renders one high-fidelity interactive interface for your own app, which you refine by prompting and download as source code or PNG.",
         },
         {
           q: "Does ScreensDesign generate designs like Lateron?",
@@ -1571,7 +1571,7 @@ export const ALTERNATIVES: Alternative[] = [
           heading: "ScreensDesign alternative for generating your own screens",
           body: "ScreensDesign is great for seeing what other apps look like, but at some point you need a screen for your app. That's the direct ScreensDesign alternative Lateron fills: instead of browsing examples, you describe the screen you want and get a high-fidelity mockup on the first pass — real type scale, consistent spacing, and components that look like a shipping product — then refine it with follow-up prompts and download it as a PNG.",
           bullets: [
-            "One high-fidelity design per prompt, for your own app",
+            "One high-fidelity interactive interface per prompt, for your own app",
             "Real type scale, spacing, and components applied for you",
             "Refine by describing changes, not searching for new references",
             "Download the result as a PNG to share or design against",
@@ -1606,7 +1606,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           heading: "ScreensDesign alternative for landing-page mockups",
-          body: "When you need a landing-page mockup to explain a product before it exists, an inspiration library won't produce it for you. Lateron turns a description into a high-fidelity page — hero, feature sections, social proof, and a call to action — that you can download as a PNG. It's a quick ScreensDesign alternative for founders and marketers who need an actual visual, not just references.",
+          body: "When you need a landing-page mockup to explain a product before it exists, an inspiration library won't produce it for you. Lateron turns a description into a high-fidelity page — hero, feature sections, social proof, and a call to action — that you can download as source code or PNG. It's a quick ScreensDesign alternative for founders and marketers who need an actual visual, not just references.",
         },
         {
           heading: "ScreensDesign alternative for design inspiration to real screen",
@@ -1685,7 +1685,7 @@ export const ALTERNATIVES: Alternative[] = [
         "You mainly want to browse real, shipping app screens for inspiration — that's exactly what ScreensDesign is for.",
         "You're researching how many different apps solve the same screen — a curated library beats generating one design.",
         "You want a reference archive to return to over time, not a one-off mockup.",
-        "You need editable design files or code — Lateron exports PNGs only.",
+        "You need editable design files or code — Lateron exports source code and PNGs, but not editable Figma layers.",
         "You're doing deep, production-level UX work with a design system — a dedicated editor fits better.",
       ],
       extraFaqs: [
@@ -1707,7 +1707,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "Can I use Lateron mockups as a build reference?",
-          a: "Yes. Download the PNG and attach it to a ticket, a spec, or an AI coding-tool prompt so whoever builds it has a concrete visual target. Lateron gives you the reference image, not the code itself.",
+          a: "Yes. Download the source code to continue building or export the PNG as a visual reference for a ticket, spec, developer, or AI coding tool.",
         },
       ],
     },
@@ -1725,7 +1725,7 @@ export const ALTERNATIVES: Alternative[] = [
     betterWithThem:
       "If your goal is to build and launch an actual working mobile app — one you preview live on your phone and ship to iOS and Android — AppAlchemy is aimed squarely at that. Lateron is a design-mockup tool, not an app builder.",
     citableAnswer:
-      "AppAlchemy and Lateron both start from chatting with AI, so the choice comes down to what you want out of the other end. AppAlchemy is a mobile app builder: you describe an app, preview it live on your phone, and export and launch iOS and Android apps. Lateron is a generation-first design agent: you describe a screen, it renders one high-fidelity mockup with real components and platform-appropriate layout, and you refine it by prompting again rather than building a runnable app. You download the result as a PNG. It's $9 a month for 50 generations or $30 for 200. Pick AppAlchemy if you want to build and launch a real iOS or Android app. Pick Lateron if you mainly want a finished-looking screen fast, from a description, to share, pitch, or hand to a developer.",
+      "AppAlchemy and Lateron both start from chatting with AI, so the choice comes down to what you want out of the other end. AppAlchemy is a mobile app builder: you describe an app, preview it live on your phone, and export and launch iOS and Android apps. Lateron is a generation-first design agent: you describe a screen, it renders one high-fidelity interactive interface with real components and platform-appropriate layout, and you refine it by prompting again rather than building a runnable app. You download the result as a PNG. It's $9 a month for 50 credits or $30 for 200. Pick AppAlchemy if you want to build and launch a real iOS or Android app. Pick Lateron if you mainly want a finished-looking screen fast, from a description, to share, pitch, or hand to a developer.",
     metaTitle: "Best AppAlchemy Alternative for UI Design — Lateron",
     metaDescription:
       "Compare AppAlchemy vs Lateron. AppAlchemy builds mobile apps; Lateron turns a text prompt into a high-fidelity UI mockup — mobile, web, or dashboard — downloadable as PNG.",
@@ -1740,7 +1740,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Text prompt to UI",
-          lateron: "Yes — one high-fidelity design per prompt",
+          lateron: "Yes — one high-fidelity interactive interface per prompt",
           them: "Yes — build by chatting with AI",
         },
         {
@@ -1770,7 +1770,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Export",
-          lateron: "PNG download",
+          lateron: "source code or PNG",
           them: "Export & launch iOS / Android apps",
         },
         {
@@ -1795,14 +1795,14 @@ export const ALTERNATIVES: Alternative[] = [
       chooseLateronIf: [
         "You want a high-fidelity screen in seconds from a text prompt",
         "You prefer refining with follow-up prompts over managing an app build",
-        "You need a quick, polished mockup to download as a PNG",
+        "You need a quick, polished mockup to download as source code or PNG",
         "You want mobile, web, or dashboard layout conventions applied automatically",
-        "You want simple pricing: $9/mo for 50 generations, $30/mo for 200",
+        "You want simple pricing: $9/mo for 50 credits, $30/mo for 200",
       ],
       quickAnswers: [
         {
           q: "What is the best AppAlchemy alternative?",
-          a: "Lateron is a strong AppAlchemy alternative if you want a generation-first design workflow: describe a screen and get one high-fidelity mockup in seconds, refined by follow-up prompts and downloaded as a PNG — rather than building and launching a full iOS or Android app.",
+          a: "Lateron is a strong AppAlchemy alternative if you want a generation-first design workflow: describe a screen and get one high-fidelity interactive interface in seconds, refined by follow-up prompts and downloaded as a PNG — rather than building and launching a full iOS or Android app.",
         },
         {
           q: "Is Lateron better than AppAlchemy?",
@@ -1810,7 +1810,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "What is the difference between AppAlchemy and Lateron?",
-          a: "AppAlchemy is an AI mobile app builder: you build apps by chatting with AI, preview them live on your phone, and export and launch iOS and Android apps. Lateron is a generation-first design agent that renders one high-fidelity mockup per prompt, which you refine by prompting again and download as a PNG.",
+          a: "AppAlchemy is an AI mobile app builder: you build apps by chatting with AI, preview them live on your phone, and export and launch iOS and Android apps. Lateron is a generation-first design agent that renders one high-fidelity interactive interface per prompt, which you refine by prompting again and download as source code or PNG.",
         },
         {
           q: "Does Lateron build a working app like AppAlchemy?",
@@ -1818,7 +1818,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "How much does Lateron cost compared to AppAlchemy?",
-          a: "Lateron has two plans: Pro at $9/month for 50 generations and Ultimate at $30/month for 200. Compare against AppAlchemy's current plans for your specific needs, since pricing can change.",
+          a: "Lateron has two plans: Pro at $9/month for 50 credits and Ultimate at $30/month with 200. Compare against AppAlchemy's current plans for your specific needs, since pricing can change.",
         },
       ],
       useCases: [
@@ -1826,7 +1826,7 @@ export const ALTERNATIVES: Alternative[] = [
           heading: "AppAlchemy alternative for high-fidelity mockups",
           body: "If what you actually want is a finished-looking screen rather than a whole app to build and launch, Lateron is the more direct AppAlchemy alternative. AppAlchemy is oriented toward building a real mobile app you preview and ship. Lateron generates a high-fidelity mockup on the first pass — real type scale, consistent spacing, and components that look like a shipping product — then you refine it with follow-up prompts and download it as a PNG.",
           bullets: [
-            "One high-fidelity design per prompt, not an app to build and launch",
+            "One high-fidelity interactive interface per prompt, not an app to build and launch",
             "Real type scale, spacing, and components applied for you",
             "Refine by describing changes, not building screens into an app",
             "Download the result as a PNG to share or design against",
@@ -1940,7 +1940,7 @@ export const ALTERNATIVES: Alternative[] = [
         "You want to build and launch an actual mobile app — Lateron makes static design mockups, not apps.",
         "You want to preview a working app live on your phone — that's an app-builder's job, not Lateron's.",
         "You want to ship a real iOS or Android app to the app stores, not just communicate a design.",
-        "You need editable design files (Figma layers) or exported code — Lateron exports PNGs only.",
+        "You need editable design files (Figma layers) or exported code — Lateron exports source code and PNGs, but not editable Figma layers.",
         "You're doing deep, production-level UX work with a design system — a dedicated editor fits better.",
       ],
       extraFaqs: [
@@ -1950,11 +1950,11 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "Is Lateron an app builder?",
-          a: "No. Lateron is a design-mockup generator: it turns a prompt into a high-fidelity screen you download as a PNG. If you need to build and launch a working iOS or Android app, AppAlchemy is the better fit.",
+          a: "No. Lateron is a design-mockup generator: it turns a prompt into a high-fidelity screen you download as source code or PNG. If you need to build and launch a working iOS or Android app, AppAlchemy is the better fit.",
         },
         {
           q: "Does Lateron export to Figma or code?",
-          a: "No. Lateron exports high-resolution PNGs. If editable Figma layers or exported code are must-haves for your workflow, AppAlchemy or a dedicated design/build tool is the better choice.",
+          a: "Yes. Lateron exports interactive interface code and high-resolution PNGs.",
         },
         {
           q: "What screens should I generate first in Lateron?",
@@ -1976,15 +1976,10 @@ export const ALTERNATIVE_BY_SLUG: Record<string, Alternative> =
 /**
  * Lateron's facts — every value here is verified against the actual code, not
  * the marketing copy. Cross-checked July 2026:
- *   - output:   one high-fidelity image per generation (gpt-image-2, 1024×1024).
- *               See app/api/generate/route.ts (IMAGE_MODEL/IMAGE_SIZE, single
- *               b64 result). NOT "four variations" — that was marketing fiction.
- *   - editing:  a generated design can be refined with a follow-up prompt
- *               (image-to-image).
- *   - export:   PNG download only. features/canvas/lib/download.ts hardcodes .png.
- *               NO SVG / PDF — do not claim them.
- *   - platforms: prompt covers landing pages, mobile app screens, dashboards,
- *               auth, settings. lib/prompt.ts. "iOS/Android/web" is fair.
+ *   - output:   one rendered, interactive interface per prompt.
+ *   - editing:  an existing design can be revised with a follow-up prompt.
+ *   - export:   source code and high-resolution PNG.
+ *   - platforms: mobile app, web, and dashboard interfaces.
  *   - pricing:  Pro $9 / 50 credits, Ultimate $30 / 200 credits. Verified in
  *               app/(routes)/dashboard/upgrade/page.tsx.
  *   - canvas:   many frames per project on a pannable/zoomable canvas.
@@ -1992,9 +1987,10 @@ export const ALTERNATIVE_BY_SLUG: Record<string, Alternative> =
  * copy but is not backed by any code or terms, so it isn't asserted here.
  */
 export const LATERON_FACTS = {
-  output: "one high-fidelity design per generation",
-  editing: "refine any design with a follow-up prompt",
-  platforms: "mobile app, web, and dashboard layouts",
-  export: "download as PNG",
-  pricing: "Pro is $9/month for 50 generations; Ultimate is $30/month for 200",
+  output: "one high-fidelity interactive interface per prompt",
+  editing: "refine any interface with a follow-up prompt",
+  platforms: "mobile app, web, and dashboard interfaces",
+  export: "download as source code or high-resolution PNG",
+  pricing: "Pro is $9/month with 50 credits; Ultimate is $30/month with 200 credits",
+  perGeneration: "credits are used when generating and refining interfaces",
 } as const;

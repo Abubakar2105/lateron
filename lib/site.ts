@@ -46,4 +46,4 @@ export function contentUpdated(path: string): string {
 }
 
 export const SITE_DESCRIPTION =
-  "Describe your vision in plain text and Lateron generates high-fidelity, ready-to-share UI mockups in seconds.";
+  "Describe your vision in plain text and Lateron generates high-fidelity, ready-to-share interactive interfaces in seconds.";
