@@ -27,6 +27,13 @@ enum MessageRole {
   assistant
 }
 
+enum MessageStatus {
+  COMPLETED
+  RUNNING
+  FAILED
+  CANCELED
+}
+
 model User {
   id             String        @id @default(auto()) @map("_id") @db.ObjectId
   clerkId        String        @unique
@@ -78,9 +85,9 @@ model Project {
   // session id — so routes resolve the DB user first.
   userId    String    @db.ObjectId
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  name      String
-  frames    Frame[]
-  messages  Message[]
+  name          String
+  frames        Frame[]
+  messages      Message[]
   // Atomic operation counter for the per-project prompt cap
   // (MAX_USER_MESSAGES_PER_PROJECT). Incremented via a guarded updateMany BEFORE
   // generation so two concurrent requests can't both pass the cap and
@@ -88,16 +95,9 @@ model Project {
   // operationCount == count of non-error user messages. Decremented on any
   // failure path that returns before the message pair is saved; reset to 0 when
   // messages are cleared. Backfilled for pre-existing projects.
-  operationCount Int    @default(0)
-  // One dashboard preview per project: a canvas snapshot captured client-side
-  // on first generation and uploaded to Cloudinary. `thumbnail` is the delivery
-  // URL; `thumbnailPublicId` is kept for cleanup on overwrite/delete. Null until
-  // the first successful generation captures one (older/empty projects show a
-  // placeholder).
-  thumbnail          String?
-  thumbnailPublicId  String?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  operationCount Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   // Compound index also serves userId-equality via its prefix; a standalone
   // @@index([userId]) would just be redundant write amplification.
@@ -105,30 +105,20 @@ model Project {
 }
 
 model Frame {
-  id        String   @id @default(cuid()) @map("_id")
-  title     String?
-  // Full-resolution image. For frames stored in Cloudinary this is the secure
-  // delivery URL; legacy frames created before the migration hold an inline
-  // `data:image/png;base64,...` URL (still rendered/edited transparently).
-  imageUrl  String
-  // Cloudinary public id for the full-res asset, used to delete it on
-  // edit-overwrite and project/frame deletion. Null for legacy inline frames.
-  publicId  String?
-  // Responses API multi-turn refs. imageCallId is the `image_generation_call`
-  // id from the last generation/edit; responseId is its parent Response id.
-  // Both drive native id-chained edits (previous_response_id + call id). Null
-  // for legacy frames and after OpenAI's server-side state expires (~30 days),
-  // in which case the edit path falls back to re-sending the frame's pixels.
-  imageCallId String?
-  responseId  String?
-  projectId String   @db.ObjectId
-  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  x         Float    @default(0)
-  y         Float    @default(0)
-  displayW  Float?
-  displayH  Float?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id          String   @id @default(cuid()) @map("_id")
+  title       String?
+  htmlContent String?
+  viewport    String?
+  width       Int?
+  height      Int?
+  projectId   String   @db.ObjectId
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  x           Float    @default(0)
+  y           Float    @default(0)
+  displayW    Float?
+  displayH    Float?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   @@index([projectId])
 }
@@ -139,17 +129,21 @@ model Frame {
 // and appends new ones after each generation.
 
 model Message {
-  id        String      @id @default(auto()) @map("_id") @db.ObjectId
-  projectId String      @db.ObjectId
-  project   Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  role      MessageRole
-  content   String
+  id          String        @id @default(auto()) @map("_id") @db.ObjectId
+  projectId   String        @db.ObjectId
+  project     Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  role        MessageRole
+  content     String
+  status      MessageStatus? @default(COMPLETED)
+  editFrameId String?
   // Optional link to the frame this message produced
-  frameId   String?
+  frameId     String?
   // Whether this was an error message (not sent to model)
-  isError   Boolean     @default(false)
-  createdAt DateTime    @default(now())
+  isError     Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
 
   @@index([projectId, createdAt])
   @@index([projectId, role, isError])
+  @@index([projectId, status])
 }

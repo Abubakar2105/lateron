@@ -1,10 +1,11 @@
 "use client";
 
+import BrandLogo from "@/components/brand-logo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { LayoutGrid, Crown, Settings, LogOut, User, Menu, X, Mail } from "lucide-react";
+import { LayoutGrid, Crown, Settings, LogOut, Menu, X, Mail } from "lucide-react";
 
 // Support inbox, surfaced as a Contact link above the user footer. mailto so it
 // needs no backend form; matches the CONTACT_EMAIL used in the landing navbar.
@@ -21,7 +22,7 @@ const PLAN_LABEL: Record<string, string> = {
 
 export default function Sidebar() {
   const pathname = usePathname();
-  const { plan } = useCredits();
+  const { plan, credits } = useCredits();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   // Fetch user data from DB (shared query — dedupes with settings page)
@@ -39,7 +40,7 @@ export default function Sidebar() {
     { href: "/dashboard/projects", label: "Projects", icon: LayoutGrid },
     {
       href: "/dashboard/upgrade",
-      label: plan !== "FREE" ? "Usage & Billing" : "Upgrade Plan",
+      label: plan !== "FREE" || credits > 0 ? "Usage & Billing" : "Upgrade Plan",
       icon: Crown,
     },
     { href: "/dashboard/settings", label: "Settings", icon: Settings },
@@ -49,12 +50,7 @@ export default function Sidebar() {
     <>
       {/* ── Mobile top bar ── */}
       <div className="md:hidden flex items-center justify-between px-4 h-14 bg-[#020202] border-b border-[#2A2A2A] shrink-0">
-        <div className="flex items-center gap-2.5 font-semibold text-[15px] tracking-[-0.01em]">
-          <div className="w-6 h-6 bg-[#FFB800] rounded-md grid place-items-center font-mono font-bold text-[13px] text-[#0A0A0A]">
-            L
-          </div>
-          <span className="text-[#FAFAFA]">Lateron<span className="text-[#FFB800]"> . </span>AI</span>
-        </div>
+        <BrandLogo imageClassName="size-7" />
         <button
           onClick={() => setMobileOpen(true)}
           aria-label="Open menu"
@@ -85,12 +81,7 @@ export default function Sidebar() {
       >
       {/* Logo */}
       <div className="px-5 pt-6 pb-5 flex items-center justify-between">
-        <div className="flex items-center gap-2.5 font-semibold text-[15px] tracking-[-0.01em]">
-          <div className="w-6 h-6 bg-[#FFB800] rounded-md grid place-items-center font-mono font-bold text-[13px] text-[#0A0A0A]">
-            L
-          </div>
-          <span className="text-[#FAFAFA]">Lateron<span className="text-[#FFB800]"> . </span>AI</span>
-        </div>
+        <BrandLogo imageClassName="size-8" />
         <button
           onClick={() => setMobileOpen(false)}
           aria-label="Close menu"
@@ -105,7 +96,7 @@ export default function Sidebar() {
       {/* Nav */}
       <nav className="flex-1 px-3 pt-5 space-y-1">
         <p className="text-[10px] font-mono text-[#5C5C5C] uppercase tracking-[0.12em] px-3 mb-3">
-          // workspace
+          {"// workspace"}
         </p>
         {NAV_MAIN.map(({ href, label, icon: Icon }) => {
           const active = pathname === href;

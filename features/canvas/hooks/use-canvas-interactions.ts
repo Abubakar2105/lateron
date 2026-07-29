@@ -7,6 +7,8 @@ import {
   ABSOLUTE_MIN_ZOOM,
   ABSOLUTE_MAX_ZOOM,
   getTouchDist,
+  getTouchCenter,
+  getPinchTransform,
   getContentBounds,
   getGroupBounds,
 } from "../lib/canvas-util";
@@ -33,7 +35,12 @@ export function useCanvasInteractions(
   const [previewSelectionIds, setPreviewSelectionIds] = useState<string[]>([]);
 
   const activeCleanupRef = useRef<(() => void) | null>(null);
-  const touchRef = useRef<{ dist: number; zoom: number } | null>(null);
+  const touchRef = useRef<{
+    dist: number;
+    zoom: number;
+    center: { x: number; y: number };
+    pan: { x: number; y: number };
+  } | null>(null);
 
   const clampPan = useCallback(
     (candidate: { x: number; y: number }, zoomValue: number) => {
@@ -354,23 +361,41 @@ export function useCanvasInteractions(
   const handleTouchStart = (e: React.TouchEvent) => {
     if (e.touches.length === 2) {
       e.preventDefault();
-      touchRef.current = { dist: getTouchDist(e.touches), zoom };
+      touchRef.current = {
+        dist: getTouchDist(e.touches),
+        zoom,
+        center: getTouchCenter(e.touches),
+        pan,
+      };
     }
   };
   const handleTouchMove = (e: React.TouchEvent) => {
     if (e.touches.length === 2 && touchRef.current) {
       e.preventDefault();
-      const dist = getTouchDist(e.touches);
-      setZoom(
-        Math.max(
-          0.1,
-          Math.min(3, touchRef.current.zoom * (dist / touchRef.current.dist))
-        )
-      );
+      const rect = containerRef.current?.getBoundingClientRect();
+      const center = getTouchCenter(e.touches);
+      const startCenter = {
+        x: touchRef.current.center.x - (rect?.left ?? 0),
+        y: touchRef.current.center.y - (rect?.top ?? 0),
+      };
+      const transform = getPinchTransform({
+        startDistance: touchRef.current.dist,
+        distance: getTouchDist(e.touches),
+        startZoom: touchRef.current.zoom,
+        minZoom: getMinZoom(),
+        startCenter,
+        center: {
+          x: center.x - (rect?.left ?? 0),
+          y: center.y - (rect?.top ?? 0),
+        },
+        startPan: touchRef.current.pan,
+      });
+      setZoom(transform.zoom);
+      setPan(clampPan(transform.pan, transform.zoom));
     }
   };
-  const handleTouchEnd = () => {
-    touchRef.current = null;
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (e.touches.length < 2) touchRef.current = null;
   };
 
   return {

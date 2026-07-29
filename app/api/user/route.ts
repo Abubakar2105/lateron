@@ -6,22 +6,39 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { auth, currentUser } from "@clerk/nextjs/server";
 import { getDbUserId } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { parseBody, NameSchema } from "@/lib/validation";
-import { PLAN_CREDITS, CREDIT_COST } from "@/features/credits/lib/credits";
+import { PLAN_CREDITS, syncClerkUser } from "@/features/credits/lib/credits";
+
+const userProfileSelect = {
+  name: true,
+  email: true,
+  plan: true,
+  credits: true,
+  creditsResetAt: true,
+} as const;
 
 export async function GET() {
-  const { userId } = await getDbUserId();
-  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const { userId: clerkId } = await auth();
+  if (!clerkId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { name: true, email: true, plan: true, credits: true, creditsResetAt: true },
+  let user = await prisma.user.findUnique({
+    where: { clerkId },
+    select: userProfileSelect,
   });
 
   if (!user) {
-    return NextResponse.json({ error: "User not found" }, { status: 404 });
+    const clerkUser = await currentUser();
+    const email = clerkUser?.emailAddresses[0]?.emailAddress;
+    if (!email) return NextResponse.json({ error: "User not found" }, { status: 404 });
+
+    user = await syncClerkUser({
+      clerkId,
+      email,
+      name: [clerkUser?.firstName, clerkUser?.lastName].filter(Boolean).join(" ") || null,
+    });
   }
 
   // Single source of truth for user + credit state. Previously split across
@@ -35,8 +52,8 @@ export async function GET() {
       credits: user.credits,
       maxCredits: PLAN_CREDITS[user.plan],
       creditsResetAt: user.creditsResetAt,
-      canGenerate: user.credits >= CREDIT_COST.GENERATE,
-      canEdit: user.credits >= CREDIT_COST.EDIT,
+      canGenerate: user.credits > 0,
+      canEdit: user.credits > 0,
     },
   });
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import BrandLogo from "@/components/brand-logo";
 import { Pencil, Check, Loader2 } from "lucide-react";
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { cn } from "@/lib/utils";
@@ -96,11 +97,8 @@ const Header: React.FC<HeaderProps> = ({ projectId, projectName: initialName }) 
         <div className="flex items-center justify-between px-4 sm:px-6 h-12">
           {/* Left: Logo */}
           <div className="flex items-center gap-3 min-w-0 flex-1">
-            <Link href="/dashboard" className="flex items-center gap-2.5 font-semibold text-[15px] tracking-[-0.01em]">
-              <div className="w-6 h-6 bg-[#FFB800] rounded-md grid place-items-center font-mono font-bold text-[13px] text-[#0A0A0A]">
-                L
-              </div>
-              <span className="text-[#FAFAFA] hidden sm:inline">Lateron<span className="text-[#FFB800]"> . </span>AI</span>
+            <Link href="/dashboard" className="flex min-w-0 items-center">
+              <BrandLogo imageClassName="size-7" className="[&>span:last-child]:hidden sm:[&>span:last-child]:inline" />
             </Link>
           </div>
 

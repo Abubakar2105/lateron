@@ -1,5 +1,6 @@
 "use client";
 
+import BrandLogo from "@/components/brand-logo";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { ArrowLeftIcon, LayoutDashboard, LogOut, Mail, Menu, X } from "lucide-react";
@@ -42,15 +43,15 @@ const Header = ({
           ? // Project pages sit on a solid black page and scroll content under
             // the bar, so keep a full-width blurred backdrop + hairline divider.
             "sticky top-0 px-6 md:px-12 py-5.5 border-b border-[#2A2A2A] bg-[rgba(10,10,10,0.6)] backdrop-blur-md"
-          : // Landing: keep the navbar in the document flow so the mobile
-            // quick-action island can appear after it leaves the viewport.
-            "absolute inset-x-0 top-4 mx-4 md:mx-auto md:max-w-[1080px] px-5 md:px-7 py-3.5 rounded-full border border-white/10 bg-[rgba(10,10,10,0.55)] backdrop-blur-xl shadow-[0_8px_32px_-12px_rgba(0,0,0,0.6)]"
+          : // Landing: reserve the navbar's height in document flow. The hero
+            // uses a matching negative margin so its image still sits behind it.
+            "relative mt-4 mx-4 px-5 py-3.5 rounded-full border border-white/10 bg-[rgba(10,10,10,0.72)] backdrop-blur-xl shadow-[0_8px_32px_-12px_rgba(0,0,0,0.6)] md:mx-auto md:max-w-[1080px] md:px-7"
       )}
     >
 
 
       {/* ── Left: Logo & Back Button ── */}
-      <div className="flex items-center gap-2.5 font-semibold text-[15px] tracking-[-0.01em]">
+      <div className="flex min-w-0 items-center gap-2.5 font-semibold text-[15px] tracking-[-0.01em]">
         {isProjectPage && (
           <button
             onClick={() => router.back()}
@@ -59,14 +60,11 @@ const Header = ({
             <ArrowLeftIcon className="size-4" />
           </button>
         )}
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="w-6 h-6 bg-[#FFB800] rounded-md grid place-items-center font-mono font-bold text-[13px] text-[#0A0A0A]">
-            L
-          </div>
-          <span>Lateron<span className="text-[#FFB800]"> . </span>AI</span>
+        <Link href="/" className="flex min-w-0 items-center">
+          <BrandLogo imageClassName="size-7" />
         </Link>
       </div>
-      
+
       {/* ── Center: Nav Links (landing only — these anchors don't exist on project pages) ── */}
       {!isProjectPage && (
       <div className="hidden md:flex items-center gap-9 text-[13px] text-[#A8A8A8]">
@@ -90,7 +88,7 @@ const Header = ({
       )}
 
       {/* ── Right: Auth States (desktop) ── */}
-      <div className="hidden md:flex items-center gap-3">
+      <div className="hidden items-center gap-3 md:flex md:shrink-0">
         {!isProjectPage && (
           <a
             href={`mailto:${CONTACT_EMAIL}`}
@@ -170,7 +168,7 @@ const Header = ({
               : // Floating pill: a matching rounded frosted card dropped just
                 // below the pill, so the two read as one detached component
                 // rather than a rectangle bolted under a rounded bar.
-                "mt-2 rounded-2xl border border-white/10 bg-[rgba(10,10,10,0.92)] backdrop-blur-xl shadow-[0_8px_32px_-12px_rgba(0,0,0,0.6)] px-5 py-4"
+                "mt-2 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-2xl border border-white/10 bg-[rgba(10,10,10,0.96)] px-5 py-4 backdrop-blur-xl shadow-[0_8px_32px_-12px_rgba(0,0,0,0.6)]"
           )}
         >
 

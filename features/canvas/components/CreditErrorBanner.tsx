@@ -55,7 +55,7 @@ const CreditErrorBanner = memo(function CreditErrorBanner({ error, onDismiss }: 
         <p className="text-[11px] text-[#71717A] mt-0.5 leading-relaxed">
           {isNoPlan
             ? "The free plan doesn't include generations. Pick a plan to get started."
-            : `You have ${error.balance} credits left — not enough for this action.`}
+            : error.message}
         </p>
         <button
           type="button"

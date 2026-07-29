@@ -97,8 +97,11 @@ export default function BillingPage() {
     refetchOnWindowFocus: true,
   });
 
+  const creditCapacity = data
+    ? Math.max(data.maxCredits, data.credits + data.creditsUsed, 1)
+    : 1;
   const usedPct = data
-    ? Math.min(100, (data.creditsUsed / Math.max(data.maxCredits, 1)) * 100)
+    ? Math.min(100, (data.creditsUsed / creditCapacity) * 100)
     : 0;
 
   const isCritical = usedPct > 90;
@@ -122,12 +125,9 @@ export default function BillingPage() {
       })
     : null;
 
-  // FREE users have 0 credits and no generation history, so the balance card
-  // and 30-day usage chart are empty/meaningless for them. We surface pricing
-  // first instead; paid users keep the usage-first layout. Plan is unknown
-  // while loading, so we hold the neutral (usage-first) skeleton until data
-  // arrives to avoid flashing the wrong layout.
   const isFree = data?.plan === "FREE";
+  const hasCreditUsage = Boolean(data && (data.credits > 0 || data.totalSpend > 0));
+  const showUpgradeOnly = isFree && !hasCreditUsage;
 
   // ── Header (copy adapts to plan once known) ──
   const headerBlock = (
@@ -136,10 +136,10 @@ export default function BillingPage() {
         [ <span className="text-[#FFB800]">01</span> / DASHBOARD.BILLING ]
       </div>
       <h1 className="font-sans font-medium text-[clamp(24px,3vw,36px)] leading-none tracking-[-0.03em] text-[#FAFAFA]">
-        {!isLoading && isFree ? "Choose your plan" : "Usage & Pricing Tiers"}
+        {!isLoading && showUpgradeOnly ? "Choose your plan" : "Usage & Pricing Tiers"}
       </h1>
       <p className="text-[13px] text-[#A8A8A8] leading-[1.5] mt-2">
-        {!isLoading && isFree
+        {!isLoading && showUpgradeOnly
           ? "Subscribe to unlock generation credits and start creating high-fidelity mockups."
           : "Monitor your monthly generation metrics and subscription configuration."}
       </p>
@@ -231,9 +231,6 @@ export default function BillingPage() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="text-sm font-medium text-[#FAFAFA]">Credit Spend — Last 30 Days</h2>
-          <p className="text-[11px] text-[#5C5C5C] mt-1 font-mono">
-            Each generation costs 1 credit · Each edit costs 0.5 credits
-          </p>
         </div>
 
         {/* Month stat chips */}
@@ -381,14 +378,12 @@ export default function BillingPage() {
             {usageChartBlock}
             {planGrid}
           </>
-        ) : isFree ? (
-          // FREE: pricing first (usage would be all-zero / meaningless).
+        ) : showUpgradeOnly ? (
           <>
             {freeBanner}
             {planGrid}
           </>
         ) : (
-          // Paid: usage insights first, then manage/switch plans.
           <>
             {balanceCard}
             {usageChartBlock}

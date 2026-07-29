@@ -13,21 +13,19 @@ import ChatPanel from "./chat-panel";
 import DesignScreen from "./DesignScreen";
 import GroupSelectionBox from "./GroupSelectionBox";
 import ImagePreview from "./ImagePreview";
+import HtmlCodePreview from "./HtmlCodePreview";
 import { CanvasToolbar, EmptyCanvas, LoadingGrid } from "./CanvasUI";
 import { useCanvasInteractions } from "@/features/canvas/hooks/use-canvas-interactions";
-import { useCanvasThumbnail } from "@/features/canvas/hooks/use-canvas-thumbnail";
-import { downloadImage } from "@/features/canvas/lib/download";
+import { downloadCanvasFramePng } from "@/features/canvas/lib/download";
 
 // ─── Canvas ────────────────────────────────────────────────────────────────
 
 const Canvas = ({
   projectId,
   isPending,
-  hasThumbnail,
 }: {
   projectId: string;
   isPending: boolean;
-  hasThumbnail: boolean;
 }) => {
   // Use granular selectors so this component only re-renders for what it cares about
   const { images, updateImage } = useCanvasImages();
@@ -39,10 +37,15 @@ const Canvas = ({
     deleteSelected,
   } = useCanvasSelection();
   const { zoom, zoomIn, zoomOut, resetView, pan } = useCanvasViewport();
-  const { addMessage, promptCount, promptLimit, loadingStatus } = useCanvasChat();
+  const { addMessage, promptCount, promptLimit } = useCanvasChat();
 
   const [previewImage, setPreviewImage] = useState<ScreenImage | null>(null);
   const [previewIndex, setPreviewIndex] = useState(0);
+  const [codePreview, setCodePreview] = useState<{
+    frames: ScreenImage[];
+    initialIndex: number;
+  } | null>(null);
+  const [isDownloadingPng, setIsDownloadingPng] = useState(false);
   const [activeTool, setActiveTool] = useState<"select" | "hand">("select");
   const [isSpacePanning, setIsSpacePanning] = useState(false);
 
@@ -78,16 +81,6 @@ const Canvas = ({
     [images]
   );
 
-  // One-time dashboard preview: once the canvas has content and generation has
-  // settled, snapshot the visible viewport and upload it. Fire-and-forget.
-  useCanvasThumbnail({
-    projectId,
-    containerRef,
-    loadingStatus: loadingStatus ?? "idle",
-    hasImages: doneImages.length > 0,
-    initialHasThumbnail: hasThumbnail,
-  });
-
   const handleSelect = useCallback(
     (id: string, e: React.MouseEvent) => {
       e.stopPropagation();
@@ -101,31 +94,42 @@ const Canvas = ({
     [setSelectedImageIds]
   );
 
-  const handleBulkDownload = useCallback(async () => {
+  const handleViewCode = useCallback(() => {
     const targets = selectedImageIds
-      .map((id) => imagesRef.current.find((i) => i.id === id))
-      .filter((img): img is ScreenImage => !!img?.imageUrl);
-    if (targets.length === 0) return;
-
-    // Sequential, not parallel: browsers throttle/deduplicate a burst of
-    // programmatic downloads fired in the same tick, so several would silently
-    // never save. Awaiting each keeps every file distinct.
-    let failed = 0;
-    for (const img of targets) {
-      try {
-        await downloadImage(img.imageUrl!, img.name);
-      } catch {
-        failed++;
-      }
-    }
-    if (failed > 0) {
+      .map((id) => imagesRef.current.find((frame) => frame.id === id))
+      .filter((frame): frame is ScreenImage => Boolean(frame?.htmlContent));
+    if (targets.length === 0) {
       addMessage({
         role: "assistant",
-        content: `Couldn't export ${failed} of ${targets.length} design${targets.length > 1 ? "s" : ""}. Please try again.`,
+        content: "Select a finished design to export its HTML.",
         isError: true,
       });
+      return;
     }
+    setCodePreview({ frames: targets, initialIndex: 0 });
   }, [selectedImageIds, addMessage]);
+
+  const handleDownloadPng = useCallback(async () => {
+    const targets = selectedImageIds
+      .map((id) => imagesRef.current.find((frame) => frame.id === id))
+      .filter((frame): frame is ScreenImage => frame?.status === "done");
+    if (targets.length === 0 || isDownloadingPng) return;
+
+    setIsDownloadingPng(true);
+    try {
+      for (const frame of targets) {
+        await downloadCanvasFramePng(frame.canvasId ?? frame.id, frame.name);
+      }
+    } catch (error) {
+      addMessage({
+        role: "assistant",
+        content: error instanceof Error ? error.message : "Could not download this design as PNG.",
+        isError: true,
+      });
+    } finally {
+      setIsDownloadingPng(false);
+    }
+  }, [selectedImageIds, isDownloadingPng, addMessage]);
 
   // Stable identity (empty deps): reads the latest frames from imagesRef instead
   // of closing over `doneImages`, which changes on every image mutation. A
@@ -152,18 +156,15 @@ const Canvas = ({
 
   const handleClosePreview = useCallback(() => setPreviewImage(null), []);
 
-  const handleDownloadPreview = useCallback(async () => {
-    if (!previewImage?.imageUrl) return;
-    try {
-      await downloadImage(previewImage.imageUrl, previewImage.name);
-    } catch {
-      addMessage({
-        role: "assistant",
-        content: "Couldn't export this design. Please try again.",
-        isError: true,
-      });
-    }
-  }, [previewImage, addMessage]);
+  const handleDownloadPreview = useCallback(() => {
+    if (!previewImage?.htmlContent) return;
+    const frames = doneImages.filter((frame) => Boolean(frame.htmlContent));
+    const initialIndex = frames.findIndex((frame) => frame.id === previewImage.id);
+    setCodePreview({
+      frames: initialIndex >= 0 ? frames : [previewImage],
+      initialIndex: initialIndex >= 0 ? initialIndex : 0,
+    });
+  }, [doneImages, previewImage]);
 
   return (
     <div className="relative w-full h-full overflow-hidden flex bg-[#09090B] text-[#E4E4E7] antialiased">
@@ -193,7 +194,9 @@ const Canvas = ({
           zoomIn={zoomIn}
           zoomOut={zoomOut}
           resetView={resetView}
-          handleBulkDownload={handleBulkDownload}
+          handleViewCode={handleViewCode}
+          handleDownloadPng={handleDownloadPng}
+          isDownloadingPng={isDownloadingPng}
           deleteSelected={deleteSelected}
           clearSelection={clearSelection}
         />
@@ -211,6 +214,7 @@ const Canvas = ({
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
+          onTouchCancel={handleTouchEnd}
         >
           <div
             className="absolute origin-top-left"
@@ -223,7 +227,7 @@ const Canvas = ({
             ) : (
               images.map((image) => (
                 <DesignScreen
-                  key={image.id}
+                  key={image.canvasId ?? image.id}
                   image={image}
                   zoom={zoom}
                   activeTool={activeTool}
@@ -273,6 +277,14 @@ const Canvas = ({
           onClose={handleClosePreview}
           onNavigate={navigatePreview}
           onDownload={handleDownloadPreview}
+        />
+      )}
+
+      {codePreview && (
+        <HtmlCodePreview
+          frames={codePreview.frames}
+          initialIndex={codePreview.initialIndex}
+          onClose={() => setCodePreview(null)}
         />
       )}
     </div>

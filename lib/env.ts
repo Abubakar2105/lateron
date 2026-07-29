@@ -4,13 +4,11 @@
  * Fail-fast validation of required server environment variables.
  *
  * Called once at server startup from `instrumentation.ts` so a missing or
- * malformed secret surfaces as a clear, named boot error — not an opaque
- * request-time failure deep inside the Polar/Cloudinary SDKs (which previously
- * used non-null assertions like `process.env.POLAR_ACCESS_TOKEN!`).
+ * malformed secret surfaces as a clear, named boot error instead of a delayed
+ * request-time SDK failure.
  *
  * NOTE: this validates presence, not correctness — a wrong-but-present secret
- * still fails at request time. Cloudinary is intentionally optional (the app
- * falls back to inline data URLs when it's unset), so it is NOT required here.
+ * still fails at request time.
  */
 
 import { z } from "zod";

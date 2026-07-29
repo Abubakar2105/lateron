@@ -16,14 +16,16 @@
  * display only (next renewal date), never used to zero out credits.
  *
  * Cost per operation:
- *   Generate (new image)          → 1.0 credit
- *   Edit / Regenerate (existing)  → 0.5 credits
+ *   1 credit per 2,000 output tokens, charged proportionally.
  */
 
 import prisma from "@/lib/prisma"
 
 import { Plan, TransactionType, Prisma } from "@/lib/generated/prisma";
-import { isSignupPromotionActive } from "@/features/credits/lib/signup-promotion";
+import {
+  isSignupPromotionActive,
+  SIGNUP_PROMOTION_CREDITS,
+} from "@/features/credits/lib/signup-promotion";
 
 // The interactive-transaction client Prisma hands to a `$transaction(async tx …)`
 // callback. Functions that must run inside a caller-owned transaction accept this
@@ -39,12 +41,18 @@ export const PLAN_CREDITS: Record<any, any> = {
   ULTIMATE: 200,
 };
 
-export const CREDIT_COST = {
-  GENERATE: 1.0,
-  EDIT: 0.5,
-} as const;
+export const OUTPUT_TOKENS_PER_CREDIT = 2_000;
 
-export type CreditOperation = keyof typeof CREDIT_COST;
+export function creditsForOutputTokens(outputTokens: number): number {
+  return Math.max(0, outputTokens) / OUTPUT_TOKENS_PER_CREDIT;
+}
+
+export type CreditOperation = "GENERATE" | "EDIT";
+
+export interface CreditReservation {
+  amount: number;
+  maxOutputTokens: number;
+}
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -75,7 +83,7 @@ export async function syncClerkUser(params: {
       email: params.email,
       name: params.name ?? null,
       plan: "FREE",
-      credits: isSignupPromotionActive() ? 1 : 0,
+      credits: isSignupPromotionActive() ? SIGNUP_PROMOTION_CREDITS : 0,
     },
     update: {
       email: params.email,
@@ -92,7 +100,7 @@ export async function syncClerkUser(params: {
  */
 export async function checkCredits(
   userId: string,
-  operation: CreditOperation
+  _operation: CreditOperation
 ): Promise<CreditCheckResult> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -102,13 +110,62 @@ export async function checkCredits(
   if (!user) return { ok: false, reason: "NO_PLAN", balance: 0 };
 
   const balance = user.credits;
-  const cost = CREDIT_COST[operation];
 
-  if (balance < cost) {
+  if (balance <= 0) {
     return { ok: false, reason: "INSUFFICIENT_CREDITS", balance };
   }
 
   return { ok: true, balance };
+}
+
+export async function reserveCredits(params: {
+  userId: string;
+  operation: CreditOperation;
+  availableCredits: number;
+  description?: string;
+  frameId?: string;
+}): Promise<(DeductResult & { reservation?: CreditReservation })> {
+  const amount = Math.max(0, params.availableCredits);
+  if (amount === 0) {
+    return { ok: false, reason: "INSUFFICIENT_CREDITS", balance: 0 };
+  }
+
+  const result = await deductCredits({ ...params, amount });
+  if (!result.ok) return result;
+
+  return {
+    ...result,
+    reservation: {
+      amount,
+      maxOutputTokens: Math.max(1, Math.floor(amount * OUTPUT_TOKENS_PER_CREDIT)),
+    },
+  };
+}
+
+export async function settleCreditReservation(params: {
+  userId: string;
+  operation: CreditOperation;
+  reservedAmount: number;
+  outputTokens: number;
+  frameId?: string;
+}) {
+  const chargedAmount = Math.min(
+    Math.max(0, params.reservedAmount),
+    creditsForOutputTokens(params.outputTokens)
+  );
+  const unusedAmount = Math.max(0, params.reservedAmount - chargedAmount);
+
+  if (unusedAmount > 0) {
+    await refundCredits({
+      userId: params.userId,
+      operation: params.operation,
+      amount: unusedAmount,
+      description: "Unused generation credit reservation",
+      frameId: params.frameId,
+    });
+  }
+
+  return { chargedAmount, unusedAmount };
 }
 
 // ─── Credit deduction (atomic) ────────────────────────────────────────────────
@@ -130,67 +187,29 @@ export async function checkCredits(
 export async function deductCredits(params: {
   userId: string;
   operation: CreditOperation;
+  amount: number;
   description?: string;
   frameId?: string;
-  // Optional pre-fetched plan/balance. When the caller already loaded the user
-  // (e.g. the generate route), pass them here to skip the advisory read — the
-  // atomic guarded decrement below is still the authoritative check.
-  prefetched?: { plan: Plan; credits: number };
 }): Promise<DeductResult> {
-  const { userId, operation, description, frameId, prefetched } = params;
-  const cost = CREDIT_COST[operation];
-
-  // Advisory only: resolve plan and give an early, friendly insufficient-balance
-  // response. Reuse the caller's already-loaded user when provided, otherwise
-  // read once. The authoritative check is the atomic guarded decrement below,
-  // which is safe against concurrent spends regardless.
-  const user =
-    prefetched ??
-    (await prisma.user.findUnique({
-      where: { id: userId },
-      select: { plan: true, credits: true },
-    }));
-
-  if (!user) return { ok: false, reason: "NO_PLAN", balance: 0 };
-
-  const currentBalance = user.credits;
-  if (currentBalance < cost) {
-    return { ok: false, reason: "INSUFFICIENT_CREDITS", balance: currentBalance };
-  }
+  const { userId, operation, amount, description, frameId } = params;
+  const cost = Math.max(0, amount);
 
   const transactionType: TransactionType =
     operation === "GENERATE" ? "GENERATE" : "EDIT";
 
-  // Atomic guarded decrement + audit row in ONE interactive transaction so the
-  // ledger can never drift from the balance. Previously the debit row was a
-  // fire-and-forget `.catch()` write: on serverless a promise not tied to the
-  // response isn't guaranteed to run after the body flushes, so a dropped debit
-  // would leave the balance correctly decremented but /api/user/usage (which
-  // rebuilds spend purely from Transaction rows) under-reporting real spend.
-  //
-  // The `credits: { gte: cost }` filter and the decrement resolve against the
-  // same document version, so the guard is still safe against concurrent
-  // deductions without an optimistic-lock retry loop. `balanceAfter` is read
-  // back from the committed write inside the transaction — never a JS recompute
-  // of a pre-read value, which could diverge under concurrency.
   try {
     const balanceAfter = await prisma.$transaction(async (tx) => {
       const updated = await tx.user.updateMany({
         where: { id: userId, credits: { gte: cost } },
         data: { credits: { decrement: cost } },
       });
+      if (updated.count === 0) throw new InsufficientCreditsError();
 
-      // Guard failed (lost the race, or balance dropped below cost): abort the
-      // transaction with a sentinel so nothing is written, and surface it below.
-      if (updated.count === 0) {
-        throw new InsufficientCreditsError();
-      }
-
-      const fresh = await tx.user.findUnique({
+      const user = await tx.user.findUnique({
         where: { id: userId },
         select: { credits: true },
       });
-      const newBalance = fresh?.credits ?? Math.max(0, currentBalance - cost);
+      const newBalance = user?.credits ?? 0;
 
       await tx.transaction.create({
         data: {
@@ -207,20 +226,16 @@ export async function deductCredits(params: {
     });
 
     return { ok: true, balance: balanceAfter };
-  } catch (err) {
-    if (err instanceof InsufficientCreditsError) {
-      const fresh = await prisma.user.findUnique({
-        where: { id: userId },
-        select: { credits: true },
-      });
-      return { ok: false, reason: "INSUFFICIENT_CREDITS", balance: fresh?.credits ?? 0 };
-    }
-    throw err;
+  } catch (error) {
+    if (!(error instanceof InsufficientCreditsError)) throw error;
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { credits: true },
+    });
+    return { ok: false, reason: "INSUFFICIENT_CREDITS", balance: user?.credits ?? 0 };
   }
 }
 
-/** Internal: signals the guarded decrement found insufficient balance, so the
- *  enclosing $transaction rolls back without writing an audit row. */
 class InsufficientCreditsError extends Error {}
 
 // ─── Credit refund (failed generation) ───────────────────────────────────────
@@ -240,11 +255,12 @@ class InsufficientCreditsError extends Error {}
 export async function refundCredits(params: {
   userId: string;
   operation: CreditOperation;
+  amount: number;
   description?: string;
   frameId?: string;
 }) {
-  const { userId, operation, description, frameId } = params;
-  const amount = CREDIT_COST[operation];
+  const { userId, operation, amount, description, frameId } = params;
+  const refundAmount = Math.max(0, amount);
 
   // Balance change + audit row in one transaction so they can't diverge, and so
   // the REFUND row's balanceAfter always reflects the committed post-refund
@@ -252,7 +268,7 @@ export async function refundCredits(params: {
   await prisma.$transaction(async (tx) => {
     const updated = await tx.user.update({
       where: { id: userId },
-      data: { credits: { increment: amount } },
+      data: { credits: { increment: refundAmount } },
       select: { credits: true },
     });
 
@@ -260,7 +276,7 @@ export async function refundCredits(params: {
       data: {
         userId,
         type: "REFUND",
-        amount: +amount,
+        amount: refundAmount,
         balanceAfter: updated.credits,
         description: description ?? `Refund: failed ${operation.toLowerCase()}`,
         frameId: frameId ?? null,
@@ -380,8 +396,8 @@ export function buildCreditInfo(user: {
     credits: user.credits,
     maxCredits: PLAN_CREDITS[user.plan],
     creditsResetAt: user.creditsResetAt,
-    canGenerate: user.credits >= CREDIT_COST.GENERATE,
-    canEdit: user.credits >= CREDIT_COST.EDIT,
+    canGenerate: user.credits > 0,
+    canEdit: user.credits > 0,
   };
 }
 

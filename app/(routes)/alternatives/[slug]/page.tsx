@@ -98,7 +98,7 @@ export default async function AlternativePage({
   const faqs = [
     {
       q: `How much does ${SITE_NAME} cost?`,
-      a: `${SITE_NAME} has two plans: Pro at $9/month for 50 generations and Ultimate at $30/month for 200. Each generation uses one credit and each edit costs half a credit.`,
+      a: `${SITE_NAME} has two plans: Pro at $9/month for 50 generations and Ultimate at $30/month for 200.`,
     },
     {
       q: `What do you get from each generation?`,
@@ -106,7 +106,7 @@ export default async function AlternativePage({
     },
     {
       q: `Can you change a ${SITE_NAME} design after generating it?`,
-      a: `Yes. You refine any design by sending a follow-up prompt, and an edit costs half a credit rather than a full one.`,
+      a: `Yes. You refine any design by sending a follow-up prompt.`,
     },
   ];
 

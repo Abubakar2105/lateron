@@ -7,6 +7,10 @@ export const PAN_PADDING = 500;
 export const MARGIN_VISIBLE = 140;
 export const ABSOLUTE_MIN_ZOOM = 0.1;
 export const ABSOLUTE_MAX_ZOOM = 3;
+export const PINCH_DISTANCE_DEAD_ZONE = 6;
+export const PINCH_PAN_DEAD_ZONE = 6;
+export const PINCH_ZOOM_SENSITIVITY = 0.45;
+export const PINCH_PAN_SENSITIVITY = 0.65;
 export const RESIZE_MIN_W = 150;
 export const RESIZE_MAX_W = 900;
 export const RESIZE_MIN_H = 120;
@@ -76,26 +80,23 @@ export function getHandleStyle(dir: ResizeDir, zoom: number): React.CSSPropertie
 }
 
 export const getFrameDimensions = (img: ScreenImage) => {
-  if (img.displayW && img.displayH) return { w: img.displayW, h: img.displayH };
-  if (!img.width || !img.height) return { w: 420, h: 315 };
-  const ratio = img.height / img.width;
-  let w = img.width;
-  let h = img.height;
-  if (w > MAX_SCREEN_WIDTH) {
-    w = MAX_SCREEN_WIDTH;
-    h = w * ratio;
-  }
-  if (h > MAX_SCREEN_HEIGHT) {
-    h = MAX_SCREEN_HEIGHT;
-    w = h / ratio;
-  }
-  return { w: Math.round(w), h: Math.round(h) };
+  const intrinsicWidth = Math.max(1, img.width);
+  const contentHeight = Math.max(1, img.height);
+  const width = img.displayW ?? Math.min(intrinsicWidth, MAX_SCREEN_WIDTH);
+  const scale = width / intrinsicWidth;
+
+  return {
+    w: Math.round(width),
+    h: Math.round(contentHeight * scale),
+  };
 };
 
-export const isLikelyMobile = (img: ScreenImage) => {
-  const { w, h } = getFrameDimensions(img);
-  return h / w > 1.2;
-};
+export const isLikelyMobile = (img: ScreenImage) => img.viewport === "mobile";
+
+export const getStreamedViewport = (html: string) =>
+  /data-viewport=["']mobile["']/i.test(html)
+    ? { viewport: "mobile" as const, width: 390 }
+    : null;
 
 export const getContentBounds = (images: ScreenImage[]) => {
   if (images.length === 0)
@@ -140,4 +141,63 @@ export const getTouchDist = (touches: React.TouchList) => {
   const dx = touches[0].clientX - touches[1].clientX;
   const dy = touches[0].clientY - touches[1].clientY;
   return Math.sqrt(dx * dx + dy * dy);
+};
+
+export const getTouchCenter = (touches: React.TouchList) => ({
+  x: (touches[0].clientX + touches[1].clientX) / 2,
+  y: (touches[0].clientY + touches[1].clientY) / 2,
+});
+
+export const getPinchTransform = ({
+  startDistance,
+  distance,
+  startZoom,
+  minZoom,
+  startCenter,
+  center,
+  startPan,
+}: {
+  startDistance: number;
+  distance: number;
+  startZoom: number;
+  minZoom: number;
+  startCenter: { x: number; y: number };
+  center: { x: number; y: number };
+  startPan: { x: number; y: number };
+}) => {
+  const distanceDelta = distance - startDistance;
+  const adjustedDistanceDelta =
+    Math.abs(distanceDelta) <= PINCH_DISTANCE_DEAD_ZONE
+      ? 0
+      : Math.sign(distanceDelta) *
+        (Math.abs(distanceDelta) - PINCH_DISTANCE_DEAD_ZONE) *
+        PINCH_ZOOM_SENSITIVITY;
+  const zoom = clamp(
+    startZoom * (1 + adjustedDistanceDelta / Math.max(1, startDistance)),
+    minZoom,
+    ABSOLUTE_MAX_ZOOM
+  );
+  const scaleRatio = zoom / startZoom;
+  const centerDeltaX = center.x - startCenter.x;
+  const centerDeltaY = center.y - startCenter.y;
+  const panDeltaX =
+    Math.abs(centerDeltaX) <= PINCH_PAN_DEAD_ZONE
+      ? 0
+      : Math.sign(centerDeltaX) *
+        (Math.abs(centerDeltaX) - PINCH_PAN_DEAD_ZONE) *
+        PINCH_PAN_SENSITIVITY;
+  const panDeltaY =
+    Math.abs(centerDeltaY) <= PINCH_PAN_DEAD_ZONE
+      ? 0
+      : Math.sign(centerDeltaY) *
+        (Math.abs(centerDeltaY) - PINCH_PAN_DEAD_ZONE) *
+        PINCH_PAN_SENSITIVITY;
+
+  return {
+    zoom,
+    pan: {
+      x: startCenter.x + panDeltaX - (startCenter.x - startPan.x) * scaleRatio,
+      y: startCenter.y + panDeltaY - (startCenter.y - startPan.y) * scaleRatio,
+    },
+  };
 };

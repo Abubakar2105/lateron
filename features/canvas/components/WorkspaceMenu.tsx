@@ -37,11 +37,13 @@ const WorkspaceMenu = memo(function WorkspaceMenu({ projectName }: WorkspaceMenu
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
-  const { credits, maxCredits, plan, creditPct, canGenerate, creditsResetAt } = useCredits();
+  const { credits, plan, creditPct, creditsResetAt } = useCredits();
 
   // creditPct is the percentage of credits REMAINING, so warnings fire as it drops.
+  const hasCredits = credits > 0;
+  const showCreditMeter = plan !== "FREE" || hasCredits;
   const isHighUsage = creditPct < 30;
-  const isCritical = creditPct < 10 || (plan !== "FREE" && credits < 5);
+  const isCritical = creditPct < 10 || credits < 5;
 
   const handleNavigate = (path: string) => {
     router.push(path);
@@ -136,8 +138,7 @@ const WorkspaceMenu = memo(function WorkspaceMenu({ projectName }: WorkspaceMenu
 
           {/* Credit meter */}
           <div className="px-4 py-3">
-            {plan === "FREE" ? (
-              /* Free plan — just show upgrade prompt, no meter */
+            {!showCreditMeter ? (
               <div className="flex items-center gap-3">
                 <Zap className="size-3.5 text-[#5C5C5C] shrink-0" />
                 <div className="flex-1">

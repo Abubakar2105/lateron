@@ -8,7 +8,9 @@ import {
   ZoomOut,
   Hand,
   MousePointer2,
-  FileDown,
+  Code2,
+  Download,
+  LoaderCircle,
   Trash2,
   X,
   Aperture,
@@ -24,7 +26,9 @@ export function CanvasToolbar({
   zoomIn,
   zoomOut,
   resetView,
-  handleBulkDownload,
+  handleViewCode,
+  handleDownloadPng,
+  isDownloadingPng,
   deleteSelected,
   clearSelection,
 }: {
@@ -38,18 +42,20 @@ export function CanvasToolbar({
   zoomIn: () => void;
   zoomOut: () => void;
   resetView: () => void;
-  handleBulkDownload: () => void;
+  handleViewCode: () => void;
+  handleDownloadPng: () => void;
+  isDownloadingPng: boolean;
   deleteSelected: () => void;
   clearSelection: () => void;
 }) {
   const atLimit = promptCount >= promptLimit;
   return (
-    <div className="absolute top-4 left-4 right-4 z-30 flex items-center justify-between pointer-events-none">
-      
+    <div className="absolute top-3 left-3 right-3 z-30 flex items-start justify-between pointer-events-none sm:top-4 sm:left-4 sm:right-4">
+
       {/* Floating Selection Action Panel */}
       {selectedImageIds.length > 0 && (
         <div
-          className="pointer-events-auto absolute left-1/2 -translate-x-1/2 flex items-center gap-1 bg-[#0A0A0A] border border-[#2A2A2A] rounded-xl p-1.5 backdrop-blur-md shadow-2xl"
+          className="pointer-events-auto absolute top-0 left-0 flex max-w-[calc(100%-4rem)] flex-wrap items-center gap-1 bg-[#0A0A0A] border border-[#2A2A2A] rounded-xl p-1.5 backdrop-blur-md shadow-2xl sm:left-1/2 sm:max-w-none sm:-translate-x-1/2 sm:flex-nowrap"
           style={{ animation: "canvas-fade-in 0.15s ease-out" }}
         >
           <span className="text-[10px] text-[#FFB800] font-mono font-semibold px-2.5 tabular-nums uppercase tracking-wider">
@@ -58,10 +64,19 @@ export function CanvasToolbar({
           <div className="w-px h-4 bg-[#2A2A2A]" />
           
           <button
-            onClick={handleBulkDownload}
+            onClick={handleViewCode}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[#A8A8A8] hover:text-[#FAFAFA] hover:bg-[rgba(255,255,255,0.03)] text-[11px] font-medium transition-colors cursor-pointer"
           >
-            <FileDown className="size-3.5" /> Export
+            <Code2 className="size-3.5" /> View code
+          </button>
+
+          <button
+            onClick={handleDownloadPng}
+            disabled={isDownloadingPng}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[#A8A8A8] hover:text-[#FAFAFA] hover:bg-[rgba(255,255,255,0.03)] text-[11px] font-medium transition-colors cursor-pointer disabled:pointer-events-none disabled:opacity-50"
+          >
+            {isDownloadingPng ? <LoaderCircle className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
+            {isDownloadingPng ? "Preparing PNG" : "Download PNG"}
           </button>
 
           <button
@@ -83,11 +98,11 @@ export function CanvasToolbar({
       )}
 
       {/* Main Tools Container */}
-      <div className="pointer-events-auto flex items-center gap-2 ml-auto">
+      <div className="pointer-events-auto ml-auto flex flex-col items-end gap-2 sm:flex-row sm:items-center">
 
         {/* Frame count / project limit */}
         <div
-          className="flex items-center h-10 px-3 bg-[#0A0A0A] border border-[#2A2A2A] rounded-xl backdrop-blur-md"
+          className="flex h-10 items-center justify-center px-2.5 bg-[#0A0A0A] border border-[#2A2A2A] rounded-xl backdrop-blur-md sm:px-3"
           title={`${promptCount} of ${promptLimit} frames used in this project (edits count too)`}
         >
           <span
@@ -101,7 +116,7 @@ export function CanvasToolbar({
         </div>
 
         {/* Tool Selectors */}
-        <div className="flex items-center bg-[#0A0A0A] border border-[#2A2A2A] rounded-xl p-1 gap-1 backdrop-blur-md">
+        <div className="flex flex-col items-center bg-[#0A0A0A] border border-[#2A2A2A] rounded-xl p-1 gap-1 backdrop-blur-md sm:flex-row">
           <button
             onClick={() => setActiveTool("select")}
             className={cn(
@@ -129,7 +144,7 @@ export function CanvasToolbar({
         </div>
 
         {/* Zoom Controls */}
-        <div className="flex items-center bg-[#0A0A0A] border border-[#2A2A2A] rounded-xl p-1 gap-1 backdrop-blur-md">
+        <div className="flex flex-col items-center bg-[#0A0A0A] border border-[#2A2A2A] rounded-xl p-1 gap-1 backdrop-blur-md sm:flex-row">
           <button
             onClick={zoomOut}
             className="h-8 w-8 rounded-lg flex items-center justify-center text-[#5C5C5C] hover:text-[#FAFAFA] hover:bg-[rgba(255,255,255,0.03)] transition-all cursor-pointer"
@@ -167,7 +182,7 @@ export function EmptyCanvas() {
           Nothing here yet
         </p>
         <p className="text-[#A8A8A8] text-[12px] mt-2 leading-[1.5]">
-          Describe a screen in the chat and it'll show up on this canvas
+          Describe a screen in the chat and it&apos;ll show up on this canvas
         </p>
       </div>
     </div>

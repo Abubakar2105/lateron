@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import React, { memo } from "react";
 import { useCanvasMeta } from "@/features/canvas/context/canvas-context";
 import WorkspaceMenu from "./WorkspaceMenu";
@@ -21,12 +22,13 @@ const ChatHeader = memo(function ChatHeader({
   return (
     <div className="px-5 py-4 shrink-0 bg-[#020202] border-b border-[#2A2A2A] flex items-center justify-between gap-3">
       <div className="flex items-center gap-2.5">
-        <div className="size-8 rounded-lg bg-[#000000] border border-[#2A2A2A] grid place-items-center shrink-0 overflow-hidden">
-          <img
-            src="/dooodle.avif"
-            alt=""
-            className="size-5 object-contain select-none opacity-70"
-            draggable={false}
+        <div className="relative size-8 shrink-0 overflow-hidden rounded-lg ">
+          <Image
+            src="/brand.webp"
+            alt="Lateron"
+            fill
+            sizes="32px"
+            className="object-cover"
           />
         </div>
         {/* WorkspaceMenu reads projectName from context too */}

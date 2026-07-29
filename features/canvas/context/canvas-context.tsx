@@ -1,9 +1,12 @@
 "use client";
 
 import { ScreenImage, ChatMessage, GenerationStatus } from "@/features/canvas/types/screens";
+import { DEFAULT_DESIGN_MODEL } from "@/lib/prompt";
+import type { DbUser } from "@/features/user/api/use-user";
 import { getCanvasPosition } from "@/features/canvas/lib/frames";
+import { getStreamedViewport } from "@/features/canvas/lib/canvas-util";
 import { useGetProjectMessages } from "@/features/project/api/use-project-id";
-import { useGenerateDesign } from "@/features/canvas/api/use-generate";
+import { stopGeneration, useActiveGeneration, useGenerateDesign } from "@/features/canvas/api/use-generate";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   createContext,
@@ -33,7 +36,7 @@ const PROMPT_LIMIT = 10;
 
 interface MetaValue {
   projectName: string | null;
-  onCreditUpdate?: (creditInfo: any) => void;
+  onCreditUpdate?: (creditInfo: Partial<DbUser>) => void;
 }
 
 interface ViewportValue {
@@ -59,7 +62,7 @@ interface ImagesValue {
   addImage: (image: ScreenImage) => void;
   updateImage: (id: string, data: Partial<ScreenImage>) => void;
   deleteImage: (id: string) => void;
-  generateDesign: (prompt: string, referenceImages?: string[], editFrameId?: string) => Promise<void>;
+  generateDesign: (prompt: string, editFrameId?: string) => Promise<void>;
 }
 
 interface ChatValue {
@@ -79,7 +82,8 @@ interface ChatValue {
   loadingStatus: LoadingStatusType | null;
   isGenerating: boolean;
   lastCreditError: CreditError | null;
-  generateDesign: (prompt: string, referenceImages?: string[], editFrameId?: string) => Promise<void>;
+  generateDesign: (prompt: string, editFrameId?: string) => Promise<void>;
+  stopDesignGeneration: () => Promise<void>;
 }
 
 const MetaContext = createContext<MetaValue | undefined>(undefined);
@@ -87,18 +91,6 @@ const ViewportContext = createContext<ViewportValue | undefined>(undefined);
 const SelectionContext = createContext<SelectionValue | undefined>(undefined);
 const ImagesContext = createContext<ImagesValue | undefined>(undefined);
 const ChatContext = createContext<ChatValue | undefined>(undefined);
-
-function makeInitialState(initialImages: ScreenImage[] = []) {
-  return {
-    images: initialImages,
-    selectedImageIds: [] as string[],
-    messages: [] as ChatMessage[],
-    generationStatus: { isGenerating: false, currentStep: "idle" } as GenerationStatus,
-    loadingStatus: "idle" as LoadingStatusType,
-    zoom: 1,
-    pan: { x: 0, y: 0 },
-  };
-}
 
 export const CanvasProvider = ({
   children,
@@ -111,7 +103,7 @@ export const CanvasProvider = ({
   initialImages?: ScreenImage[];
   projectId: string | null;
   projectName?: string | null;
-  onCreditUpdate?: (creditInfo: any) => void;
+  onCreditUpdate?: (creditInfo: Partial<DbUser>) => void;
 }) => {
   const [images, setImages] = useState<ScreenImage[]>(initialImages ?? []);
   const [selectedImageIds, setSelectedImageIds] = useState<string[]>([]);
@@ -124,6 +116,9 @@ export const CanvasProvider = ({
   const [pan, setPanState] = useState({ x: 0, y: 0 });
 
   const imagesRef = useRef(images);
+  const activeGenerationIdRef = useRef<string | null>(null);
+  const generationAbortRef = useRef<AbortController | null>(null);
+  const wasRecoveringRef = useRef(false);
   useEffect(() => { imagesRef.current = images; }, [images]);
 
   // Message history is loaded via TanStack Query (cached, retried, deduped)
@@ -131,6 +126,7 @@ export const CanvasProvider = ({
   // updates during generation — we hydrate it from the query result below.
   const queryClient = useQueryClient();
   const generateMutation = useGenerateDesign();
+  const { data: activeGeneration } = useActiveGeneration(projectId ?? "");
   const { data: loadedMessages, isLoading: messagesQueryLoading } =
     useGetProjectMessages(projectId ?? "");
   const messagesLoading = !!projectId && messagesQueryLoading;
@@ -151,6 +147,54 @@ export const CanvasProvider = ({
     ).length;
     setPromptCount(userCount);
   }, [projectId, loadedMessages]);
+
+  useEffect(() => {
+    if (!projectId) return;
+
+    if (activeGeneration) {
+      wasRecoveringRef.current = true;
+      activeGenerationIdRef.current = activeGeneration.id;
+      return;
+    }
+
+    if (!wasRecoveringRef.current) return;
+    wasRecoveringRef.current = false;
+    activeGenerationIdRef.current = null;
+    void Promise.all([
+      queryClient.refetchQueries({ queryKey: ["project", projectId], exact: true }),
+      queryClient.refetchQueries({ queryKey: ["project", projectId, "messages"], exact: true }),
+    ]).then(() => {
+      const refreshedProject = queryClient.getQueryData(["project", projectId]) as { frames?: Array<{
+        id: string;
+        title?: string | null;
+        htmlContent?: string | null;
+        viewport?: string | null;
+        width?: number | null;
+        height?: number | null;
+        x: number;
+        y: number;
+        displayW?: number | null;
+        displayH?: number | null;
+        createdAt?: string;
+      }> } | undefined;
+      if (!refreshedProject?.frames) return;
+      setImages(refreshedProject.frames.map((frame) => ({
+        id: frame.id,
+        name: frame.title ?? "Untitled",
+        prompt: frame.title ?? "",
+        htmlContent: frame.htmlContent ?? "",
+        viewport: frame.viewport === "mobile" ? "mobile" : "web",
+        status: "done",
+        width: frame.width ?? (frame.viewport === "mobile" ? 390 : 1440),
+        height: frame.height ?? (frame.viewport === "mobile" ? 844 : 900),
+        x: frame.x,
+        y: frame.y,
+        displayW: frame.displayW ?? undefined,
+        displayH: frame.displayH ?? undefined,
+        createdAt: frame.createdAt ? new Date(frame.createdAt) : new Date(0),
+      })));
+    });
+  }, [activeGeneration, projectId, queryClient]);
 
   // ── Reset on project switch ───────────────────────────────────────────────
   const prevProjectIdRef = useRef(projectId);
@@ -223,187 +267,223 @@ export const CanvasProvider = ({
   // ── Generation ────────────────────────────────────────────────────────────
   const generateDesign = useCallback(async (
     prompt: string,
-    referenceImages: string[] = [],
     editFrameId?: string
   ) => {
-    if (!projectId) return;
-
-    // Client-side limit guard (server also checks — this just avoids the round trip)
-    if (promptCount >= PROMPT_LIMIT) return;
+    if (!projectId || promptCount >= PROMPT_LIMIT) return;
 
     setLastCreditError(null);
-
-    const tempImageId = `temp-${Date.now()}`;
+    const tempFrameId = `temp-${Date.now()}`;
     const currentCount = imagesRef.current.length;
     const { x: tempX, y: tempY } = getCanvasPosition(0, currentCount);
+    const previousFrame = editFrameId
+      ? imagesRef.current.find((frame) => frame.id === editFrameId)
+      : undefined;
 
-    const userContent = referenceImages.length > 0
-      ? `${prompt}\n\n*Using ${referenceImages.length} selected frame${referenceImages.length > 1 ? "s" : ""} as reference*`
-      : prompt;
-
-    addMessage({ role: "user", content: userContent, isError: false });
-    addMessage({ role: "assistant", content: "Generating design...", isStreaming: true, isError: false });
-
-    setGenerationStatus({ isGenerating: true, currentStep: "generating", progress: 0.2 });
-    setLoadingStatus("generating");
+    addMessage({ role: "user", content: prompt, isError: false });
+    addMessage({ role: "assistant", content: "Analyzing your request…", isStreaming: true, isError: false });
+    setGenerationStatus({ isGenerating: true, currentStep: "thinking", progress: 0.05 });
+    setLoadingStatus("thinking");
 
     if (!editFrameId) {
-      setImages((prev) => [
-        ...prev,
+      setImages((previous) => [
+        ...previous,
         {
-          id: tempImageId,
-          name: `Mockup ${currentCount + 1}`,
+          id: tempFrameId,
+          canvasId: tempFrameId,
+          name: `Design ${currentCount + 1}`,
+          prompt,
+          htmlContent: "",
+          viewport: "web",
           status: "generating",
-          imageUrl: null,
-          // Match the generated image's 1024x1024 square, so the skeleton
-          // occupies the same box the finished frame will (no resize jump).
-          width: 1024,
-          height: 1024,
+          width: 1440,
+          height: 900,
           x: tempX,
           y: tempY,
           createdAt: new Date(),
-        } as ScreenImage,
+        },
       ]);
     } else {
-      setImages((prev) =>
-        prev.map((img) => img.id === editFrameId
-          ? { ...img, status: "generating" as const, imageUrl: null }
-          : img
-        )
-      );
+      setImages((previous) => previous.map((frame) =>
+        frame.id === editFrameId ? { ...frame, status: "generating" as const } : frame
+      ));
     }
 
-    // Generation is a single blocking request now (no streamed partials), so
-    // there's no real progress to report mid-flight. Ease a simulated bar
-    // toward ~90% so the user sees motion during the multi-second wait; the
-    // success/error paths below snap it to its final state and clear the timer.
-    const progressTimer = setInterval(() => {
-      setGenerationStatus((s) => {
-        if (!s.isGenerating) return s;
-        const next = Math.min(0.9, (s.progress ?? 0.2) + 0.05);
-        return { ...s, currentStep: "generating", progress: next };
-      });
-    }, 600);
+    let streamedHtml = "";
+    let streamUpdateTimer: number | null = null;
+    let hasStartedStreaming = false;
+    const publishStreamedHtml = () => {
+      streamUpdateTimer = null;
+      const targetId = editFrameId ?? tempFrameId;
+      const streamedViewport = getStreamedViewport(streamedHtml);
+      setImages((previous) => previous.map((frame) =>
+        frame.id === targetId
+          ? {
+              ...frame,
+              streamedHtml,
+              ...streamedViewport,
+            }
+          : frame
+      ));
+      setGenerationStatus((current) => ({
+        ...current,
+        progress: Math.min(0.9, (current.progress ?? 0.12) + 0.03),
+      }));
+    };
 
     try {
+      const abortController = new AbortController();
+      generationAbortRef.current = abortController;
       const { status, data } = await generateMutation.mutateAsync({
         prompt,
         projectId,
-        referenceImages,
+        model: DEFAULT_DESIGN_MODEL,
         editFrameId,
-        // Send the optimistic position so the server skips its frame.count query.
+        signal: abortController.signal,
+        onStarted: (generationId) => {
+          activeGenerationIdRef.current = generationId;
+        },
         ...(editFrameId ? {} : { x: tempX, y: tempY }),
+        onDelta: (delta) => {
+          streamedHtml += delta;
+          if (!streamUpdateTimer) {
+            streamUpdateTimer = window.setTimeout(publishStreamedHtml, 250);
+          }
+          if (!hasStartedStreaming) {
+            hasStartedStreaming = true;
+            updateLastAssistantMessage("Building the interface…", true);
+            setGenerationStatus({ isGenerating: true, currentStep: "generating", progress: 0.12 });
+            setLoadingStatus("generating");
+          }
+        },
       });
-      clearInterval(progressTimer);
 
-      // ── Prompt limit hit (server-side) ─────────────────────────────────
-      if (status === 429 && data.error === "PROMPT_LIMIT") {
-        updateLastAssistantMessage(data.message ?? "Prompt limit reached.", false);
-        if (!editFrameId) setImages((prev) => prev.filter((img) => img.id !== tempImageId));
-        setGenerationStatus({ isGenerating: false, currentStep: "idle" });
-        setLoadingStatus("idle");
-        // Sync count to confirmed limit
-        if (typeof data.limit === "number") setPromptCount(data.limit);
-        return;
+      if (streamUpdateTimer) {
+        window.clearTimeout(streamUpdateTimer);
+        streamUpdateTimer = null;
       }
 
-      // ── Credit errors ──────────────────────────────────────────────────
+      if (status === 429 && data.error === "PROMPT_LIMIT") {
+        updateLastAssistantMessage(data.message ?? "Prompt limit reached.", false);
+        if (typeof data.limit === "number") setPromptCount(data.limit);
+        throw new Error("PROMPT_LIMIT");
+      }
+
       if (status === 402 || status === 403) {
         const message = data.error ?? "Not enough credits.";
-        const creditError: CreditError = {
+        setLastCreditError({
           type: data.reason ?? "INSUFFICIENT_CREDITS",
           message,
           balance: data.balance ?? 0,
-        };
-        setLastCreditError(creditError);
+        });
+        if (data.credits && onCreditUpdate) onCreditUpdate(data.credits);
         updateLastAssistantMessage(message, false);
-        if (!editFrameId) setImages((prev) => prev.filter((img) => img.id !== tempImageId));
-        else setImages((prev) => prev.map((img) => img.id === editFrameId ? { ...img, status: "error" as const } : img));
-        setGenerationStatus({ isGenerating: false, currentStep: "idle" });
-        setLoadingStatus("idle");
-        return;
+        throw new Error("CREDIT_ERROR");
       }
 
-      // ── Rate limited by the image service ──────────────────────────────
-      // The credit was already refunded server-side. Surface a soft, retryable
-      // message (with the server's Retry-After hint when present) instead of a
-      // hard error, and roll back the optimistic frame.
       if (data.rateLimited) {
-        const secs = typeof data.retryAfter === "number" && data.retryAfter > 0
-          ? ` (about ${data.retryAfter}s)`
+        const retryHint = typeof data.retryAfter === "number" && data.retryAfter > 0
+          ? ` Try again in about ${data.retryAfter}s.`
           : "";
-        updateLastAssistantMessage(
-          (data.error ?? "The image service is busy right now. Please try again in a moment.") + secs,
-          false
-        );
-        if (!editFrameId) setImages((prev) => prev.filter((img) => img.id !== tempImageId));
-        else setImages((prev) => prev.map((img) => img.id === editFrameId ? { ...img, status: "error" as const } : img));
-        setGenerationStatus({ isGenerating: false, currentStep: "idle" });
-        setLoadingStatus("idle");
-        return;
+        updateLastAssistantMessage(`${data.error ?? "The code model is busy right now."}${retryHint}`, false);
+        throw new Error("RATE_LIMITED");
       }
-      
-      
-      if (!data.success) throw new Error(data.error || "Unknown error");
 
-      // ── Success ────────────────────────────────────────────────────────
-      const targetId = editFrameId ?? tempImageId;
-      setImages((prev) =>
-        prev.map((img) =>
-          img.id === targetId
-            ? {
-                ...img,
-                id: data.finalId ?? img.id,
-                status: "done" as const,
-                imageUrl: data.imageUrl ?? img.imageUrl,
-                ...(editFrameId
-                  ? {}
-                  : { x: data.x ?? img.x, y: data.y ?? img.y, width: undefined, height: undefined }),
-              }
-            : img
-        )
-      );
+      if (!data.success || !data.htmlContent) {
+        throw new Error(data.error || "Code generation failed.");
+      }
+
+      const targetId = editFrameId ?? tempFrameId;
+      setImages((previous) => previous.map((frame) =>
+        frame.id === targetId
+          ? {
+              ...frame,
+              id: data.finalId ?? frame.id,
+              htmlContent: data.htmlContent!,
+              streamedHtml: undefined,
+              viewport: data.viewport ?? frame.viewport,
+              width: data.width ?? frame.width,
+              height: frame.height,
+              status: "done" as const,
+              x: data.x ?? frame.x,
+              y: data.y ?? frame.y,
+            }
+          : frame
+      ));
 
       if (data.credits && onCreditUpdate) onCreditUpdate(data.credits);
-
-      // Update prompt count from server response
-      if (typeof data.promptCount === "number") {
-        setPromptCount(data.promptCount);
-      }
-
-      // The server persisted a new message pair. Mark the cached history
-      // stale (without an immediate refetch — our optimistic state is already
-      // correct) so the next mount/refetch pulls the authoritative rows.
-      if (projectId) {
-        queryClient.invalidateQueries({
-          queryKey: ["project", projectId, "messages"],
-          refetchType: "none",
-        });
-      }
-
-      updateLastAssistantMessage(
-        editFrameId ? "Design updated!" : "Here is your generated design!",
-        false
-      );
+      if (typeof data.promptCount === "number") setPromptCount(data.promptCount);
+      queryClient.setQueryData(["project", projectId, "active-generation"], null);
+      void queryClient.refetchQueries({ queryKey: ["project", projectId, "messages"] });
+      updateLastAssistantMessage(editFrameId ? "Design code updated." : "Design code generated.", false);
       setGenerationStatus({ isGenerating: false, currentStep: "completed", progress: 1 });
       setLoadingStatus("completed");
-      setTimeout(() => {
+      window.setTimeout(() => {
         setGenerationStatus({ isGenerating: false, currentStep: "idle" });
         setLoadingStatus("idle");
       }, 2000);
+    } catch (error) {
+      if (streamUpdateTimer) {
+        window.clearTimeout(streamUpdateTimer);
+        streamUpdateTimer = null;
+      }
 
-    } catch (error: any) {
-      clearInterval(progressTimer);
-      console.error("Generation error:", error);
-      updateLastAssistantMessage(error.message || "Failed to generate design.", false);
-      if (!editFrameId) setImages((prev) => prev.filter((img) => img.id !== tempImageId));
-      else setImages((prev) => prev.map((img) => img.id === editFrameId ? { ...img, status: "error" as const } : img));
+      const isAborted = error instanceof Error && error.name === "AbortError";
+      const message = isAborted
+        ? "Generation stopped."
+        : error instanceof Error ? error.message : "Code generation failed.";
+      queryClient.setQueryData(["project", projectId, "active-generation"], null);
+      activeGenerationIdRef.current = null;
+      generationAbortRef.current = null;
+      if (isAborted && streamedHtml) {
+        const targetId = editFrameId ?? tempFrameId;
+        setImages((previous) => previous.map((frame) =>
+          frame.id === targetId
+            ? {
+                ...frame,
+                htmlContent: streamedHtml,
+                streamedHtml: undefined,
+                status: "done" as const,
+              }
+            : frame
+        ));
+      } else if (!editFrameId) {
+        setImages((previous) => previous.filter((frame) => frame.id !== tempFrameId));
+      } else if (previousFrame) {
+        setImages((previous) => previous.map((frame) =>
+          frame.id === editFrameId ? previousFrame : frame
+        ));
+      }
+      if (!isAborted && !["PROMPT_LIMIT", "CREDIT_ERROR", "RATE_LIMITED"].includes(message)) {
+        updateLastAssistantMessage(message, false);
+      } else if (isAborted) {
+        updateLastAssistantMessage(message, false);
+        void queryClient.refetchQueries({ queryKey: ["project", projectId, "messages"] });
+      }
       setGenerationStatus({ isGenerating: false, currentStep: "idle" });
       setLoadingStatus("idle");
+    } finally {
+      generationAbortRef.current = null;
     }
   }, [projectId, promptCount, addMessage, updateLastAssistantMessage, onCreditUpdate, queryClient, generateMutation]);
 
-  // ── Image CRUD ────────────────────────────────────────────────────────────
+  const stopDesignGeneration = useCallback(async () => {
+    if (!projectId) return;
+
+    const stopRequest = stopGeneration(projectId);
+    generationAbortRef.current?.abort();
+    activeGenerationIdRef.current = null;
+    queryClient.setQueryData(["project", projectId, "active-generation"], null);
+    setGenerationStatus({ isGenerating: false, currentStep: "idle" });
+    setLoadingStatus("idle");
+
+    try {
+      await stopRequest;
+    } catch {
+      void queryClient.invalidateQueries({ queryKey: ["project", projectId, "active-generation"] });
+    }
+  }, [projectId, queryClient]);
+
+  // ── Frame CRUD ────────────────────────────────────────────────────────────
   const addImage = useCallback((image: ScreenImage) => setImages((prev) => [...prev, image]), []);
 
   const updateImage = useCallback((id: string, data: Partial<ScreenImage>) => {
@@ -442,6 +522,12 @@ export const CanvasProvider = ({
 
   const isPromptLimitReached = promptCount >= PROMPT_LIMIT;
   const promptsRemaining = Math.max(0, PROMPT_LIMIT - promptCount);
+  const effectiveGenerationStatus = useMemo<GenerationStatus>(
+    () => activeGeneration
+      ? { isGenerating: true, currentStep: "generating", progress: 0.12 }
+      : generationStatus,
+    [activeGeneration, generationStatus]
+  );
 
   // Each slice gets its own memoized value + Context so that a change in one
   // (e.g. `pan` on mousemove) only re-renders that slice's consumers, not the
@@ -471,13 +557,16 @@ export const CanvasProvider = ({
     () => ({
       messages, addMessage, updateMessage, addUserPrompt, messagesLoading,
       promptCount, promptLimit: PROMPT_LIMIT, promptsRemaining, isPromptLimitReached,
-      generationStatus, loadingStatus, isGenerating: generationStatus.isGenerating,
-      lastCreditError, generateDesign,
+      generationStatus: effectiveGenerationStatus,
+      loadingStatus: activeGeneration ? "generating" : loadingStatus,
+      isGenerating: effectiveGenerationStatus.isGenerating,
+      lastCreditError, generateDesign, stopDesignGeneration,
     }),
     [
       messages, addMessage, updateMessage, addUserPrompt, messagesLoading,
       promptCount, promptsRemaining, isPromptLimitReached,
-      generationStatus, loadingStatus, lastCreditError, generateDesign,
+      effectiveGenerationStatus, activeGeneration, loadingStatus,
+      lastCreditError, generateDesign, stopDesignGeneration,
     ]
   );
 

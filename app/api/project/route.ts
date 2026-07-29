@@ -1,5 +1,6 @@
 import prisma from "@/lib/prisma";
 import { NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
 import { parseBody, CreateProjectSchema } from "@/lib/validation";
 import { getDbUserId } from "@/lib/auth";
 
@@ -10,13 +11,9 @@ const MAX_PAGE_SIZE = 50;
 
 export async function GET(request: Request) {
     try {
-        // Project.userId references User.id (ObjectId), so resolve the DB user
-        // before filtering — not the Clerk session id.
-        const { userId, reason } = await getDbUserId();
-        if (!userId) {
-            return reason === "UNAUTHENTICATED"
-                ? NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-                : NextResponse.json({ error: "Account not set up. Please refresh." }, { status: 403 });
+        const { userId: clerkId } = await auth();
+        if (!clerkId) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
         // Optional keyset pagination — fully backward compatible: with no query
@@ -34,7 +31,7 @@ export async function GET(request: Request) {
         // Over-fetch by one to detect whether a further page exists without a
         // second count query.
         const rows = await prisma.project.findMany({
-            where: { userId },
+            where: { user: { is: { clerkId } } },
             take: limit + 1,
             ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
             orderBy: { createdAt: "desc" },
@@ -42,10 +39,6 @@ export async function GET(request: Request) {
                 id: true,
                 name: true,
                 createdAt: true,
-                // Single per-project preview (a canvas snapshot captured on first
-                // generation). Null until then — the card shows a placeholder.
-                thumbnail: true,
-                // Frame count for the "N SCREENS" label — no per-frame reads.
                 _count: { select: { frames: true } },
             }
         });
@@ -57,7 +50,6 @@ export async function GET(request: Request) {
             id: p.id,
             name: p.name,
             createdAt: p.createdAt.toISOString(),
-            thumbnail: p.thumbnail ?? null,
             frameCount: p._count.frames,
         }));
 
@@ -95,8 +87,7 @@ export async function POST(request: Request) {
                 userId,
                 name: projectName
             },
-            // Return only what the client needs (it redirects on `data.id`) —
-            // don't echo internal fields like userId/thumbnailPublicId.
+            // Return only what the client needs for the redirect.
             select: { id: true, name: true, createdAt: true },
         });
 

@@ -14,7 +14,7 @@ import { claimPendingPrompt, setProjectDraft } from "@/features/project/lib/pend
 import { claimPendingPlan } from "@/features/credits/lib/pending-plan";
 import { trackEvent } from "@/lib/umami";
 
-interface Project { id: string; name: string; createdAt: string; thumbnail: string | null; screenCount: number }
+interface Project { id: string; name: string; createdAt: string; screenCount: number }
 
 export default function ProjectsPage() {
   const router = useRouter();

@@ -7,7 +7,6 @@ import { SignUpButton } from '@clerk/nextjs';
 import Header from './header';
 import LandingPromptBox from './landing-prompt-box';
 import LandingHeroMotion, { HeroItem } from './landing-hero-motion';
-import MobileDynamicIsland from './mobile-dynamic-island';
 
 import ScatterGallery from './scatter-gallery';
 import PlanCta from './plan-cta';
@@ -22,15 +21,6 @@ export default function Landing({ showSignupPromotion }: { showSignupPromotion: 
      {/* The "/" route redirects authenticated users to the dashboard, so the
          landing page only ever renders for logged-out visitors. */}
      <Header isAuthenticated={false} />
-      {showSignupPromotion && (
-        <div className="sticky top-[92px] z-[60] flex h-0 justify-center px-5 sm:px-8">
-          <div className="flex max-w-fit items-center justify-center gap-2 rounded-full border border-[#FFB800]/30 bg-[#171208]/90 px-4 py-2 text-center text-[12px] font-medium text-[#FFE8A3] shadow-lg backdrop-blur-md">
-            <span aria-hidden className="text-[#FFB800]">✦</span>
-            New user promotion: sign up now and get 1 free credit.
-          </div>
-        </div>
-      )}
-      <MobileDynamicIsland />
 
       {/* Hero Section — a single, centered focal point. The bg.webp image
           fills the hero behind a dark scrim so the headline and the real
@@ -63,6 +53,27 @@ export default function Landing({ showSignupPromotion }: { showSignupPromotion: 
             />
 
             <LandingHeroMotion>
+              {showSignupPromotion && (
+                <HeroItem className="mb-6 flex justify-center sm:mb-7">
+                  <div className="flex max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-full border border-[#FFB800]/25 bg-[#0A0A0A]/70 px-3 py-2 text-[12px] shadow-[0_10px_35px_-20px_rgba(255,184,0,0.75)] backdrop-blur-xl sm:px-4">
+                    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#FFB800] font-mono text-[10px] font-bold text-[#0A0A0A]">
+                      +5
+                    </span>
+                    <span className="text-[#D4D4D4]">
+                      New accounts get <strong className="font-semibold text-[#FAFAFA]">5 free credits</strong>
+                    </span>
+                    <SignUpButton>
+                      <button
+                        data-umami-event="signup-promotion-click"
+                        className="shrink-0 font-semibold text-[#FFB800] transition-colors hover:text-[#FFD166] focus-visible:outline-none focus-visible:underline"
+                      >
+                        Claim now →
+                      </button>
+                    </SignUpButton>
+                  </div>
+                </HeroItem>
+              )}
+
               <HeroItem>
                 <h1 className="font-sans font-semibold text-[clamp(44px,6.2vw,84px)] leading-[0.98] tracking-[-0.04em] text-[#FAFAFA] mb-6">
                   A sentence in.<br />

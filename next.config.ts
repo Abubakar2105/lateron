@@ -19,21 +19,6 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  images: {
-    // Frame images are served from Cloudinary after the storage migration, so
-    // next/image must be allowed to optimize that host. Restrict to the
-    // delivery subdomain + our cloud's path, not all of cloudinary.com.
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "res.cloudinary.com",
-        pathname: "/**",
-      },
-    ],
-    // Prefer modern formats when the browser supports them.
-    formats: ["image/avif", "image/webp"],
-  },
-
   // Tree-shake barrel-file imports for large icon/UI packages so a
   // `import { X } from "lucide-react"` pulls only X's module instead of
   // evaluating the whole barrel. Cuts bundle size and dev compile time.

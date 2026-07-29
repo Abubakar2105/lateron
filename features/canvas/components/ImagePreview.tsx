@@ -1,9 +1,10 @@
 "use client";
-import React, { useEffect, memo } from "react";
-import { cn } from "@/lib/utils";
+
+import React, { memo, useEffect, useMemo, useRef, useState } from "react";
+import { Code2, Download, LoaderCircle, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { ScreenImage } from "@/features/canvas/types/screens";
-import { Download, X, ChevronLeft, ChevronRight } from "lucide-react";
-import { isLikelyMobile } from "../lib/canvas-util";
+import { downloadFramePng } from "@/features/canvas/lib/download";
+import { getHTMLWrapper } from "@/lib/html-wrapper";
 
 function ImagePreview({
   image,
@@ -20,98 +21,81 @@ function ImagePreview({
   onNavigate: (dir: "prev" | "next") => void;
   onDownload: () => void;
 }) {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [isDownloadingPng, setIsDownloadingPng] = useState(false);
+  const [pngError, setPngError] = useState<string | null>(null);
+  const frameId = image.canvasId ?? image.id;
+  const documentHtml = useMemo(
+    () => getHTMLWrapper(image.htmlContent, image.name, frameId),
+    [image.htmlContent, image.name, frameId]
+  );
+
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowLeft" && currentIndex > 0) onNavigate("prev");
-      if (e.key === "ArrowRight" && currentIndex < totalCount - 1)
-        onNavigate("next");
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+      if (event.key === "ArrowLeft" && currentIndex > 0) onNavigate("prev");
+      if (event.key === "ArrowRight" && currentIndex < totalCount - 1) onNavigate("next");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose, onNavigate, currentIndex, totalCount]);
 
+  const handleDownloadPng = async () => {
+    if (!iframeRef.current || isDownloadingPng) return;
+    setIsDownloadingPng(true);
+    setPngError(null);
+    try {
+      await downloadFramePng(iframeRef.current, frameId, image.name);
+    } catch (error) {
+      setPngError(error instanceof Error ? error.message : "Could not download PNG");
+    } finally {
+      setIsDownloadingPng(false);
+    }
+  };
+
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center animate-in fade-in duration-200"
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 z-[100] flex items-center justify-center" onClick={onClose}>
       <div className="absolute inset-0 bg-[#09090B]/95 backdrop-blur-md" />
-      <div
-        className="relative z-10 flex flex-col items-center max-w-[90vw] max-h-[90vh]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Close Button Top-Right Corner */}
-        <button
-          onClick={onClose}
-          className="absolute -top-12 right-0 p-2 text-[#71717A] hover:text-[#E4E4E7] transition-colors cursor-pointer"
-        >
-          <X className="size-5" />
-        </button>
-
-        {/* Navigation Overlays */}
-        {currentIndex > 0 && (
-          <button
-            onClick={() => onNavigate("prev")}
-            className="absolute left-[-70px] top-1/2 -translate-y-1/2 p-2.5 bg-[#18181B] border border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA] rounded-md transition-all cursor-pointer active:scale-95"
-          >
-            <ChevronLeft className="size-4" />
-          </button>
-        )}
-        {currentIndex < totalCount - 1 && (
-          <button
-            onClick={() => onNavigate("next")}
-            className="absolute right-[-70px] top-1/2 -translate-y-1/2 p-2.5 bg-[#18181B] border border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA] rounded-md transition-all cursor-pointer active:scale-95"
-          >
-            <ChevronRight className="size-4" />
-          </button>
-        )}
-
-        {/* Central Display Shell */}
-        {image.imageUrl && (
-          <div
-            className={cn(
-              "overflow-hidden border border-[#27272A] bg-[#18181B]",
-              isLikelyMobile(image)
-                ? "rounded-[1.75rem] max-h-[80vh] p-2.5 bg-[#09090B]"
-                : "rounded-lg"
-            )}
-          >
-            <img
-              src={image.imageUrl}
-              alt={image.name}
-              className={cn(
-                "max-w-[85vw] object-contain block",
-                isLikelyMobile(image) ? "rounded-[1.25rem]" : "rounded-sm"
-              )}
-              style={{ maxHeight: isLikelyMobile(image) ? "76vh" : "75vh" }}
-            />
+      <div className="relative z-10 flex h-[90vh] w-[92vw] max-w-[1500px] flex-col" onClick={(event) => event.stopPropagation()}>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-medium text-[#FAFAFA]">{image.name}</p>
+            {pngError && <p className="mt-1 text-[10px] text-red-400">{pngError}</p>}
           </div>
-        )}
-
-        {/* Context Control Actions Footer */}
-        <div className="mt-5 flex items-center justify-between w-full px-1">
-          <div>
-            <p className="text-xs font-medium text-[#FAFAFA]">
-              {image.name}
-            </p>
-          </div>
-          <div className="flex items-center gap-4">
-            {totalCount > 1 && (
-              <span className="text-[11px] text-[#71717A] font-mono tracking-wider tabular-nums">
-                {currentIndex + 1} / {totalCount}
-              </span>
-            )}
+          <div className="flex items-center gap-2">
+            {totalCount > 1 && <span className="mr-2 hidden text-[11px] font-mono text-[#71717A] sm:inline">{currentIndex + 1} / {totalCount}</span>}
+            <button onClick={onDownload} className="flex items-center gap-1.5 rounded border border-[#3F3F46] px-2.5 py-1.5 text-xs font-medium text-[#E4E4E7] hover:bg-[#27272A] sm:px-3">
+              <Code2 className="size-3.5" /> <span className="hidden sm:inline">View HTML</span><span className="sm:hidden">Code</span>
+            </button>
             <button
-              onClick={onDownload}
-              className="flex items-center gap-1.5 bg-[#FAFAFA] text-[#09090B] hover:bg-[#E4E4E7] px-3.5 py-1.5 rounded text-xs font-medium font-mono uppercase tracking-wider transition-colors cursor-pointer active:scale-[0.99]"
+              onClick={handleDownloadPng}
+              disabled={isDownloadingPng}
+              className="flex items-center gap-1.5 rounded bg-[#FAFAFA] px-2.5 py-1.5 text-xs font-medium text-[#09090B] hover:bg-[#E4E4E7] disabled:pointer-events-none disabled:opacity-60 sm:px-3"
             >
-              <Download className="size-3.5 shrink-0" />
-              Download
+              {isDownloadingPng ? <LoaderCircle className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
+              PNG
+            </button>
+            <button onClick={onClose} aria-label="Close preview" className="p-2 text-[#71717A] hover:text-[#E4E4E7]">
+              <X className="size-5" />
             </button>
           </div>
         </div>
-
+        <div
+          className="relative min-h-0 w-full flex-1 self-center overflow-hidden rounded-lg border border-[#27272A] bg-white"
+          style={{ maxWidth: image.viewport === "mobile" ? image.width : undefined }}
+        >
+          <iframe ref={iframeRef} title={image.name} srcDoc={documentHtml} sandbox="allow-scripts" className="h-full w-full border-0" />
+          {currentIndex > 0 && (
+            <button onClick={() => onNavigate("prev")} aria-label="Previous design" className="absolute left-3 top-1/2 -translate-y-1/2 rounded bg-[#09090B]/85 p-2 text-white hover:bg-[#09090B]">
+              <ChevronLeft className="size-4" />
+            </button>
+          )}
+          {currentIndex < totalCount - 1 && (
+            <button onClick={() => onNavigate("next")} aria-label="Next design" className="absolute right-3 top-1/2 -translate-y-1/2 rounded bg-[#09090B]/85 p-2 text-white hover:bg-[#09090B]">
+              <ChevronRight className="size-4" />
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

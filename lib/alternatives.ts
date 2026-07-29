@@ -160,7 +160,7 @@ export const ALTERNATIVES: Alternative[] = [
     betterWithThem:
       "If you want to convert sketches to wireframes, or build a clickable prototype you keep editing inside one tool, Uizard is squarely built for that.",
     citableAnswer:
-      "Uizard and Lateron are genuinely similar, both take a text prompt and give you a UI, so the choice comes down to what you want out of the other end. Uizard is a design editor: it produces editable wireframes and clickable prototypes you keep working on inside its canvas, and sketch-to-wireframe is one of its signature features. Lateron is a generation-first design agent: you describe a screen, it renders one high-fidelity mockup with real components and platform-appropriate layout, and you refine it by prompting again rather than dragging elements around. You download the result as a PNG. It's $9 a month for 50 generations or $30 for 200, with each edit costing half a credit. Pick Uizard if editing and prototyping in one tool matters most. Pick Lateron if you mainly want a finished-looking screen fast, from a description.",
+      "Uizard and Lateron are genuinely similar, both take a text prompt and give you a UI, so the choice comes down to what you want out of the other end. Uizard is a design editor: it produces editable wireframes and clickable prototypes you keep working on inside its canvas, and sketch-to-wireframe is one of its signature features. Lateron is a generation-first design agent: you describe a screen, it renders one high-fidelity mockup with real components and platform-appropriate layout, and you refine it by prompting again rather than dragging elements around. You download the result as a PNG. It's $9 a month for 50 generations or $30 for 200. Pick Uizard if editing and prototyping in one tool matters most. Pick Lateron if you mainly want a finished-looking screen fast, from a description.",
     metaTitle: "Best Uizard Alternative for Mobile App Design — Lateron",
     metaDescription:
       "Compare Uizard vs Lateron for mobile app design. Lateron turns a text prompt into a high-fidelity mockup — mobile, web, or dashboard — downloadable as PNG. No canvas needed.",
@@ -181,7 +181,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Refine after generating",
-          lateron: "Follow-up prompts (0.5 credit per edit)",
+          lateron: "Follow-up prompts",
           them: "Manual editing + prompts",
         },
         {
@@ -254,7 +254,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "How much does Lateron cost compared to Uizard?",
-          a: "Lateron has two plans: Pro at $9/month for 50 generations and Ultimate at $30/month for 200, with each edit costing half a credit. Compare against Uizard's current plans for your specific volume, since pricing can change.",
+          a: "Lateron has two plans: Pro at $9/month for 50 generations and Ultimate at $30/month for 200. Compare against Uizard's current plans for your specific volume, since pricing can change.",
         },
       ],
       useCases: [
@@ -305,7 +305,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           heading: "Uizard alternative for quick design iteration",
-          body: "If your loop is 'generate, react, adjust, repeat,' Lateron makes iteration a matter of prompting rather than editing. Each follow-up prompt costs half a credit and returns a revised high-fidelity screen, so you can explore directions quickly. It's a lightweight Uizard alternative for anyone who'd rather describe the change than perform it on a canvas.",
+          body: "If your loop is 'generate, react, adjust, repeat,' Lateron makes iteration a matter of prompting rather than editing. Each follow-up prompt returns a revised high-fidelity screen, so you can explore directions quickly. It's a lightweight Uizard alternative for anyone who'd rather describe the change than perform it on a canvas.",
         },
         {
           heading: "Uizard alternative for design handoff visuals",
@@ -371,7 +371,7 @@ export const ALTERNATIVES: Alternative[] = [
         steps: [
           "Write your idea as a prompt — the screen, the platform, and the vibe (e.g. 'a calm iOS meditation app home screen').",
           "Generate the first high-fidelity mockup in seconds.",
-          "Refine with follow-up prompts — change the layout, colors, copy, or components until it lands (each edit is half a credit).",
+          "Refine with follow-up prompts — change the layout, colors, copy, or components until it lands.",
           "Download the screen as a PNG.",
           "Use it wherever you need it: a waitlist page, a pitch deck, a spec, or a build reference for your developer or AI coding tool.",
         ],
@@ -426,7 +426,7 @@ export const ALTERNATIVES: Alternative[] = [
     betterWithThem:
       "If your team lives in Figma and you need generated screens as editable Figma layers or code to keep building, UX Pilot is built for exactly that. Lateron gives you a PNG mockup, not editable layers or code.",
     citableAnswer:
-      "UX Pilot and Lateron both turn a text prompt into UI, so the honest split is what happens after the first screen. UX Pilot is designer- and developer-facing: its calling card is a Figma plugin and export to Figma and to code, so the generated design is meant to continue inside your existing tooling. Lateron is generation-first for people who want the picture, not the pipeline. You describe a screen — say a mobile paywall or a web dashboard — and it renders one high-fidelity mockup with a real type scale, spacing, and components for mobile, web, or dashboard, which you refine by prompting again and download as a PNG. It's $9/month for 50 generations or $30/month for 200, with each edit costing half a credit. Pick UX Pilot if you need editable Figma layers or code to keep building. Pick Lateron if you mainly want a polished, shareable screen fast, from a sentence.",
+      "UX Pilot and Lateron both turn a text prompt into UI, so the honest split is what happens after the first screen. UX Pilot is designer- and developer-facing: its calling card is a Figma plugin and export to Figma and to code, so the generated design is meant to continue inside your existing tooling. Lateron is generation-first for people who want the picture, not the pipeline. You describe a screen — say a mobile paywall or a web dashboard — and it renders one high-fidelity mockup with a real type scale, spacing, and components for mobile, web, or dashboard, which you refine by prompting again and download as a PNG. It's $9/month for 50 generations or $30/month for 200. Pick UX Pilot if you need editable Figma layers or code to keep building. Pick Lateron if you mainly want a polished, shareable screen fast, from a sentence.",
     rich: {
       comparisonRows: [
         {
@@ -451,7 +451,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Refine after generating",
-          lateron: "Follow-up prompts (0.5 credit per edit)",
+          lateron: "Follow-up prompts",
           them: "Editing plus Figma/code workflow",
         },
         {
@@ -514,7 +514,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "How much does Lateron cost compared to UX Pilot?",
-          a: "Lateron has two plans: Pro at $9/month for 50 generations and Ultimate at $30/month for 200, with each edit costing half a credit. Check UX Pilot's current plans for your specific volume, since pricing can change.",
+          a: "Lateron has two plans: Pro at $9/month for 50 generations and Ultimate at $30/month for 200. Check UX Pilot's current plans for your specific volume, since pricing can change.",
         },
       ],
       useCases: [
@@ -588,7 +588,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           heading: "UX Pilot alternative for quick design iteration",
-          body: "If your loop is 'generate, react, adjust, repeat,' Lateron makes iteration a matter of prompting rather than editing. Each follow-up prompt costs half a credit and returns a revised high-fidelity screen, so you can explore directions quickly. It's a lightweight UX Pilot alternative for anyone who'd rather describe the change than perform it on a canvas.",
+          body: "If your loop is 'generate, react, adjust, repeat,' Lateron makes iteration a matter of prompting rather than editing. Each follow-up prompt returns a revised high-fidelity screen, so you can explore directions quickly. It's a lightweight UX Pilot alternative for anyone who'd rather describe the change than perform it on a canvas.",
         },
       ],
       personas: [
@@ -650,7 +650,7 @@ export const ALTERNATIVES: Alternative[] = [
         steps: [
           "Write your idea as a prompt — the screen, the platform, and the vibe (e.g. 'a calm iOS meditation app home screen').",
           "Generate the first high-fidelity mockup in seconds.",
-          "Refine with follow-up prompts — change the layout, colors, copy, or components until it lands (each edit is half a credit).",
+          "Refine with follow-up prompts — change the layout, colors, copy, or components until it lands.",
           "Download the screen as a PNG.",
           "Use it wherever you need it: a waitlist page, a pitch deck, a spec, or a build reference for your developer or AI coding tool.",
         ],
@@ -705,7 +705,7 @@ export const ALTERNATIVES: Alternative[] = [
     betterWithThem:
       "If you want editable multi-screen designs, clickable prototypes, reference-based recreation, or export to Figma and code, Banani is built for exactly that. Lateron gives you a PNG mockup, not editable layers, prototypes, or code.",
     citableAnswer:
-      "Banani and Lateron both turn a text prompt into UI, so the honest split is what happens after the first screen. Banani is an editor: it produces editable, multi-screen designs and clickable prototypes, it can recreate a look from a screenshot or a Figma link, and it exports to Figma and to HTML/CSS, so the design is meant to keep moving through your tooling. Lateron is generation-first for people who want the picture, not the pipeline. You describe one screen — say a mobile paywall or a web dashboard — and it renders a single high-fidelity mockup with a real type scale, spacing, and components for mobile, web, or dashboard, which you refine by prompting again and download as a PNG. It's $9/month for 50 generations or $30/month for 200, with each edit costing half a credit. Pick Banani if you need an editable project, prototypes, or Figma and code export. Pick Lateron if you mainly want a polished, shareable screen fast, from a sentence.",
+      "Banani and Lateron both turn a text prompt into UI, so the honest split is what happens after the first screen. Banani is an editor: it produces editable, multi-screen designs and clickable prototypes, it can recreate a look from a screenshot or a Figma link, and it exports to Figma and to HTML/CSS, so the design is meant to keep moving through your tooling. Lateron is generation-first for people who want the picture, not the pipeline. You describe one screen — say a mobile paywall or a web dashboard — and it renders a single high-fidelity mockup with a real type scale, spacing, and components for mobile, web, or dashboard, which you refine by prompting again and download as a PNG. It's $9/month for 50 generations or $30/month for 200. Pick Banani if you need an editable project, prototypes, or Figma and code export. Pick Lateron if you mainly want a polished, shareable screen fast, from a sentence.",
     rich: {
       comparisonRows: [
         {
@@ -730,7 +730,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Refine after generating",
-          lateron: "Follow-up prompts (0.5 credit per edit)",
+          lateron: "Follow-up prompts",
           them: "Canvas editing plus prompts",
         },
         {
@@ -798,7 +798,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "How much does Lateron cost compared to Banani?",
-          a: "Lateron has two plans: Pro at $9/month for 50 generations and Ultimate at $30/month for 200, with each edit costing half a credit. Check Banani's current plans for your specific volume, since pricing can change.",
+          a: "Lateron has two plans: Pro at $9/month for 50 generations and Ultimate at $30/month for 200. Check Banani's current plans for your specific volume, since pricing can change.",
         },
       ],
       useCases: [
@@ -840,7 +840,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           heading: "Banani alternative for quick design iteration",
-          body: "If your loop is 'generate, react, adjust, repeat,' Lateron makes iteration a matter of prompting rather than editing. Each follow-up prompt costs half a credit and returns a revised high-fidelity screen, so you can explore directions quickly without touching a canvas.",
+          body: "If your loop is 'generate, react, adjust, repeat,' Lateron makes iteration a matter of prompting rather than editing. Each follow-up prompt returns a revised high-fidelity screen, so you can explore directions quickly without touching a canvas.",
         },
         {
           heading: "Banani alternative for design handoff visuals",
@@ -892,7 +892,7 @@ export const ALTERNATIVES: Alternative[] = [
         steps: [
           "Write your idea as a prompt — the screen, the platform, and the vibe (e.g. 'a clean iOS budgeting app home screen').",
           "Generate the first high-fidelity mockup in seconds.",
-          "Refine with follow-up prompts — change the layout, colors, copy, or components until it lands (each edit is half a credit).",
+          "Refine with follow-up prompts — change the layout, colors, copy, or components until it lands.",
           "Download the screen as a PNG.",
           "Use it wherever you need it: a waitlist page, a pitch deck, a spec, or a build reference for your developer or AI coding tool.",
         ],
@@ -935,7 +935,7 @@ export const ALTERNATIVES: Alternative[] = [
     betterWithThem:
       "If you want Figma-ready multi-screen designs, website cloning from a URL, or export to Figma, HTML, React, or Webflow to keep building, UX Magic is built for exactly that. Lateron gives you a PNG mockup, not editable layers or code.",
     citableAnswer:
-      "UX Magic and Lateron both turn a text prompt into UI, so the honest split is what happens after the first screen. UX Magic is designer- and developer-facing: it generates Figma-ready multi-screen designs, can clone a site from a URL or a screenshot, and exports to Figma, HTML, React, and Webflow, so the design is meant to continue through your tooling. Lateron is generation-first for people who want the picture, not the pipeline. You describe one screen — say a mobile paywall or a web dashboard — and it renders a single high-fidelity mockup with a real type scale, spacing, and components for mobile, web, or dashboard, which you refine by prompting again and download as a PNG. It's $9/month for 50 generations or $30/month for 200, with each edit costing half a credit. Pick UX Magic if you need Figma layers, code export, or multi-screen projects. Pick Lateron if you mainly want a polished, shareable screen fast, from a sentence.",
+      "UX Magic and Lateron both turn a text prompt into UI, so the honest split is what happens after the first screen. UX Magic is designer- and developer-facing: it generates Figma-ready multi-screen designs, can clone a site from a URL or a screenshot, and exports to Figma, HTML, React, and Webflow, so the design is meant to continue through your tooling. Lateron is generation-first for people who want the picture, not the pipeline. You describe one screen — say a mobile paywall or a web dashboard — and it renders a single high-fidelity mockup with a real type scale, spacing, and components for mobile, web, or dashboard, which you refine by prompting again and download as a PNG. It's $9/month for 50 generations or $30/month for 200. Pick UX Magic if you need Figma layers, code export, or multi-screen projects. Pick Lateron if you mainly want a polished, shareable screen fast, from a sentence.",
     rich: {
       comparisonRows: [
         {
@@ -965,7 +965,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Refine after generating",
-          lateron: "Follow-up prompts (0.5 credit per edit)",
+          lateron: "Follow-up prompts",
           them: "Editing plus Figma/code workflow",
         },
         {
@@ -1028,7 +1028,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "How much does Lateron cost compared to UX Magic?",
-          a: "Lateron has two plans: Pro at $9/month for 50 generations and Ultimate at $30/month for 200, with each edit costing half a credit. Check UX Magic's current plans for your specific volume, since pricing can change.",
+          a: "Lateron has two plans: Pro at $9/month for 50 generations and Ultimate at $30/month for 200. Check UX Magic's current plans for your specific volume, since pricing can change.",
         },
       ],
       useCases: [
@@ -1098,7 +1098,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           heading: "UX Magic alternative for quick design iteration",
-          body: "If your loop is 'generate, react, adjust, repeat,' Lateron makes iteration a matter of prompting rather than editing. Each follow-up prompt costs half a credit and returns a revised high-fidelity screen, so you can explore directions quickly. It's a lightweight UX Magic alternative for anyone who'd rather describe the change than perform it on a canvas.",
+          body: "If your loop is 'generate, react, adjust, repeat,' Lateron makes iteration a matter of prompting rather than editing. Each follow-up prompt returns a revised high-fidelity screen, so you can explore directions quickly. It's a lightweight UX Magic alternative for anyone who'd rather describe the change than perform it on a canvas.",
         },
       ],
       personas: [
@@ -1160,7 +1160,7 @@ export const ALTERNATIVES: Alternative[] = [
         steps: [
           "Write your idea as a prompt — the screen, the platform, and the vibe (e.g. 'a calm iOS meditation app home screen').",
           "Generate the first high-fidelity mockup in seconds.",
-          "Refine with follow-up prompts — change the layout, colors, copy, or components until it lands (each edit is half a credit).",
+          "Refine with follow-up prompts — change the layout, colors, copy, or components until it lands.",
           "Download the screen as a PNG.",
           "Use it wherever you need it: a waitlist page, a pitch deck, a spec, or a build reference for your developer or AI coding tool.",
         ],
@@ -1215,7 +1215,7 @@ export const ALTERNATIVES: Alternative[] = [
     betterWithThem:
       "If you want to wireframe, auto-prototype, collaborate in real time, or start from screenshots and diagrams, Visily is built for exactly that. Lateron gives you a static PNG mockup, not editable wireframes, prototypes, or a shared canvas.",
     citableAnswer:
-      "Visily and Lateron both turn a text prompt into UI, so the honest split is what you get back and what you do with it. Visily is a wireframing and prototyping tool for non-designers: it starts from screenshots, text, diagrams, or templates, builds editable wireframes and auto-prototypes, and adds real-time collaboration and a Figma plugin, so a team keeps working on the design inside its canvas. Lateron is generation-first for people who want the picture, not the project. You describe one screen — say a mobile onboarding flow or a web dashboard — and it renders a single high-fidelity mockup with a real type scale, spacing, and components for mobile, web, or dashboard, which you refine by prompting again and download as a PNG. It's $9/month for 50 generations or $30/month for 200, with each edit costing half a credit. Pick Visily if you want wireframes, prototypes, and a collaborative canvas. Pick Lateron if you mainly want a polished, shareable screen fast, from a sentence.",
+      "Visily and Lateron both turn a text prompt into UI, so the honest split is what you get back and what you do with it. Visily is a wireframing and prototyping tool for non-designers: it starts from screenshots, text, diagrams, or templates, builds editable wireframes and auto-prototypes, and adds real-time collaboration and a Figma plugin, so a team keeps working on the design inside its canvas. Lateron is generation-first for people who want the picture, not the project. You describe one screen — say a mobile onboarding flow or a web dashboard — and it renders a single high-fidelity mockup with a real type scale, spacing, and components for mobile, web, or dashboard, which you refine by prompting again and download as a PNG. It's $9/month for 50 generations or $30/month for 200. Pick Visily if you want wireframes, prototypes, and a collaborative canvas. Pick Lateron if you mainly want a polished, shareable screen fast, from a sentence.",
     rich: {
       comparisonRows: [
         {
@@ -1250,7 +1250,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Refine after generating",
-          lateron: "Follow-up prompts (0.5 credit per edit)",
+          lateron: "Follow-up prompts",
           them: "Canvas editing plus AI chat",
         },
         {
@@ -1308,7 +1308,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "How much does Lateron cost compared to Visily?",
-          a: "Lateron has two plans: Pro at $9/month for 50 generations and Ultimate at $30/month for 200, with each edit costing half a credit. Check Visily's current plans for your specific volume, since pricing can change.",
+          a: "Lateron has two plans: Pro at $9/month for 50 generations and Ultimate at $30/month for 200. Check Visily's current plans for your specific volume, since pricing can change.",
         },
       ],
       useCases: [
@@ -1359,7 +1359,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           heading: "Visily alternative for quick design iteration",
-          body: "If your loop is 'generate, react, adjust, repeat,' Lateron makes iteration a matter of prompting rather than editing. Each follow-up prompt costs half a credit and returns a revised high-fidelity screen, so you can explore directions quickly. It's a lightweight Visily alternative for anyone who'd rather describe the change than perform it on a canvas.",
+          body: "If your loop is 'generate, react, adjust, repeat,' Lateron makes iteration a matter of prompting rather than editing. Each follow-up prompt returns a revised high-fidelity screen, so you can explore directions quickly. It's a lightweight Visily alternative for anyone who'd rather describe the change than perform it on a canvas.",
         },
         {
           heading: "Visily alternative for design handoff visuals",
@@ -1425,7 +1425,7 @@ export const ALTERNATIVES: Alternative[] = [
         steps: [
           "Write your idea as a prompt — the screen, the platform, and the vibe (e.g. 'a calm iOS meditation app home screen').",
           "Generate the first high-fidelity mockup in seconds.",
-          "Refine with follow-up prompts — change the layout, colors, copy, or components until it lands (each edit is half a credit).",
+          "Refine with follow-up prompts — change the layout, colors, copy, or components until it lands.",
           "Download the screen as a PNG.",
           "Use it wherever you need it: a waitlist page, a pitch deck, a spec, or a build reference for your developer or AI coding tool.",
         ],
@@ -1480,7 +1480,7 @@ export const ALTERNATIVES: Alternative[] = [
     betterWithThem:
       "If what you want is to browse real, shipping app screens for inspiration and patterns, ScreensDesign is a curated library built for exactly that. Lateron doesn't host a gallery of other apps — it generates a screen for yours.",
     citableAnswer:
-      "ScreensDesign and Lateron solve adjacent but different problems, so it comes down to whether you want inspiration or a design. ScreensDesign is an app design library: a curated collection of real iOS app screens and flows you browse to see how shipping products handle onboarding, paywalls, feeds, and settings. It's where you go to get ideas, not to make something. Lateron is a generation-first design agent: you describe the screen you want — say a mobile onboarding flow or a web dashboard — and it renders one high-fidelity mockup with a real type scale, spacing, and components for mobile, web, or dashboard, which you refine by prompting again and download as a PNG. It's $9/month for 50 generations or $30/month for 200, with each edit costing half a credit. Use ScreensDesign to gather inspiration from other apps; use Lateron to turn your own idea into an actual screen. In practice they pair well — browse for direction, then generate your version.",
+      "ScreensDesign and Lateron solve adjacent but different problems, so it comes down to whether you want inspiration or a design. ScreensDesign is an app design library: a curated collection of real iOS app screens and flows you browse to see how shipping products handle onboarding, paywalls, feeds, and settings. It's where you go to get ideas, not to make something. Lateron is a generation-first design agent: you describe the screen you want — say a mobile onboarding flow or a web dashboard — and it renders one high-fidelity mockup with a real type scale, spacing, and components for mobile, web, or dashboard, which you refine by prompting again and download as a PNG. It's $9/month for 50 generations or $30/month for 200. Use ScreensDesign to gather inspiration from other apps; use Lateron to turn your own idea into an actual screen. In practice they pair well — browse for direction, then generate your version.",
     rich: {
       comparisonRows: [
         {
@@ -1505,7 +1505,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Refine / iterate",
-          lateron: "Follow-up prompts (0.5 credit per edit)",
+          lateron: "Follow-up prompts",
           them: "N/A — browse and reference",
         },
         {
@@ -1614,7 +1614,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           heading: "ScreensDesign alternative for quick design iteration",
-          body: "A library is static — you look, you leave. Lateron makes iteration active: describe a screen, react to what you get, and adjust with follow-up prompts, each costing half a credit. It's a ScreensDesign alternative for anyone who wants to move from 'here's a nice reference' to 'here's my screen, refined three times' in minutes.",
+          body: "A library is static — you look, you leave. Lateron makes iteration active: describe a screen, react to what you get, and adjust with follow-up prompts. It's a ScreensDesign alternative for anyone who wants to move from 'here's a nice reference' to 'here's my screen, refined three times' in minutes.",
         },
       ],
       personas: [
@@ -1677,7 +1677,7 @@ export const ALTERNATIVES: Alternative[] = [
           "Gather direction — note the patterns and screens you like from apps you admire.",
           "Write your idea as a prompt — the screen, the platform, and the vibe (e.g. 'a calm iOS meditation app home screen').",
           "Generate the first high-fidelity mockup in seconds.",
-          "Refine with follow-up prompts — adjust layout, colors, copy, or components until it lands (each edit is half a credit).",
+          "Refine with follow-up prompts — adjust layout, colors, copy, or components until it lands.",
           "Download the screen as a PNG and use it on a waitlist, a pitch deck, a spec, or as a build reference.",
         ],
       },
@@ -1725,7 +1725,7 @@ export const ALTERNATIVES: Alternative[] = [
     betterWithThem:
       "If your goal is to build and launch an actual working mobile app — one you preview live on your phone and ship to iOS and Android — AppAlchemy is aimed squarely at that. Lateron is a design-mockup tool, not an app builder.",
     citableAnswer:
-      "AppAlchemy and Lateron both start from chatting with AI, so the choice comes down to what you want out of the other end. AppAlchemy is a mobile app builder: you describe an app, preview it live on your phone, and export and launch iOS and Android apps. Lateron is a generation-first design agent: you describe a screen, it renders one high-fidelity mockup with real components and platform-appropriate layout, and you refine it by prompting again rather than building a runnable app. You download the result as a PNG. It's $9 a month for 50 generations or $30 for 200, with each edit costing half a credit. Pick AppAlchemy if you want to build and launch a real iOS or Android app. Pick Lateron if you mainly want a finished-looking screen fast, from a description, to share, pitch, or hand to a developer.",
+      "AppAlchemy and Lateron both start from chatting with AI, so the choice comes down to what you want out of the other end. AppAlchemy is a mobile app builder: you describe an app, preview it live on your phone, and export and launch iOS and Android apps. Lateron is a generation-first design agent: you describe a screen, it renders one high-fidelity mockup with real components and platform-appropriate layout, and you refine it by prompting again rather than building a runnable app. You download the result as a PNG. It's $9 a month for 50 generations or $30 for 200. Pick AppAlchemy if you want to build and launch a real iOS or Android app. Pick Lateron if you mainly want a finished-looking screen fast, from a description, to share, pitch, or hand to a developer.",
     metaTitle: "Best AppAlchemy Alternative for UI Design — Lateron",
     metaDescription:
       "Compare AppAlchemy vs Lateron. AppAlchemy builds mobile apps; Lateron turns a text prompt into a high-fidelity UI mockup — mobile, web, or dashboard — downloadable as PNG.",
@@ -1745,7 +1745,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           feature: "Refine after generating",
-          lateron: "Follow-up prompts (0.5 credit per edit)",
+          lateron: "Follow-up prompts",
           them: "Keep chatting to change the app",
         },
         {
@@ -1818,7 +1818,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "How much does Lateron cost compared to AppAlchemy?",
-          a: "Lateron has two plans: Pro at $9/month for 50 generations and Ultimate at $30/month for 200, with each edit costing half a credit. Compare against AppAlchemy's current plans for your specific needs, since pricing can change.",
+          a: "Lateron has two plans: Pro at $9/month for 50 generations and Ultimate at $30/month for 200. Compare against AppAlchemy's current plans for your specific needs, since pricing can change.",
         },
       ],
       useCases: [
@@ -1869,7 +1869,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           heading: "AppAlchemy alternative for quick design iteration",
-          body: "If your loop is 'generate, react, adjust, repeat,' Lateron makes iteration a matter of prompting rather than rebuilding an app. Each follow-up prompt costs half a credit and returns a revised high-fidelity screen, so you can explore directions quickly. It's a lightweight AppAlchemy alternative for anyone who'd rather describe the change than build it into a live app.",
+          body: "If your loop is 'generate, react, adjust, repeat,' Lateron makes iteration a matter of prompting rather than rebuilding an app. Each follow-up prompt returns a revised high-fidelity screen, so you can explore directions quickly. It's a lightweight AppAlchemy alternative for anyone who'd rather describe the change than build it into a live app.",
         },
         {
           heading: "AppAlchemy alternative for design handoff visuals",
@@ -1931,7 +1931,7 @@ export const ALTERNATIVES: Alternative[] = [
         steps: [
           "Write your idea as a prompt — the screen, the platform, and the vibe (e.g. 'a calm iOS meditation app home screen').",
           "Generate the first high-fidelity mockup in seconds.",
-          "Refine with follow-up prompts — change the layout, colors, copy, or components until it lands (each edit is half a credit).",
+          "Refine with follow-up prompts — change the layout, colors, copy, or components until it lands.",
           "Download the screen as a PNG.",
           "Use it wherever you need it: a waitlist page, a pitch deck, a spec, or a build reference for your developer or AI coding tool.",
         ],
@@ -1980,13 +1980,13 @@ export const ALTERNATIVE_BY_SLUG: Record<string, Alternative> =
  *               See app/api/generate/route.ts (IMAGE_MODEL/IMAGE_SIZE, single
  *               b64 result). NOT "four variations" — that was marketing fiction.
  *   - editing:  a generated design can be refined with a follow-up prompt
- *               (image-to-image), 0.5 credits per edit. features/credits CREDIT_COST.
+ *               (image-to-image).
  *   - export:   PNG download only. features/canvas/lib/download.ts hardcodes .png.
  *               NO SVG / PDF — do not claim them.
  *   - platforms: prompt covers landing pages, mobile app screens, dashboards,
  *               auth, settings. lib/prompt.ts. "iOS/Android/web" is fair.
  *   - pricing:  Pro $9 / 50 credits, Ultimate $30 / 200 credits. Verified in
- *               app/(routes)/dashboard/upgrade/page.tsx. 1 credit per generation.
+ *               app/(routes)/dashboard/upgrade/page.tsx.
  *   - canvas:   many frames per project on a pannable/zoomable canvas.
  * "Commercial usage rights" is intentionally omitted — it appears in landing
  * copy but is not backed by any code or terms, so it isn't asserted here.
@@ -1997,5 +1997,4 @@ export const LATERON_FACTS = {
   platforms: "mobile app, web, and dashboard layouts",
   export: "download as PNG",
   pricing: "Pro is $9/month for 50 generations; Ultimate is $30/month for 200",
-  perGeneration: "each generation costs one credit; edits cost half a credit",
 } as const;

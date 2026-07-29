@@ -1,10 +1,10 @@
 "use client";
 
-import React, { memo } from "react";
-import Image from "next/image";
+import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { getHTMLWrapper, prepareFrameHtml } from "@/lib/html-wrapper";
 import { ScreenImage } from "@/features/canvas/types/screens";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, LoaderCircle } from "lucide-react";
 import {
   ResizeDir,
   RESIZE_DIRS,
@@ -62,17 +62,41 @@ function DesignScreen({
   const isGenerating = image.status === "generating";
   const isError = image.status === "error";
   const isDone = image.status === "done";
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [isFrameReady, setIsFrameReady] = useState(false);
+  const frameId = image.canvasId ?? image.id;
+  const [documentHtml] = useState(() =>
+    getHTMLWrapper(image.htmlContent, image.name, frameId)
+  );
+  const frameScale = w / image.width;
+  const renderedHtml = image.streamedHtml ?? image.htmlContent;
 
-  // ---> AUTO-DETECT NATIVE IMAGE SIZE <---
-  const handleImageLoad = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
-    const img = e.currentTarget;
-    if (img.naturalWidth && img.naturalHeight && !image.width && !image.height) {
-      onUpdate(image.id, { 
-        width: img.naturalWidth, 
-        height: img.naturalHeight 
-      });
-    }
-  };
+  const publishFrameHtml = useCallback(() => {
+    if (!renderedHtml) return;
+    iframeRef.current?.contentWindow?.postMessage({
+      type: "STREAM_HTML",
+      frameId,
+      html: prepareFrameHtml(renderedHtml),
+    }, "*");
+  }, [frameId, renderedHtml]);
+
+  useEffect(() => {
+    publishFrameHtml();
+  }, [publishFrameHtml]);
+
+  useEffect(() => {
+    const handleFrameHeight = (event: MessageEvent) => {
+      if (event.source !== iframeRef.current?.contentWindow) return;
+      if (event.data?.type !== "FRAME_HEIGHT" || event.data.frameId !== frameId) return;
+      const height = Number(event.data.height);
+      if (!Number.isFinite(height) || height <= 0) return;
+      setIsFrameReady(true);
+      if (Math.abs(height - image.height) <= 5) return;
+      onUpdate(image.id, { height, displayH: undefined });
+    };
+    window.addEventListener("message", handleFrameHeight);
+    return () => window.removeEventListener("message", handleFrameHeight);
+  }, [frameId, image.id, image.height, onUpdate]);
 
   const handleDragStart = (e: React.MouseEvent) => {
     if (activeTool === "hand" || isSpacePanning) return;
@@ -182,7 +206,7 @@ function DesignScreen({
     <div
       data-screen-id={image.id}
       className={cn(
-        "absolute transition-all duration-150 group overflow-visible",
+        "absolute transition-[border-color,box-shadow] duration-150 group overflow-visible",
         isMobile
           ? "rounded-[1.5rem] border-[5px] border-[#0A0A0A] bg-[#0A0A0A]"
           : "rounded-xl border border-[#2A2A2A] bg-[#000000]",
@@ -212,56 +236,45 @@ function DesignScreen({
       )}
       
       <div className="relative w-full h-full bg-[#0A0A0A] overflow-hidden rounded-lg">
-        
-        {/* Minimal Dark Wireframe Skeleton */}
-        {isGenerating && (
-          <div className="absolute inset-0 bg-[#020202] animate-pulse overflow-hidden">
-            <div className="flex items-center gap-2 px-4 py-3 border-b border-[#2A2A2A]">
-              <div className="w-16 h-2 bg-[#1C1C1C] rounded" />
-              <div className="flex-1" />
-              <div className="w-6 h-2 bg-[#1C1C1C] rounded" />
-              <div className="w-6 h-2 bg-[#1C1C1C] rounded" />
+        {isGenerating && !image.streamedHtml && !image.htmlContent && (
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#0A0A0A] text-center">
+            <div className="grid size-10 place-items-center rounded-md border border-[#2A2A2A] bg-[#111111]">
+              <LoaderCircle className="size-4 animate-spin text-[#FFB800]" />
             </div>
-            <div className="p-6 space-y-4">
-              <div className="space-y-2 pt-2">
-                <div className="h-3 bg-[#1C1C1C] rounded w-3/4" />
-                <div className="h-3 bg-[#1C1C1C] rounded w-1/2" />
-              </div>
-              <div className="h-2 bg-[#1C1C1C]/60 rounded w-full" />
-              <div className="h-2 bg-[#1C1C1C]/60 rounded w-5/6" />
-              <div className="pt-4 flex gap-2">
-                <div className="h-7 w-20 bg-[#1C1C1C] rounded" />
-                <div className="h-7 w-16 border border-[#2A2A2A] rounded" />
-              </div>
-              <div className="grid grid-cols-3 gap-2 pt-4">
-                <div className="aspect-square bg-[#1C1C1C]/40 rounded" />
-                <div className="aspect-square bg-[#1C1C1C]/40 rounded" />
-                <div className="aspect-square bg-[#1C1C1C]/40 rounded" />
-              </div>
+            <div>
+              <p className="text-[12px] font-medium text-[#E4E4E7]">Preparing your design</p>
+              <p className="mt-1 text-[10px] text-[#71717A]">Live preview will begin shortly</p>
             </div>
           </div>
         )}
 
-        {/* Finished Canvas Surface */}
-        {isDone && image.imageUrl && (
-          // next/image routes the full-res Cloudinary source through the
-          // same-origin /_next/image optimizer (AVIF/WebP, resized to the frame
-          // box via `sizes`) — the formats configured in next.config.ts that the
-          // raw <img> never used. `fill` positions it against the relative
-          // parent. crossOrigin stays "anonymous" so the html-to-image thumbnail
-          // capture doesn't taint the canvas; unoptimized would defeat the whole
-          // point, and serving from same-origin keeps the snapshot untainted.
-          <Image
-            src={image.imageUrl}
-            alt={image.name}
-            fill
-            // Frames render at bounded widths on the canvas; cap the optimizer's
-            // target so it doesn't fetch full-res for a ~600px box.
-            sizes="(max-width: 768px) 90vw, 600px"
-            crossOrigin="anonymous"
-            className="object-cover pointer-events-none brightness-[0.95] contrast-[1.05]"
-            onLoad={handleImageLoad}
+        {(isGenerating || image.htmlContent) && (
+          <iframe
+            ref={iframeRef}
+            data-canvas-frame-id={frameId}
+            title={image.name}
+            srcDoc={documentHtml}
+            sandbox="allow-scripts"
+            onLoad={publishFrameHtml}
+            className={cn(
+              "origin-top-left border-0 bg-white pointer-events-none transition-opacity duration-150",
+              isFrameReady ? "opacity-100" : "opacity-0"
+            )}
+            style={{
+              width: image.width,
+              height: image.height,
+              transform: `scale(${frameScale})`,
+            }}
           />
+        )}
+
+        {isGenerating && (image.streamedHtml || image.htmlContent) && (
+          <div className="absolute inset-x-0 top-0 flex h-9 items-center gap-2 border-b border-[#2A2A2A] bg-[#0A0A0A]/85 px-3 backdrop-blur-sm">
+            <LoaderCircle className="size-3 animate-spin text-[#FFB800]" />
+            <span className="text-[10px] font-medium text-[#D4D4D8]">
+              {image.streamedHtml ? "Building live preview" : "Updating design"}
+            </span>
+          </div>
         )}
         
         {/* Fallback Failure Surface */}

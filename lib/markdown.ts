@@ -45,7 +45,6 @@ function factsBlock(): string {
     `- **Platforms:** ${LATERON_FACTS.platforms}`,
     `- **Export:** ${LATERON_FACTS.export}`,
     `- **Pricing:** ${LATERON_FACTS.pricing}`,
-    `- **Credits:** ${LATERON_FACTS.perGeneration}`,
   ].join("\n");
 }
 
@@ -91,8 +90,6 @@ export function renderHomeMarkdown(): string {
     "  designers and freelancers who need high-quality mockups on demand.",
     "- **Ultimate — $30/month:** 200 generation credits per month, for design",
     "  teams and agencies that need more volume.",
-    "",
-    "Each generation uses one credit; each edit uses half a credit.",
     "",
     "## FAQ",
     ""

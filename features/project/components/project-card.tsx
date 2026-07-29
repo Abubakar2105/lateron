@@ -11,9 +11,6 @@ interface Project {
   id: string;
   name: string;
   createdAt: string;
-  // Single per-project dashboard preview (canvas snapshot), null until the
-  // first generation captures one. `screenCount` drives the "N SCREENS" label.
-  thumbnail: string | null;
   screenCount: number;
 }
 
@@ -92,7 +89,7 @@ const ProjectCard = memo(function ProjectCard({
             aria-label={`Open ${project.name}`}
             className="w-full text-left block bg-[#09090B] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-inset"
           >
-            <ProjectThumbnail thumbnail={project.thumbnail} />
+            <ProjectThumbnail />
           </button>
 
           <div className="absolute top-2 right-2 z-30">

@@ -7,67 +7,81 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { loadProjectMessages, loadProjectMessagesPage, clearProjectMessages } from "@/features/chat/lib/chat-history";
+import { clearProjectMessages, MAX_MESSAGE_PAGE_SIZE } from "@/features/chat/lib/chat-history";
 import { getDbUserId } from "@/lib/auth";
 import { isValidObjectId } from "@/lib/validation";
+
+const messageSelect = {
+  id: true,
+  role: true,
+  content: true,
+  frameId: true,
+  isError: true,
+  createdAt: true,
+} as const;
 
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-
   const { userId, reason } = await getDbUserId();
+
   if (!userId) {
     return reason === "UNAUTHENTICATED"
       ? NextResponse.json({ error: "Unauthorized" }, { status: 401 })
       : NextResponse.json({ error: "Account not set up. Please refresh." }, { status: 403 });
   }
 
-  // Guard the ObjectId shape before querying — a malformed id would otherwise
-  // make Prisma throw a raw 500. A bad shape is treated as not-found.
   if (!isValidObjectId(id)) {
     return NextResponse.json({ error: "Project not found" }, { status: 404 });
   }
 
+  const url = new URL(req.url);
+  const cursor = url.searchParams.get("cursor");
+  const limitParam = Number(url.searchParams.get("limit"));
+  const isPaged = cursor !== null || Number.isFinite(limitParam);
+  const limit = isPaged
+    ? Math.min(
+        Math.max(1, Number.isFinite(limitParam) && limitParam > 0 ? Math.floor(limitParam) : 50),
+        MAX_MESSAGE_PAGE_SIZE
+      )
+    : 50;
+
   const project = await prisma.project.findFirst({
     where: { id, userId },
-    select: { id: true },
+    select: {
+      messages: {
+        where: { isError: false },
+        orderBy: { createdAt: "desc" },
+        take: isPaged ? limit + 1 : limit,
+        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+        select: messageSelect,
+      },
+    },
   });
 
   if (!project) {
     return NextResponse.json({ error: "Project not found" }, { status: 404 });
   }
 
-  // Optional pagination for older-history back-fill. With no query params this
-  // returns the newest 50 messages in `{ messages }` — identical to before, so
-  // the canvas mount is unaffected. `?cursor=<messageId>&limit=<n>` returns the
-  // page of older messages before that cursor, adding `nextCursor`.
-  const url = new URL(req.url);
-  const cursor = url.searchParams.get("cursor");
-  const limitParam = Number(url.searchParams.get("limit"));
-  const isPaged = cursor !== null || Number.isFinite(limitParam);
+  const hasMore = isPaged && project.messages.length > limit;
+  const page = hasMore ? project.messages.slice(0, limit) : project.messages;
+  const nextCursor = hasMore ? page[page.length - 1].id : null;
+  const messages = page.reverse();
 
-  if (!isPaged) {
-    const messages = await loadProjectMessages(id, 50);
-    return NextResponse.json({ messages });
-  }
-
-  const { messages, nextCursor } = await loadProjectMessagesPage({
-    projectId: id,
-    cursor,
-    limit: Number.isFinite(limitParam) && limitParam > 0 ? Math.floor(limitParam) : 50,
-  });
-  return NextResponse.json({ messages, nextCursor });
+  return isPaged
+    ? NextResponse.json({ messages, nextCursor })
+    : NextResponse.json({ messages });
 }
 
 export async function DELETE(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-
   const { userId, reason } = await getDbUserId();
+
   if (!userId) {
     return reason === "UNAUTHENTICATED"
       ? NextResponse.json({ error: "Unauthorized" }, { status: 401 })

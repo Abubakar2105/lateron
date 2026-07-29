@@ -12,6 +12,7 @@
  * Clerk widget (a Client Component) is passed in as `children`.
  */
 
+import BrandLogo from "@/components/brand-logo";
 import Link from "next/link";
 import { ArrowLeft, Check } from "lucide-react";
 
@@ -48,13 +49,8 @@ export default function AuthShell({
 
         {/* Brand + back link */}
         <div className="relative flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5 font-semibold text-[15px] tracking-[-0.01em]">
-            <div className="grid h-6 w-6 place-items-center rounded-md bg-[#FFB800] font-mono text-[13px] font-bold text-[#0A0A0A]">
-              L
-            </div>
-            <span>
-              Lateron<span className="text-[#FFB800]"> . </span>AI
-            </span>
+          <Link href="/" className="flex min-w-0 items-center">
+            <BrandLogo imageClassName="size-8" />
           </Link>
           <Link
             href="/"
@@ -106,13 +102,8 @@ export default function AuthShell({
               value props, a way back) since the desktop persuasion panel is hidden. */}
           <div className="mb-6 lg:hidden">
             <div className="mb-6 flex items-center justify-between">
-              <Link href="/" className="flex items-center gap-2.5 font-semibold text-[15px] tracking-[-0.01em]">
-                <div className="grid h-6 w-6 place-items-center rounded-md bg-[#FFB800] font-mono text-[13px] font-bold text-[#0A0A0A]">
-                  L
-                </div>
-                <span>
-                  Lateron<span className="text-[#FFB800]"> . </span>AI
-                </span>
+              <Link href="/" className="flex min-w-0 items-center">
+                <BrandLogo imageClassName="size-8" />
               </Link>
               <Link
                 href="/"

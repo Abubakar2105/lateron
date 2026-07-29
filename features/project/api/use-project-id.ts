@@ -36,6 +36,8 @@ export const useGetProjectMessages = (projectId: string) => {
       return res.data.messages ?? [];
     },
     enabled: !!projectId,
+    retry: (failureCount, error) =>
+      !(axios.isAxiosError(error) && error.response?.status === 404) && failureCount < 1,
     // Seeded from the server payload by canvas-shell.tsx; hold it fresh briefly
     // so the canvas mount doesn't re-fetch history it already has.
     staleTime: 60_000,
@@ -49,7 +51,7 @@ export const useRenameProject = () => {
       await axios.patch(`/api/project/${id}`, { name }).then((res) => res.data),
     onSuccess: (data, variable) => {
       // Patch the single-project cache…
-      queryClient.setQueryData(["project", variable.id], (old: any) =>
+      queryClient.setQueryData<{ name: string }>(["project", variable.id], (old) =>
         old ? { ...old, name: variable.name } : old
       );
       // …and keep the dashboard list in sync (was showing a stale name).
