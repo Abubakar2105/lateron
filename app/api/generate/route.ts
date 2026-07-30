@@ -112,7 +112,7 @@ const diagnosticFetch: typeof fetch = async (input, init) => {
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
-  baseURL: "https://example.invalid/v1",
+  baseURL: "https://agentrouter.org/v1",
   timeout: 290_000,
   fetch: diagnosticFetch,
   defaultHeaders: {
