@@ -63,11 +63,13 @@ ${safeHtml}
 export function getHTMLWrapper(
   html: string,
   title = "Untitled",
-  frameId = ""
+  frameId = "",
+  viewportHeight?: number
 ) {
   const safeTitle = escapeHtml(title);
   const safeFrameId = escapeScriptValue(frameId);
   const safeHtml = prepareFrameHtml(html);
+  const safeViewportHeight = Math.max(1, viewportHeight ?? 900);
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -86,6 +88,8 @@ export function getHTMLWrapper(
 html, body { width: 100%; min-height: 0; }
 body { font-family: "Plus Jakarta Sans", sans-serif; -webkit-font-smoothing: antialiased; }
 #root { width: 100%; min-height: 0; }
+.h-screen { height: ${safeViewportHeight}px !important; }
+.min-h-screen { min-height: ${safeViewportHeight}px !important; }
 * { scrollbar-width: none; -ms-overflow-style: none; }
 *::-webkit-scrollbar { display: none; }
 .builder-hover { box-shadow: inset 0 0 0 2px #3b82f6 !important; cursor: pointer !important; }
@@ -107,17 +111,11 @@ ${safeHtml}
   let heightCheckTimeout = 0;
 
   const getContentHeight = () => {
-    const documentElement = document.documentElement;
-    const body = document.body;
-    const contentHeight = contentEl?.getBoundingClientRect().height ?? 0;
+    const contentRect = contentEl?.getBoundingClientRect();
     return Math.ceil(Math.max(
-      documentElement?.scrollHeight ?? 0,
-      documentElement?.offsetHeight ?? 0,
-      documentElement?.clientHeight ?? 0,
-      body?.scrollHeight ?? 0,
-      body?.offsetHeight ?? 0,
-      body?.clientHeight ?? 0,
-      contentHeight,
+      contentEl?.scrollHeight ?? 0,
+      contentEl?.offsetHeight ?? 0,
+      contentRect?.bottom ?? 0,
       1
     ));
   };

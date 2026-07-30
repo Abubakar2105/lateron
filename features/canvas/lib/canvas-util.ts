@@ -93,6 +93,9 @@ export const getFrameDimensions = (img: ScreenImage) => {
 
 export const isLikelyMobile = (img: ScreenImage) => img.viewport === "mobile";
 
+export const getDesignViewportHeight = (viewport: ScreenImage["viewport"]) =>
+  viewport === "mobile" ? 844 : 900;
+
 export const getStreamedViewport = (html: string) =>
   /data-viewport=["']mobile["']/i.test(html)
     ? { viewport: "mobile" as const, width: 390 }

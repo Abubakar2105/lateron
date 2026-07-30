@@ -337,7 +337,11 @@ export async function POST(req: NextRequest) {
         );
 
         for await (const chunk of completion) {
-          outputTokens = chunk.usage?.completion_tokens ?? outputTokens;
+          const usage = chunk.usage;
+          if (usage) {
+            const reasoningTokens = usage.completion_tokens_details?.reasoning_tokens ?? 0;
+            outputTokens = Math.max(0, usage.completion_tokens - reasoningTokens);
+          }
           finishReason = chunk.choices[0]?.finish_reason ?? finishReason;
           const delta = chunk.choices[0]?.delta?.content ?? "";
           if (!delta) continue;

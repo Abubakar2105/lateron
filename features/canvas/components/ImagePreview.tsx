@@ -4,6 +4,7 @@ import React, { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Code2, Download, LoaderCircle, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { ScreenImage } from "@/features/canvas/types/screens";
 import { downloadFramePng } from "@/features/canvas/lib/download";
+import { getDesignViewportHeight } from "@/features/canvas/lib/canvas-util";
 import { getHTMLWrapper } from "@/lib/html-wrapper";
 
 function ImagePreview({
@@ -26,8 +27,13 @@ function ImagePreview({
   const [pngError, setPngError] = useState<string | null>(null);
   const frameId = image.canvasId ?? image.id;
   const documentHtml = useMemo(
-    () => getHTMLWrapper(image.htmlContent, image.name, frameId),
-    [image.htmlContent, image.name, frameId]
+    () => getHTMLWrapper(
+      image.htmlContent,
+      image.name,
+      frameId,
+      getDesignViewportHeight(image.viewport)
+    ),
+    [image.htmlContent, image.name, image.viewport, frameId]
   );
 
   useEffect(() => {

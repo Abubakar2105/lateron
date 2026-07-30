@@ -1,6 +1,6 @@
 "use client";
 
-import React, { memo, useCallback, useEffect, useRef, useState } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { getHTMLWrapper, prepareFrameHtml } from "@/lib/html-wrapper";
 import { ScreenImage } from "@/features/canvas/types/screens";
@@ -17,6 +17,7 @@ import {
   CURSOR_CLASS_FOR_DIR,
   getHandleStyle,
   getFrameDimensions,
+  getDesignViewportHeight,
   isLikelyMobile,
   clamp,
 } from "../lib/canvas-util";
@@ -65,8 +66,14 @@ function DesignScreen({
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isFrameReady, setIsFrameReady] = useState(false);
   const frameId = image.canvasId ?? image.id;
-  const [documentHtml] = useState(() =>
-    getHTMLWrapper(image.htmlContent, image.name, frameId)
+  const documentHtml = useMemo(
+    () => getHTMLWrapper(
+      image.htmlContent,
+      image.name,
+      frameId,
+      getDesignViewportHeight(image.viewport)
+    ),
+    [frameId, image.htmlContent, image.name, image.viewport]
   );
   const frameScale = w / image.width;
   const renderedHtml = image.streamedHtml ?? image.htmlContent;
