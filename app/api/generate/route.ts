@@ -361,7 +361,10 @@ export async function POST(req: NextRequest) {
       let firstChunkKeys: string[] = [];
       let firstChoiceKeys: string[] = [];
       let upstreamStatus: number | null = null;
+      let upstreamUrl: string | null = null;
+      let upstreamRedirected = false;
       let upstreamHeaders: Record<string, string | null> = {};
+      let upstreamBodyPreview: string | null = null;
       let startedAt = Date.now();
       let settledBalance = creditReservation.balance;
       const upstreamController = new AbortController();
@@ -396,6 +399,8 @@ export async function POST(req: NextRequest) {
         );
         const { data: completion, response: upstreamResponse } = await completionRequest.withResponse();
         upstreamStatus = upstreamResponse.status;
+        upstreamUrl = upstreamResponse.url;
+        upstreamRedirected = upstreamResponse.redirected;
         upstreamHeaders = {
           contentType: upstreamResponse.headers.get("content-type"),
           contentLength: upstreamResponse.headers.get("content-length"),
@@ -406,6 +411,16 @@ export async function POST(req: NextRequest) {
             upstreamResponse.headers.get("request-id") ??
             upstreamResponse.headers.get("cf-ray"),
         };
+        if (upstreamHeaders.contentType?.includes("text/html")) {
+          upstreamBodyPreview = (await upstreamResponse.clone().text())
+            .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+            .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+            .replace(/<[^>]+>/g, " ")
+            .replace(/\s+/g, " ")
+            .trim()
+            .slice(0, 1_000);
+          throw new Error("The model provider returned an HTML page instead of a completion stream");
+        }
 
         for await (const chunk of completion) {
           chunkCount += 1;
@@ -432,7 +447,10 @@ export async function POST(req: NextRequest) {
           firstChunkKeys,
           firstChoiceKeys,
           upstreamStatus,
+          upstreamUrl,
+          upstreamRedirected,
           upstreamHeaders,
+          upstreamBodyPreview,
         });
 
         settledBalance = await settleCharge(outputTokens);
