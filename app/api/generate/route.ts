@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { auth, currentUser } from "@clerk/nextjs/server";
-import OpenAI, { RateLimitError } from "openai";
+import OpenAI, { APIError, RateLimitError } from "openai";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { parseBody } from "@/lib/validation";
@@ -20,10 +20,101 @@ import {
 } from "@/features/credits/lib/credits";
 import { MAX_USER_MESSAGES_PER_PROJECT } from "@/features/chat/lib/chat-history";
 
+const UPSTREAM_BODY_PREVIEW_LIMIT = 16_384;
+const SENSITIVE_HEADERS = new Set([
+  "authorization",
+  "cookie",
+  "proxy-authorization",
+  "set-cookie",
+  "x-api-key",
+]);
+
+function getLoggedHeaders(headers: Headers): Record<string, string> {
+  return Object.fromEntries(
+    Array.from(headers.entries(), ([name, value]) => [
+      name,
+      SENSITIVE_HEADERS.has(name.toLowerCase()) ? "[REDACTED]" : value,
+    ])
+  );
+}
+
+function getRuntimeDiagnostics() {
+  return {
+    node: process.version,
+    platform: process.platform,
+    arch: process.arch,
+    vercel: process.env.VERCEL === "1",
+    vercelEnv: process.env.VERCEL_ENV ?? null,
+    vercelRegion: process.env.VERCEL_REGION ?? process.env.VERCEL_FUNCTION_REGION ?? null,
+    deploymentId: process.env.VERCEL_DEPLOYMENT_ID ?? null,
+  };
+}
+
+const diagnosticFetch: typeof fetch = async (input, init) => {
+  const startedAt = Date.now();
+  const request = new Request(input, init);
+
+  try {
+    const response = await fetch(request);
+    const contentType = response.headers.get("content-type") ?? "";
+    const expectedResponse = response.ok && (
+      contentType.includes("text/event-stream") || contentType.includes("application/json")
+    );
+    let bodyPreview: string | null = null;
+    let bodyTruncated = false;
+
+    if (!expectedResponse) {
+      const body = await response.clone().text().catch((error: unknown) =>
+        `[response body unreadable: ${error instanceof Error ? error.message : String(error)}]`
+      );
+      bodyPreview = body.slice(0, UPSTREAM_BODY_PREVIEW_LIMIT);
+      bodyTruncated = body.length > UPSTREAM_BODY_PREVIEW_LIMIT;
+    }
+
+    console.info("[generate:upstream] response", {
+      request: {
+        method: request.method,
+        url: request.url,
+        headers: getLoggedHeaders(request.headers),
+      },
+      response: {
+        status: response.status,
+        statusText: response.statusText,
+        url: response.url,
+        redirected: response.redirected,
+        headers: getLoggedHeaders(response.headers),
+        bodyPreview,
+        bodyTruncated,
+      },
+      durationMs: Date.now() - startedAt,
+      runtime: getRuntimeDiagnostics(),
+    });
+
+    return response;
+  } catch (error) {
+    console.error("[generate:upstream] fetch failed", {
+      request: {
+        method: request.method,
+        url: request.url,
+        headers: getLoggedHeaders(request.headers),
+      },
+      error: {
+        name: error instanceof Error ? error.name : typeof error,
+        message: error instanceof Error ? error.message : String(error),
+        cause: error instanceof Error && error.cause != null ? String(error.cause) : null,
+      },
+      durationMs: Date.now() - startedAt,
+      runtime: getRuntimeDiagnostics(),
+    });
+    throw error;
+  }
+};
+
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
   baseURL: "https://example.invalid/v1",
   timeout: 290_000,
+  fetch: diagnosticFetch,
   defaultHeaders: {
     "User-Agent": "redacted-client/0.21.1 (win32; x64)",
      "x-stainless-arch": "x64",
@@ -37,10 +128,9 @@ const openai = new OpenAI({
       "sec-fetch-mode": "cors",
       "accept-encoding": "gzip, deflate",
   },
-  
+
   maxRetries: 0,
 });
-
 const activeUpstreamRequests = new Map<string, AbortController>();
 
 export const maxDuration = 300;
@@ -400,13 +490,30 @@ export async function POST(req: NextRequest) {
             retryAfter
           );
         } else {
+          const apiError = error instanceof APIError ? error : null;
+          const cause = error instanceof Error ? error.cause : null;
           console.error(`[generate:${reqId}] model call failed`, {
-            userId: dbUser.id,
-            projectId,
             operation,
-            editFrameId,
+            editFrameId: editFrameId ?? null,
             model,
-          }, error);
+            maxOutputTokens,
+            error: {
+              name: error instanceof Error ? error.name : typeof error,
+              message: error instanceof Error ? error.message : String(error),
+              stack: error instanceof Error ? error.stack ?? null : null,
+              status: apiError?.status ?? null,
+              code: apiError?.code ?? null,
+              type: apiError?.type ?? null,
+              param: apiError?.param ?? null,
+              requestId: apiError?.requestID ?? null,
+              headers: apiError?.headers ? getLoggedHeaders(apiError.headers) : null,
+              body: apiError?.error ?? null,
+              cause: cause instanceof Error
+                ? { name: cause.name, message: cause.message, stack: cause.stack ?? null }
+                : cause == null ? null : String(cause),
+            },
+            runtime: getRuntimeDiagnostics(),
+          });
           await finishFailed(`Code generation failed. Credits refunded. (ref ${reqId})`);
         }
         return;
