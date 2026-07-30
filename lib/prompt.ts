@@ -1,4 +1,4 @@
-export const DEFAULT_DESIGN_MODEL = "gpt-5.6-sol" as const;
+export const DEFAULT_DESIGN_MODEL = "inclusionai/ling-3.0-flash:free" as const;
 
 export type DesignModel = typeof DEFAULT_DESIGN_MODEL;
 

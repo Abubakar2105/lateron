@@ -107,11 +107,19 @@ ${safeHtml}
   let heightCheckTimeout = 0;
 
   const getContentHeight = () => {
-    if (!contentEl) return 1;
-    const rect = contentEl.getBoundingClientRect();
-    const styles = window.getComputedStyle(contentEl);
-    const marginBottom = Number.parseFloat(styles.marginBottom) || 0;
-    return Math.ceil(Math.max(rect.height + marginBottom, contentEl.scrollHeight, 1));
+    const documentElement = document.documentElement;
+    const body = document.body;
+    const contentHeight = contentEl?.getBoundingClientRect().height ?? 0;
+    return Math.ceil(Math.max(
+      documentElement?.scrollHeight ?? 0,
+      documentElement?.offsetHeight ?? 0,
+      documentElement?.clientHeight ?? 0,
+      body?.scrollHeight ?? 0,
+      body?.offsetHeight ?? 0,
+      body?.clientHeight ?? 0,
+      contentHeight,
+      1
+    ));
   };
 
   const sendHeight = () => {

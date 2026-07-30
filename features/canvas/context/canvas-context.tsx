@@ -402,7 +402,7 @@ export const CanvasProvider = ({
               streamedHtml: undefined,
               viewport: data.viewport ?? frame.viewport,
               width: data.width ?? frame.width,
-              height: frame.height,
+              height: data.height ?? frame.height,
               status: "done" as const,
               x: data.x ?? frame.x,
               y: data.y ?? frame.y,
