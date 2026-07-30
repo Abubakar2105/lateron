@@ -13,13 +13,13 @@ OUTPUT CONTRACT
 - Return only body HTML. No markdown fences, explanations, <!DOCTYPE>, <html>, <head>, <body>, CSS imports, or Tailwind config.
 - Use Tailwind utility classes, semantic HTML, and Iconify icons with <iconify-icon icon="...">.
 - The first element must include data-viewport="web" or data-viewport="mobile". Infer the platform from the brief. Use web when unspecified.
-- The result must render immediately inside an isolated frame. Keep any optional JavaScript inline and minimal.
+- The result must render immediately inside an isolated frame. Keep any optional JavaScript inline and minimal for animation.
 - Use realistic, specific copy and data. Never use lorem ipsum, "Feature 1", fake placeholder labels, or repetitive filler.
 
 QUALITY DIRECTION
 - Make a decisive art direction appropriate to the product, audience, and industry. The interface should feel commissioned, not template-generated.
 - Avoid AI slop: no purple/blue gradients, default corporate blue, gratuitous glowing orbs, excessive glassmorphism, generic bento-card wallpaper, random pills, or a dark theme by default.
-- Choose a restrained palette with one purposeful accent. Use warm neutrals, visually appealing,ink, cream, charcoal, forest, rust, coral, ochre, burgundy, or another contextually credible palette.
+- Choose a restrained palette with one purposeful accent. Use visually appealing,ink, cream, charcoal, forest, rust, coral, ochre, burgundy, or another contextually credible palette.
 - Establish a clear type hierarchy with Plus Jakarta Sans, Playfair Display, or JetBrains Mono. Use display typography selectively and keep body copy readable.
 - Prefer strong composition, spacing, alignment, and content hierarchy over decoration. Vary radius, borders, and shadow only when the visual system calls for it.
 - Create depth through layout, scale, imagery, texture, and contrast rather than arbitrary gradients. Use remote images only from images.unsplash.com when imagery materially improves the design; always provide useful alt text.
