@@ -38,6 +38,42 @@ export const runtime = "nodejs";
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
 const MAX_DESIGN_OUTPUT_TOKENS = 32_000;
 
+function getErrorDetails(error: unknown) {
+  if (!error || typeof error !== "object") return { value: String(error) };
+
+  const candidate = error as {
+    name?: unknown;
+    message?: unknown;
+    stack?: unknown;
+    status?: unknown;
+    code?: unknown;
+    type?: unknown;
+    requestID?: unknown;
+    request_id?: unknown;
+    headers?: unknown;
+    cause?: unknown;
+  };
+  const headers = candidate.headers instanceof Headers
+    ? Object.fromEntries(candidate.headers.entries())
+    : candidate.headers && typeof candidate.headers === "object"
+      ? Object.fromEntries(
+          Object.entries(candidate.headers as Record<string, unknown>).map(([key, value]) => [key, String(value)])
+        )
+      : undefined;
+
+  return {
+    name: String(candidate.name ?? error.constructor.name),
+    message: String(candidate.message ?? ""),
+    stack: typeof candidate.stack === "string" ? candidate.stack : undefined,
+    status: candidate.status,
+    code: candidate.code,
+    type: candidate.type,
+    requestId: candidate.requestID ?? candidate.request_id,
+    headers,
+    cause: candidate.cause instanceof Error ? { name: candidate.cause.name, message: candidate.cause.message } : candidate.cause,
+  };
+}
+
 const GenerateSchema = z.object({
   prompt: z.string().trim().min(1, "prompt is required").max(4000),
   projectId: z.string().regex(OBJECT_ID, "invalid projectId"),
@@ -320,6 +356,11 @@ export async function POST(req: NextRequest) {
       let generatedHtml = "";
       let outputTokens = 0;
       let finishReason: string | null = null;
+      let chunkCount = 0;
+      let contentChunkCount = 0;
+      let firstChunkKeys: string[] = [];
+      let firstChoiceKeys: string[] = [];
+      let startedAt = Date.now();
       let settledBalance = creditReservation.balance;
       const upstreamController = new AbortController();
       const abortUpstream = () => upstreamController.abort();
@@ -327,6 +368,20 @@ export async function POST(req: NextRequest) {
       activeUpstreamRequests.set(assistantMessageId, upstreamController);
 
       try {
+        startedAt = Date.now();
+        console.info(`[generate:${reqId}] model call started`, {
+          userId: dbUser.id,
+          projectId,
+          operation,
+          editFrameId,
+          model,
+          maxOutputTokens,
+          creditOutputTokenLimit,
+          provider: new URL(openai.baseURL).host,
+          basePath: new URL(openai.baseURL).pathname,
+          timeoutMs: 290_000,
+        });
+
         const completion = await openai.chat.completions.create(
           {
             model,
@@ -339,13 +394,30 @@ export async function POST(req: NextRequest) {
         );
 
         for await (const chunk of completion) {
+          chunkCount += 1;
+          if (chunkCount === 1) {
+            firstChunkKeys = Object.keys(chunk);
+            firstChoiceKeys = Object.keys(chunk.choices[0] ?? {});
+          }
           outputTokens = chunk.usage?.completion_tokens ?? outputTokens;
           finishReason = chunk.choices[0]?.finish_reason ?? finishReason;
           const delta = chunk.choices[0]?.delta?.content ?? "";
           if (!delta) continue;
+          contentChunkCount += 1;
           generatedHtml += delta;
           send({ type: "delta", html: delta });
         }
+
+        console.info(`[generate:${reqId}] model call completed`, {
+          durationMs: Date.now() - startedAt,
+          chunkCount,
+          contentChunkCount,
+          generatedCharacters: generatedHtml.length,
+          outputTokens,
+          finishReason,
+          firstChunkKeys,
+          firstChoiceKeys,
+        });
 
         settledBalance = await settleCharge(outputTokens);
         if (finishReason === "length" && creditLimited) {
@@ -395,7 +467,21 @@ export async function POST(req: NextRequest) {
             operation,
             editFrameId,
             model,
-          }, error);
+            provider: new URL(openai.baseURL).host,
+            durationMs: Date.now() - startedAt,
+            maxOutputTokens,
+            creditOutputTokenLimit,
+            chunkCount,
+            contentChunkCount,
+            generatedCharacters: generatedHtml.length,
+            outputTokens,
+            finishReason,
+            firstChunkKeys,
+            firstChoiceKeys,
+            requestAborted: req.signal.aborted,
+            upstreamAborted: upstreamController.signal.aborted,
+            error: getErrorDetails(error),
+          });
           await finishFailed(`Code generation failed. Credits refunded. (ref ${reqId})`);
         }
         return;
