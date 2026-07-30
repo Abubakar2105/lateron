@@ -20,11 +20,32 @@ import {
 } from "@/features/credits/lib/credits";
 import { MAX_USER_MESSAGES_PER_PROJECT } from "@/features/chat/lib/chat-history";
 
+const modelFetch: typeof fetch = async (input, init) => {
+  const response = await fetch(input, init);
+  const contentType = response.headers.get("content-type") ?? "";
+
+  if (contentType.toLowerCase().includes("text/html")) {
+    const body = await response.clone().text();
+    console.error("[generate] model upstream returned HTML", {
+      url: response.url || String(input),
+      status: response.status,
+      statusText: response.statusText,
+      contentType,
+      contentLength: response.headers.get("content-length"),
+      bodyLength: body.length,
+      bodyPreview: body.slice(0, 1_000).replace(/\s+/g, " "),
+    });
+  }
+
+  return response;
+};
+
 const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
   timeout: 290_000,
   maxRetries: 0,
-  baseURL: "https://api.xyris.site/"
+  baseURL: "https://api.xyris.in/",
+  fetch: modelFetch,
 });
 
 const activeUpstreamRequests = new Map<string, AbortController>();
@@ -203,11 +224,14 @@ export async function POST(req: NextRequest) {
   const maxOutputTokens = Math.min(creditOutputTokenLimit, MAX_DESIGN_OUTPUT_TOKENS);
   const creditLimited = creditOutputTokenLimit <= MAX_DESIGN_OUTPUT_TOKENS;
 
+  let userMessageId: string;
   let assistantMessageId: string;
   try {
-    await prisma.message.create({
+    const userMessage = await prisma.message.create({
       data: { projectId, role: "user", content: prompt, isError: false },
+      select: { id: true },
     });
+    userMessageId = userMessage.id;
     const assistantMessage = await prisma.message.create({
       data: {
         projectId,
@@ -288,11 +312,19 @@ export async function POST(req: NextRequest) {
         });
         return user?.credits ?? 0;
       };
+      const releaseFailedGeneration = async () => {
+        await releaseReservation();
+        await prisma.message.update({
+          where: { id: userMessageId },
+          data: { isError: true },
+        });
+      };
       const finishCanceled = async () => {
         await refundCharge("Refund: generation stopped");
+        await releaseFailedGeneration();
         await prisma.message.updateMany({
           where: { id: assistantMessageId, status: { in: ["RUNNING", "CANCELED"] } },
-          data: { status: "CANCELED", content: "Generation stopped." },
+          data: { status: "CANCELED", content: "Generation stopped.", isError: true },
         });
         send({ type: "error", success: false, canceled: true, refunded: true, error: "Generation stopped." });
         close();
@@ -304,10 +336,10 @@ export async function POST(req: NextRequest) {
         refund = true
       ) => {
         if (refund) await refundCharge(`Refund: ${message.slice(0, 80) || "generation failed"}`);
-        await releaseReservation();
+        await releaseFailedGeneration();
         await prisma.message.update({
           where: { id: assistantMessageId },
-          data: { status: "FAILED", content: message },
+          data: { status: "FAILED", content: message, isError: true },
         });
         send({ type: "error", success: false, refunded: refund, rateLimited, retryAfter, reqId, error: message });
         close();
@@ -360,10 +392,10 @@ export async function POST(req: NextRequest) {
         settledBalance = await settleCharge(outputTokens);
         if (finishReason === "max_tokens" && creditLimited) {
           const message = "You are out of credits. Get more credits to continue.";
-          await releaseReservation();
+          await releaseFailedGeneration();
           await prisma.message.update({
             where: { id: assistantMessageId },
-            data: { status: "FAILED", content: message },
+            data: { status: "FAILED", content: message, isError: true },
           });
           send({
             type: "error",
@@ -399,13 +431,7 @@ export async function POST(req: NextRequest) {
             retryAfter
           );
         } else {
-          console.error(`[generate:${reqId}] model call failed`, {
-            userId: dbUser.id,
-            projectId,
-            operation,
-            editFrameId,
-            model,
-          }, error);
+          console.error(`[generate:${reqId}] model call failed`,error);
           await finishFailed(`Code generation failed. Credits refunded. (ref ${reqId})`);
         }
         return;
