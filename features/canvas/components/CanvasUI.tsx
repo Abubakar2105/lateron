@@ -58,14 +58,14 @@ export function CanvasToolbar({
           className="pointer-events-auto absolute top-0 left-0 max-w-[calc(100vw-1.5rem)] overflow-x-auto flex flex-nowrap items-center gap-1 bg-[#0A0A0A] border border-[#2A2A2A] rounded-xl p-1.5 backdrop-blur-md shadow-2xl sm:left-1/2 sm:max-w-none sm:-translate-x-1/2"
           style={{ animation: "canvas-fade-in 0.15s ease-out" }}
         >
-          <span className="text-[10px] text-[#FFB800] font-mono font-semibold px-2.5 tabular-nums uppercase tracking-wider">
+          <span className="shrink-0 whitespace-nowrap text-[10px] text-[#FFB800] font-mono font-semibold px-2.5 tabular-nums uppercase tracking-wider">
             {selectedImageIds.length} Selected
           </span>
           <div className="w-px h-4 bg-[#2A2A2A]" />
           
           <button
             onClick={handleViewCode}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[#A8A8A8] hover:text-[#FAFAFA] hover:bg-[rgba(255,255,255,0.03)] text-[11px] font-medium transition-colors cursor-pointer"
+            className="flex shrink-0 whitespace-nowrap items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[#A8A8A8] hover:text-[#FAFAFA] hover:bg-[rgba(255,255,255,0.03)] text-[11px] font-medium transition-colors cursor-pointer"
           >
             <Code2 className="size-3.5" /> View code
           </button>
@@ -73,7 +73,7 @@ export function CanvasToolbar({
           <button
             onClick={handleDownloadPng}
             disabled={isDownloadingPng}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[#A8A8A8] hover:text-[#FAFAFA] hover:bg-[rgba(255,255,255,0.03)] text-[11px] font-medium transition-colors cursor-pointer disabled:pointer-events-none disabled:opacity-50"
+            className="flex shrink-0 whitespace-nowrap items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[#A8A8A8] hover:text-[#FAFAFA] hover:bg-[rgba(255,255,255,0.03)] text-[11px] font-medium transition-colors cursor-pointer disabled:pointer-events-none disabled:opacity-50"
           >
             {isDownloadingPng ? <LoaderCircle className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
             {isDownloadingPng ? "Preparing PNG" : "Download PNG"}
@@ -81,7 +81,7 @@ export function CanvasToolbar({
 
           <button
             onClick={deleteSelected}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-red-400 hover:bg-red-500/10 text-[11px] font-medium transition-colors cursor-pointer"
+            className="flex shrink-0 whitespace-nowrap items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-red-400 hover:bg-red-500/10 text-[11px] font-medium transition-colors cursor-pointer"
           >
             <Trash2 className="size-3.5" /> Delete
           </button>
@@ -98,7 +98,7 @@ export function CanvasToolbar({
       )}
 
       {/* Main Tools Container */}
-      <div className="pointer-events-auto ml-auto flex flex-col items-end gap-2 sm:flex-row sm:items-center">
+      <div className="pointer-events-auto ml-auto flex max-w-full flex-col items-end gap-2 sm:flex-row sm:items-center">
 
         {/* Frame count / project limit */}
         <div
