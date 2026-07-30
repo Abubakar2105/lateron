@@ -20,10 +20,66 @@ import {
 } from "@/features/credits/lib/credits";
 import { MAX_USER_MESSAGES_PER_PROJECT } from "@/features/chat/lib/chat-history";
 
+const SENSITIVE_REQUEST_HEADERS = new Set([
+  "authorization",
+  "cookie",
+  "proxy-authorization",
+  "set-cookie",
+  "x-api-key",
+]);
+const REQUEST_LOG_CHUNK_SIZE = 8_000;
+
+function redactedHeaders(headers: Headers) {
+  return Object.fromEntries(
+    Array.from(headers.entries(), ([name, value]) => [
+      name,
+      SENSITIVE_REQUEST_HEADERS.has(name.toLowerCase()) ? "[REDACTED]" : value,
+    ])
+  );
+}
+
+function logRequestBody(requestId: string, body: string) {
+  if (!body) {
+    console.log(`[openai:${requestId}] request body: <empty>`);
+    return;
+  }
+
+  const chunks = Math.ceil(body.length / REQUEST_LOG_CHUNK_SIZE);
+  for (let index = 0; index < chunks; index += 1) {
+    console.log(
+      `[openai:${requestId}] request body ${index + 1}/${chunks}: ${body.slice(index * REQUEST_LOG_CHUNK_SIZE, (index + 1) * REQUEST_LOG_CHUNK_SIZE)}`
+    );
+  }
+}
+
+async function openAIFetch(input: string | URL | Request, init?: RequestInit) {
+  const request = new Request(input, init);
+  if (process.env.OPENAI_REQUEST_LOGGING !== "true") return fetch(request);
+
+  const requestId = randomUUID().slice(0, 8);
+  console.log(`[openai:${requestId}] ${request.method} ${request.url}`);
+  console.log(`[openai:${requestId}] request headers`, redactedHeaders(request.headers));
+  logRequestBody(requestId, await request.clone().text());
+
+  try {
+    const response = await fetch(request);
+    console.log(`[openai:${requestId}] response ${response.status} ${response.statusText}`);
+    console.log(`[openai:${requestId}] response headers`, redactedHeaders(response.headers));
+    return response;
+  } catch (error) {
+    console.error(`[openai:${requestId}] transport error`, error);
+    throw error;
+  }
+}
+
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
-  baseURL: "https://example.invalid",
+  baseURL: process.env.OPENAI_BASE_URL ?? "https://example.invalid/v1",
+  fetch: openAIFetch,
   timeout: 290_000,
+  defaultHeaders: {
+    "User-Agent": "redacted-client/0.0.0 (external, cli) (node/v20.0.0)",
+  },
   maxRetries: 0,
 });
 
@@ -361,6 +417,7 @@ export async function POST(req: NextRequest) {
       let upstreamUrl: string | null = null;
       let upstreamRedirected = false;
       let upstreamHeaders: Record<string, string | null> = {};
+      let upstreamBodyPreview: string | null = null;
       let startedAt = Date.now();
       let settledBalance = creditReservation.balance;
       const upstreamController = new AbortController();
@@ -408,7 +465,14 @@ export async function POST(req: NextRequest) {
             upstreamResponse.headers.get("cf-ray"),
         };
         if (upstreamHeaders.contentType?.includes("text/html")) {
-          throw new Error("The model provider blocked the request with an HTML verification page");
+          upstreamBodyPreview = (await upstreamResponse.clone().text())
+            .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+            .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+            .replace(/<[^>]+>/g, " ")
+            .replace(/\s+/g, " ")
+            .trim()
+            .slice(0, 1_000);
+          throw new Error("The model provider returned an HTML page instead of a completion stream");
         }
 
         for await (const chunk of completion) {
@@ -439,6 +503,7 @@ export async function POST(req: NextRequest) {
           upstreamUrl,
           upstreamRedirected,
           upstreamHeaders,
+          upstreamBodyPreview,
         });
 
         settledBalance = await settleCharge(outputTokens);
@@ -504,6 +569,7 @@ export async function POST(req: NextRequest) {
             upstreamUrl,
             upstreamRedirected,
             upstreamHeaders,
+            upstreamBodyPreview,
             requestAborted: req.signal.aborted,
             upstreamAborted: upstreamController.signal.aborted,
             error: getErrorDetails(error),
