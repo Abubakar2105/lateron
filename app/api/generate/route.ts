@@ -45,6 +45,11 @@ const anthropic = new Anthropic({
   timeout: 290_000,
   maxRetries: 0,
   baseURL: "https://api.xyris.in/",
+  defaultHeaders:{
+    "User-Agent" : "Xyris-Gateway/1.0",
+    "Origin": "https://api.xyris.in/",
+    "anthropic-version": "2023-06-01"
+  },
   fetch: modelFetch,
 });
 
@@ -224,7 +229,7 @@ export async function POST(req: NextRequest) {
   const maxOutputTokens = Math.min(creditOutputTokenLimit, MAX_DESIGN_OUTPUT_TOKENS);
   const creditLimited = creditOutputTokenLimit <= MAX_DESIGN_OUTPUT_TOKENS;
 
-  let userMessageId: string;
+  let userMessageId: string | null = null;
   let assistantMessageId: string;
   try {
     const userMessage = await prisma.message.create({
@@ -253,6 +258,12 @@ export async function POST(req: NextRequest) {
       frameId: editFrameId,
     });
     await releaseReservation();
+    if (userMessageId) {
+      await prisma.message.update({
+        where: { id: userMessageId },
+        data: { isError: true },
+      });
+    }
     console.error(`[generate:${reqId}] failed to persist generation`, error);
     return NextResponse.json({ error: `Generation could not be started. (ref ${reqId})` }, { status: 500 });
   }
