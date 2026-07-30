@@ -15,7 +15,7 @@ import { z } from "zod";
 
 const serverEnvSchema = z.object({
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
-  OPENAI_API_KEY: z.string().min(1, "OPENAI_API_KEY is required"),
+  ANTHROPIC_API_KEY: z.string().min(1, "ANTHROPIC_API_KEY is required"),
 
   // Clerk auth. The publishable key is client-safe (NEXT_PUBLIC_) but still
   // required for the SDK to boot; the secret key authenticates server calls.

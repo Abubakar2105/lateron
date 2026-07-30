@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { auth, currentUser } from "@clerk/nextjs/server";
-import OpenAI, { RateLimitError } from "openai";
+import Anthropic, { RateLimitError } from "@anthropic-ai/sdk";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { parseBody } from "@/lib/validation";
@@ -20,12 +20,11 @@ import {
 } from "@/features/credits/lib/credits";
 import { MAX_USER_MESSAGES_PER_PROJECT } from "@/features/chat/lib/chat-history";
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-  baseURL: "https://openrouter.ai/api/v1",
+const anthropic = new Anthropic({
+  apiKey: process.env.ANTHROPIC_API_KEY,
   timeout: 290_000,
- 
   maxRetries: 0,
+  baseURL: "https://api.xyris.site/"
 });
 
 const activeUpstreamRequests = new Map<string, AbortController>();
@@ -325,32 +324,41 @@ export async function POST(req: NextRequest) {
       activeUpstreamRequests.set(assistantMessageId, upstreamController);
 
       try {
-        const completion = await openai.chat.completions.create(
+        const completion = await anthropic.messages.create(
           {
             model,
             stream: true,
-            stream_options: { include_usage: true },
-            max_completion_tokens: maxOutputTokens,
-            messages: [{ role: "user", content: buildDesignPrompt(prompt, existingFrame?.htmlContent ?? undefined) }],
+            max_tokens: maxOutputTokens,
+            messages: [
+              {
+                role: "user",
+                content: buildDesignPrompt(prompt, existingFrame?.htmlContent ?? undefined),
+              },
+            ],
           },
           { signal: upstreamController.signal }
         );
 
-        for await (const chunk of completion) {
-          const usage = chunk.usage;
-          if (usage) {
-            const reasoningTokens = usage.completion_tokens_details?.reasoning_tokens ?? 0;
-            outputTokens = Math.max(0, usage.completion_tokens - reasoningTokens);
+        for await (const event of completion) {
+          if (event.type === "message_start") {
+            outputTokens = event.message.usage.output_tokens;
+            continue;
           }
-          finishReason = chunk.choices[0]?.finish_reason ?? finishReason;
-          const delta = chunk.choices[0]?.delta?.content ?? "";
+          if (event.type === "message_delta") {
+            outputTokens = event.usage.output_tokens;
+            finishReason = event.delta.stop_reason ?? finishReason;
+            continue;
+          }
+          if (event.type !== "content_block_delta" || event.delta.type !== "text_delta") continue;
+
+          const delta = event.delta.text;
           if (!delta) continue;
           generatedHtml += delta;
           send({ type: "delta", html: delta });
         }
 
         settledBalance = await settleCharge(outputTokens);
-        if (finishReason === "length" && creditLimited) {
+        if (finishReason === "max_tokens" && creditLimited) {
           const message = "You are out of credits. Get more credits to continue.";
           await releaseReservation();
           await prisma.message.update({
