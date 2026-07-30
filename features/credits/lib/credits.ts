@@ -16,7 +16,7 @@
  * display only (next renewal date), never used to zero out credits.
  *
  * Cost per operation:
- *   1 credit per 2,000 output tokens, charged proportionally.
+ *   1 credit per 4,000 output tokens, charged proportionally.
  */
 
 import prisma from "@/lib/prisma"
@@ -41,7 +41,7 @@ export const PLAN_CREDITS: Record<any, any> = {
   ULTIMATE: 200,
 };
 
-export const OUTPUT_TOKENS_PER_CREDIT = 2_000;
+export const OUTPUT_TOKENS_PER_CREDIT = 4_000;
 
 export function creditsForOutputTokens(outputTokens: number): number {
   return Math.max(0, outputTokens) / OUTPUT_TOKENS_PER_CREDIT;

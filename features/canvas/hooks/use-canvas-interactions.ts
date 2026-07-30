@@ -36,10 +36,11 @@ export function useCanvasInteractions(
 
   const activeCleanupRef = useRef<(() => void) | null>(null);
   const touchRef = useRef<{
-    dist: number;
+    dist?: number;
     zoom: number;
     center: { x: number; y: number };
     pan: { x: number; y: number };
+    startPoint?: { x: number; y: number };
   } | null>(null);
 
   const clampPan = useCallback(
@@ -359,6 +360,18 @@ export function useCanvasInteractions(
 
   // --- Touch Handlers ---
   const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length === 1) {
+      e.preventDefault();
+      const touch = e.touches[0];
+      touchRef.current = {
+        zoom,
+        center: { x: touch.clientX, y: touch.clientY },
+        pan,
+        startPoint: { x: touch.clientX, y: touch.clientY },
+      };
+      return;
+    }
+
     if (e.touches.length === 2) {
       e.preventDefault();
       touchRef.current = {
@@ -370,7 +383,19 @@ export function useCanvasInteractions(
     }
   };
   const handleTouchMove = (e: React.TouchEvent) => {
-    if (e.touches.length === 2 && touchRef.current) {
+    if (!touchRef.current) return;
+
+    if (e.touches.length === 1 && touchRef.current.startPoint) {
+      e.preventDefault();
+      const touch = e.touches[0];
+      setPan(clampPan({
+        x: touchRef.current.pan.x + touch.clientX - touchRef.current.startPoint.x,
+        y: touchRef.current.pan.y + touch.clientY - touchRef.current.startPoint.y,
+      }, zoom));
+      return;
+    }
+
+    if (e.touches.length === 2 && touchRef.current.dist) {
       e.preventDefault();
       const rect = containerRef.current?.getBoundingClientRect();
       const center = getTouchCenter(e.touches);
@@ -395,7 +420,20 @@ export function useCanvasInteractions(
     }
   };
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (e.touches.length < 2) touchRef.current = null;
+    if (e.touches.length === 0) {
+      touchRef.current = null;
+      return;
+    }
+
+    if (e.touches.length === 1) {
+      const touch = e.touches[0];
+      touchRef.current = {
+        zoom,
+        center: { x: touch.clientX, y: touch.clientY },
+        pan,
+        startPoint: { x: touch.clientX, y: touch.clientY },
+      };
+    }
   };
 
   return {

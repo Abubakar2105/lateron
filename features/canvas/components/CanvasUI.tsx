@@ -55,7 +55,7 @@ export function CanvasToolbar({
       {/* Floating Selection Action Panel */}
       {selectedImageIds.length > 0 && (
         <div
-          className="pointer-events-auto absolute top-0 left-0 flex max-w-[calc(100%-4rem)] flex-wrap items-center gap-1 bg-[#0A0A0A] border border-[#2A2A2A] rounded-xl p-1.5 backdrop-blur-md shadow-2xl sm:left-1/2 sm:max-w-none sm:-translate-x-1/2 sm:flex-nowrap"
+          className="pointer-events-auto absolute top-0 left-0 max-w-[calc(100vw-1.5rem)] overflow-x-auto flex flex-nowrap items-center gap-1 bg-[#0A0A0A] border border-[#2A2A2A] rounded-xl p-1.5 backdrop-blur-md shadow-2xl sm:left-1/2 sm:max-w-none sm:-translate-x-1/2"
           style={{ animation: "canvas-fade-in 0.15s ease-out" }}
         >
           <span className="text-[10px] text-[#FFB800] font-mono font-semibold px-2.5 tabular-nums uppercase tracking-wider">
