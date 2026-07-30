@@ -139,9 +139,11 @@ model Message {
   // Optional link to the frame this message produced
   frameId     String?
   // Whether this was an error message (not sent to model)
-  isError     Boolean       @default(false)
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  isError      Boolean       @default(false)
+  inputTokens  Int?
+  outputTokens Int?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
 
   @@index([projectId, createdAt])
   @@index([projectId, role, isError])

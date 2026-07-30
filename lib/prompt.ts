@@ -1,4 +1,4 @@
-export const DEFAULT_DESIGN_MODEL = "claude-opus-5" as const;
+export const DEFAULT_DESIGN_MODEL = "minimax-m3" as const;
 
 export type DesignModel = typeof DEFAULT_DESIGN_MODEL;
 

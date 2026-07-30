@@ -20,37 +20,16 @@ import {
 } from "@/features/credits/lib/credits";
 import { MAX_USER_MESSAGES_PER_PROJECT } from "@/features/chat/lib/chat-history";
 
-const modelFetch: typeof fetch = async (input, init) => {
-  const response = await fetch(input, init);
-  const contentType = response.headers.get("content-type") ?? "";
-
-  if (contentType.toLowerCase().includes("text/html")) {
-    const body = await response.clone().text();
-    console.error("[generate] model upstream returned HTML", {
-      url: response.url || String(input),
-      status: response.status,
-      statusText: response.statusText,
-      contentType,
-      contentLength: response.headers.get("content-length"),
-      bodyLength: body.length,
-      bodyPreview: body.slice(0, 1_000).replace(/\s+/g, " "),
-    });
-  }
-
-  return response;
-};
-
 const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
   timeout: 290_000,
   maxRetries: 0,
   baseURL: "https://api.xyris.in/",
-  defaultHeaders:{
-    "User-Agent" : "Xyris-Gateway/1.0",
-    "Origin": "https://api.xyris.in/",
-    "anthropic-version": "2023-06-01"
+  defaultHeaders: {
+    "User-Agent": "Xyris-Gateway/1.0",
+    Origin: "https://api.xyris.in/",
+    "anthropic-version": "2023-06-01",
   },
-  fetch: modelFetch,
 });
 
 const activeUpstreamRequests = new Map<string, AbortController>();
@@ -292,6 +271,8 @@ export async function POST(req: NextRequest) {
       };
       let creditSettled = false;
       let chargedCredits = 0;
+      let inputTokens = 0;
+      let outputTokens = 0;
       const refundCharge = async (description: string) => {
         const amount = creditSettled ? chargedCredits : reservedCredits;
         if (amount <= 0) return;
@@ -335,7 +316,13 @@ export async function POST(req: NextRequest) {
         await releaseFailedGeneration();
         await prisma.message.updateMany({
           where: { id: assistantMessageId, status: { in: ["RUNNING", "CANCELED"] } },
-          data: { status: "CANCELED", content: "Generation stopped.", isError: true },
+          data: {
+            status: "CANCELED",
+            content: "Generation stopped.",
+            isError: true,
+            inputTokens,
+            outputTokens,
+          },
         });
         send({ type: "error", success: false, canceled: true, refunded: true, error: "Generation stopped." });
         close();
@@ -350,7 +337,13 @@ export async function POST(req: NextRequest) {
         await releaseFailedGeneration();
         await prisma.message.update({
           where: { id: assistantMessageId },
-          data: { status: "FAILED", content: message, isError: true },
+          data: {
+            status: "FAILED",
+            content: message,
+            isError: true,
+            inputTokens,
+            outputTokens,
+          },
         });
         send({ type: "error", success: false, refunded: refund, rateLimited, retryAfter, reqId, error: message });
         close();
@@ -358,7 +351,6 @@ export async function POST(req: NextRequest) {
 
       send({ type: "started", generationId: assistantMessageId });
       let generatedHtml = "";
-      let outputTokens = 0;
       let finishReason: string | null = null;
       let settledBalance = creditReservation.balance;
       const upstreamController = new AbortController();
@@ -384,6 +376,7 @@ export async function POST(req: NextRequest) {
 
         for await (const event of completion) {
           if (event.type === "message_start") {
+            inputTokens = event.message.usage.input_tokens;
             outputTokens = event.message.usage.output_tokens;
             continue;
           }
@@ -406,7 +399,13 @@ export async function POST(req: NextRequest) {
           await releaseFailedGeneration();
           await prisma.message.update({
             where: { id: assistantMessageId },
-            data: { status: "FAILED", content: message, isError: true },
+            data: {
+              status: "FAILED",
+              content: message,
+              isError: true,
+              inputTokens,
+              outputTokens,
+            },
           });
           send({
             type: "error",
@@ -442,7 +441,7 @@ export async function POST(req: NextRequest) {
             retryAfter
           );
         } else {
-          console.error(`[generate:${reqId}] model call failed`,error);
+          console.error(`[generate:${reqId}] model call failed`, error);
           await finishFailed(`Code generation failed. Credits refunded. (ref ${reqId})`);
         }
         return;
@@ -501,7 +500,13 @@ export async function POST(req: NextRequest) {
         const assistantContent = editFrameId ? "Design code updated." : "Design code generated.";
         await prisma.message.update({
           where: { id: assistantMessageId },
-          data: { status: "COMPLETED", content: assistantContent, frameId: frame.id },
+          data: {
+            status: "COMPLETED",
+            content: assistantContent,
+            frameId: frame.id,
+            inputTokens,
+            outputTokens,
+          },
         });
 
         send({
