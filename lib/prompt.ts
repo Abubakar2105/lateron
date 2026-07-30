@@ -1,4 +1,4 @@
-export const DEFAULT_DESIGN_MODEL = "claude-opus-4-8" as const;
+export const DEFAULT_DESIGN_MODEL = "gpt-5.6-sol" as const;
 
 export type DesignModel = typeof DEFAULT_DESIGN_MODEL;
 
