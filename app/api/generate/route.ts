@@ -20,66 +20,24 @@ import {
 } from "@/features/credits/lib/credits";
 import { MAX_USER_MESSAGES_PER_PROJECT } from "@/features/chat/lib/chat-history";
 
-const SENSITIVE_REQUEST_HEADERS = new Set([
-  "authorization",
-  "cookie",
-  "proxy-authorization",
-  "set-cookie",
-  "x-api-key",
-]);
-const REQUEST_LOG_CHUNK_SIZE = 8_000;
-
-function redactedHeaders(headers: Headers) {
-  return Object.fromEntries(
-    Array.from(headers.entries(), ([name, value]) => [
-      name,
-      SENSITIVE_REQUEST_HEADERS.has(name.toLowerCase()) ? "[REDACTED]" : value,
-    ])
-  );
-}
-
-function logRequestBody(requestId: string, body: string) {
-  if (!body) {
-    console.log(`[openai:${requestId}] request body: <empty>`);
-    return;
-  }
-
-  const chunks = Math.ceil(body.length / REQUEST_LOG_CHUNK_SIZE);
-  for (let index = 0; index < chunks; index += 1) {
-    console.log(
-      `[openai:${requestId}] request body ${index + 1}/${chunks}: ${body.slice(index * REQUEST_LOG_CHUNK_SIZE, (index + 1) * REQUEST_LOG_CHUNK_SIZE)}`
-    );
-  }
-}
-
-async function openAIFetch(input: string | URL | Request, init?: RequestInit) {
-  const request = new Request(input, init);
-  if (process.env.OPENAI_REQUEST_LOGGING !== "true") return fetch(request);
-
-  const requestId = randomUUID().slice(0, 8);
-  console.log(`[openai:${requestId}] ${request.method} ${request.url}`);
-  console.log(`[openai:${requestId}] request headers`, redactedHeaders(request.headers));
-  logRequestBody(requestId, await request.clone().text());
-
-  try {
-    const response = await fetch(request);
-    console.log(`[openai:${requestId}] response ${response.status} ${response.statusText}`);
-    console.log(`[openai:${requestId}] response headers`, redactedHeaders(response.headers));
-    return response;
-  } catch (error) {
-    console.error(`[openai:${requestId}] transport error`, error);
-    throw error;
-  }
-}
-
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
-  baseURL: process.env.OPENAI_BASE_URL ?? "https://example.invalid/v1",
-  fetch: openAIFetch,
+  baseURL: "https://example.invalid/v1",
   timeout: 290_000,
   defaultHeaders: {
-    "User-Agent": "redacted-client/0.0.0 (external, cli) (node/v20.0.0)",
+    "User-Agent": "redacted-client/0.21.1 (win32; x64)",
+     "x-stainless-arch": "x64",
+      "x-stainless-lang": "js",
+      "x-stainless-os": "Windows",
+      "x-stainless-package-version": "5.11.0",
+      "x-stainless-retry-count": "0",
+      "x-stainless-runtime": "node",
+      "x-stainless-runtime-version": "v22.21.0",
+        "accept-language": "*",
+      "sec-fetch-mode": "cors",
+      "accept-encoding": "gzip, deflate",
   },
+  
   maxRetries: 0,
 });
 
@@ -90,42 +48,6 @@ export const runtime = "nodejs";
 
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
 const MAX_DESIGN_OUTPUT_TOKENS = 32_000;
-
-function getErrorDetails(error: unknown) {
-  if (!error || typeof error !== "object") return { value: String(error) };
-
-  const candidate = error as {
-    name?: unknown;
-    message?: unknown;
-    stack?: unknown;
-    status?: unknown;
-    code?: unknown;
-    type?: unknown;
-    requestID?: unknown;
-    request_id?: unknown;
-    headers?: unknown;
-    cause?: unknown;
-  };
-  const headers = candidate.headers instanceof Headers
-    ? Object.fromEntries(candidate.headers.entries())
-    : candidate.headers && typeof candidate.headers === "object"
-      ? Object.fromEntries(
-          Object.entries(candidate.headers as Record<string, unknown>).map(([key, value]) => [key, String(value)])
-        )
-      : undefined;
-
-  return {
-    name: String(candidate.name ?? error.constructor.name),
-    message: String(candidate.message ?? ""),
-    stack: typeof candidate.stack === "string" ? candidate.stack : undefined,
-    status: candidate.status,
-    code: candidate.code,
-    type: candidate.type,
-    requestId: candidate.requestID ?? candidate.request_id,
-    headers,
-    cause: candidate.cause instanceof Error ? { name: candidate.cause.name, message: candidate.cause.message } : candidate.cause,
-  };
-}
 
 const GenerateSchema = z.object({
   prompt: z.string().trim().min(1, "prompt is required").max(4000),
@@ -409,16 +331,6 @@ export async function POST(req: NextRequest) {
       let generatedHtml = "";
       let outputTokens = 0;
       let finishReason: string | null = null;
-      let chunkCount = 0;
-      let contentChunkCount = 0;
-      let firstChunkKeys: string[] = [];
-      let firstChoiceKeys: string[] = [];
-      let upstreamStatus: number | null = null;
-      let upstreamUrl: string | null = null;
-      let upstreamRedirected = false;
-      let upstreamHeaders: Record<string, string | null> = {};
-      let upstreamBodyPreview: string | null = null;
-      let startedAt = Date.now();
       let settledBalance = creditReservation.balance;
       const upstreamController = new AbortController();
       const abortUpstream = () => upstreamController.abort();
@@ -426,21 +338,7 @@ export async function POST(req: NextRequest) {
       activeUpstreamRequests.set(assistantMessageId, upstreamController);
 
       try {
-        startedAt = Date.now();
-        console.info(`[generate:${reqId}] model call started`, {
-          userId: dbUser.id,
-          projectId,
-          operation,
-          editFrameId,
-          model,
-          maxOutputTokens,
-          creditOutputTokenLimit,
-          provider: new URL(openai.baseURL).host,
-          basePath: new URL(openai.baseURL).pathname,
-          timeoutMs: 290_000,
-        });
-
-        const completionRequest = openai.chat.completions.create(
+        const completion = await openai.chat.completions.create(
           {
             model,
             stream: true,
@@ -450,61 +348,15 @@ export async function POST(req: NextRequest) {
           },
           { signal: upstreamController.signal }
         );
-        const { data: completion, response: upstreamResponse } = await completionRequest.withResponse();
-        upstreamStatus = upstreamResponse.status;
-        upstreamUrl = upstreamResponse.url;
-        upstreamRedirected = upstreamResponse.redirected;
-        upstreamHeaders = {
-          contentType: upstreamResponse.headers.get("content-type"),
-          contentLength: upstreamResponse.headers.get("content-length"),
-          transferEncoding: upstreamResponse.headers.get("transfer-encoding"),
-          server: upstreamResponse.headers.get("server"),
-          requestId:
-            upstreamResponse.headers.get("x-request-id") ??
-            upstreamResponse.headers.get("request-id") ??
-            upstreamResponse.headers.get("cf-ray"),
-        };
-        if (upstreamHeaders.contentType?.includes("text/html")) {
-          upstreamBodyPreview = (await upstreamResponse.clone().text())
-            .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
-            .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
-            .replace(/<[^>]+>/g, " ")
-            .replace(/\s+/g, " ")
-            .trim()
-            .slice(0, 1_000);
-          throw new Error("The model provider returned an HTML page instead of a completion stream");
-        }
 
         for await (const chunk of completion) {
-          chunkCount += 1;
-          if (chunkCount === 1) {
-            firstChunkKeys = Object.keys(chunk);
-            firstChoiceKeys = Object.keys(chunk.choices[0] ?? {});
-          }
           outputTokens = chunk.usage?.completion_tokens ?? outputTokens;
           finishReason = chunk.choices[0]?.finish_reason ?? finishReason;
           const delta = chunk.choices[0]?.delta?.content ?? "";
           if (!delta) continue;
-          contentChunkCount += 1;
           generatedHtml += delta;
           send({ type: "delta", html: delta });
         }
-
-        console.info(`[generate:${reqId}] model call completed`, {
-          durationMs: Date.now() - startedAt,
-          chunkCount,
-          contentChunkCount,
-          generatedCharacters: generatedHtml.length,
-          outputTokens,
-          finishReason,
-          firstChunkKeys,
-          firstChoiceKeys,
-          upstreamStatus,
-          upstreamUrl,
-          upstreamRedirected,
-          upstreamHeaders,
-          upstreamBodyPreview,
-        });
 
         settledBalance = await settleCharge(outputTokens);
         if (finishReason === "length" && creditLimited) {
@@ -554,26 +406,7 @@ export async function POST(req: NextRequest) {
             operation,
             editFrameId,
             model,
-            provider: new URL(openai.baseURL).host,
-            durationMs: Date.now() - startedAt,
-            maxOutputTokens,
-            creditOutputTokenLimit,
-            chunkCount,
-            contentChunkCount,
-            generatedCharacters: generatedHtml.length,
-            outputTokens,
-            finishReason,
-            firstChunkKeys,
-            firstChoiceKeys,
-            upstreamStatus,
-            upstreamUrl,
-            upstreamRedirected,
-            upstreamHeaders,
-            upstreamBodyPreview,
-            requestAborted: req.signal.aborted,
-            upstreamAborted: upstreamController.signal.aborted,
-            error: getErrorDetails(error),
-          });
+          }, error);
           await finishFailed(`Code generation failed. Credits refunded. (ref ${reqId})`);
         }
         return;
