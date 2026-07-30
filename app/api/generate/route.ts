@@ -22,11 +22,8 @@ import { MAX_USER_MESSAGES_PER_PROJECT } from "@/features/chat/lib/chat-history"
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
-  baseURL: "https://example.invalid/v1",
+  baseURL: "https://example.invalid",
   timeout: 290_000,
-  defaultHeaders: {
-    "User-Agent": "redacted-client/0.0.0 (external, cli) (node/v20.0.0)",
-  },
   maxRetries: 0,
 });
 
@@ -364,7 +361,6 @@ export async function POST(req: NextRequest) {
       let upstreamUrl: string | null = null;
       let upstreamRedirected = false;
       let upstreamHeaders: Record<string, string | null> = {};
-      let upstreamBodyPreview: string | null = null;
       let startedAt = Date.now();
       let settledBalance = creditReservation.balance;
       const upstreamController = new AbortController();
@@ -412,14 +408,7 @@ export async function POST(req: NextRequest) {
             upstreamResponse.headers.get("cf-ray"),
         };
         if (upstreamHeaders.contentType?.includes("text/html")) {
-          upstreamBodyPreview = (await upstreamResponse.clone().text())
-            .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
-            .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
-            .replace(/<[^>]+>/g, " ")
-            .replace(/\s+/g, " ")
-            .trim()
-            .slice(0, 1_000);
-          throw new Error("The model provider returned an HTML page instead of a completion stream");
+          throw new Error("The model provider blocked the request with an HTML verification page");
         }
 
         for await (const chunk of completion) {
@@ -450,7 +439,6 @@ export async function POST(req: NextRequest) {
           upstreamUrl,
           upstreamRedirected,
           upstreamHeaders,
-          upstreamBodyPreview,
         });
 
         settledBalance = await settleCharge(outputTokens);
@@ -516,7 +504,6 @@ export async function POST(req: NextRequest) {
             upstreamUrl,
             upstreamRedirected,
             upstreamHeaders,
-            upstreamBodyPreview,
             requestAborted: req.signal.aborted,
             upstreamAborted: upstreamController.signal.aborted,
             error: getErrorDetails(error),
