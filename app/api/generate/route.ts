@@ -360,6 +360,8 @@ export async function POST(req: NextRequest) {
       let contentChunkCount = 0;
       let firstChunkKeys: string[] = [];
       let firstChoiceKeys: string[] = [];
+      let upstreamStatus: number | null = null;
+      let upstreamHeaders: Record<string, string | null> = {};
       let startedAt = Date.now();
       let settledBalance = creditReservation.balance;
       const upstreamController = new AbortController();
@@ -382,7 +384,7 @@ export async function POST(req: NextRequest) {
           timeoutMs: 290_000,
         });
 
-        const completion = await openai.chat.completions.create(
+        const completionRequest = openai.chat.completions.create(
           {
             model,
             stream: true,
@@ -392,6 +394,18 @@ export async function POST(req: NextRequest) {
           },
           { signal: upstreamController.signal }
         );
+        const { data: completion, response: upstreamResponse } = await completionRequest.withResponse();
+        upstreamStatus = upstreamResponse.status;
+        upstreamHeaders = {
+          contentType: upstreamResponse.headers.get("content-type"),
+          contentLength: upstreamResponse.headers.get("content-length"),
+          transferEncoding: upstreamResponse.headers.get("transfer-encoding"),
+          server: upstreamResponse.headers.get("server"),
+          requestId:
+            upstreamResponse.headers.get("x-request-id") ??
+            upstreamResponse.headers.get("request-id") ??
+            upstreamResponse.headers.get("cf-ray"),
+        };
 
         for await (const chunk of completion) {
           chunkCount += 1;
@@ -417,6 +431,8 @@ export async function POST(req: NextRequest) {
           finishReason,
           firstChunkKeys,
           firstChoiceKeys,
+          upstreamStatus,
+          upstreamHeaders,
         });
 
         settledBalance = await settleCharge(outputTokens);
@@ -478,6 +494,8 @@ export async function POST(req: NextRequest) {
             finishReason,
             firstChunkKeys,
             firstChoiceKeys,
+            upstreamStatus,
+            upstreamHeaders,
             requestAborted: req.signal.aborted,
             upstreamAborted: upstreamController.signal.aborted,
             error: getErrorDetails(error),
