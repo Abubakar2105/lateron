@@ -13,6 +13,7 @@ import ChatInput from "./ChatInput";
 import CreditErrorBanner from "./CreditErrorBanner";
 import PromptLimitBanner from "./promptLimitBanner";
 import FreePlanBanner from "./FreePlanBanner";
+import ServiceStatusBanner from "./ServiceStatusBanner";
 import { claimProjectDraft } from "@/features/project/lib/pending-prompt";
 
 export default function ChatPanel({ projectId }: { projectId: string }) {
@@ -23,7 +24,7 @@ export default function ChatPanel({ projectId }: { projectId: string }) {
   const {
     messages, generationStatus, isGenerating, generateDesign, stopDesignGeneration,
     lastCreditError, messagesLoading, promptLimit, promptsRemaining,
-    isPromptLimitReached,
+    isPromptLimitReached, generationFailure,
   } = useCanvasChat();
   const { selectedImageIds } = useCanvasSelection();
   const { images } = useCanvasImages();
@@ -70,7 +71,8 @@ export default function ChatPanel({ projectId }: { projectId: string }) {
         <button onClick={() => setMobileOpen(false)} aria-label="Close chat" className="absolute right-3 top-3 z-10 rounded-md p-1.5 text-[#A8A8A8] hover:bg-white/5 hover:text-[#FAFAFA] md:hidden"><X className="size-4" /></button>
         <ChatHeader isGenerating={isGenerating} progressPct={progressPct} />
         {lastCreditError && <CreditErrorBanner error={lastCreditError} />}
-        {!lastCreditError && plan === "FREE" && !canGenerate && <FreePlanBanner />}
+        {!lastCreditError && generationFailure && <ServiceStatusBanner isFreePlan={plan === "FREE"} />}
+        {!lastCreditError && !generationFailure && plan === "FREE" && !canGenerate && <FreePlanBanner />}
         {isPromptLimitReached && <PromptLimitBanner limit={promptLimit} />}
         <div ref={scrollRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
           {messagesLoading && <div className="flex justify-center py-8"><div className="size-4 animate-spin rounded-full border-2 border-amber-500/30 border-t-amber-500" /></div>}

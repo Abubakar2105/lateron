@@ -9,9 +9,9 @@
  * EDITORIAL RULE (fair & factual): competitor descriptions stick to widely-known
  * category positioning — never invented pricing, feature lists, or disparagement.
  * Differentiation is expressed through Lateron's own verifiable facts (text→UI,
- * 4 variations per prompt, iOS/Android/web outputs, PNG/SVG/PDF export, $9/$30
- * plans, commercial rights). This keeps the pages honest and avoids
- * false-advertising / comparative-claim risk. Update competitor copy only with
+ * one interactive interface per prompt, mobile/web/dashboard layouts, source-code
+ * and high-resolution PNG export, and $9/$30 plans). This keeps the pages honest
+ * and avoids false-advertising / comparative-claim risk. Update competitor copy only with
  * facts that are safe to assert without a live pricing/feature check.
  */
 
@@ -309,7 +309,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           heading: "Uizard alternative for design handoff visuals",
-          body: "When you need a clear visual to hand a developer or an AI coding tool, a high-fidelity mockup communicates intent better than a rough wireframe. Lateron produces a PNG you can attach to a ticket, a spec, or a build prompt so the person (or tool) implementing it has a concrete target. Note: Lateron exports PNGs — it does not export editable Figma layers or code, so if you need those specifically, Uizard or a dedicated design tool is the better fit.",
+          body: "When you need a clear visual to hand a developer or an AI coding tool, a high-fidelity mockup communicates intent better than a rough wireframe. Lateron produces downloadable source code and a PNG you can attach to a ticket, a spec, or a build prompt so the person (or tool) implementing it has a concrete target. It does not export editable Figma layers, so if you need those specifically, Uizard or a dedicated design tool is the better fit.",
         },
       ],
       personas: [
@@ -394,7 +394,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "Does Lateron export to Figma or code?",
-          a: "No. Lateron exports high-resolution PNGs. If editable Figma layers or exported code are must-haves for your workflow, Uizard or a dedicated design/build tool is the better choice.",
+          a: "Lateron exports downloadable source code and high-resolution PNGs, but not editable Figma layers. If editable Figma files are essential to your workflow, Uizard or a dedicated design tool is the better choice.",
         },
         {
           q: "What screens should I generate first in Lateron?",
@@ -424,7 +424,7 @@ export const ALTERNATIVES: Alternative[] = [
     distinction:
       "UX Pilot optimizes for handing work off into Figma and code. Lateron optimizes for the finished picture: describe a screen and get one high-fidelity interactive interface you refine by prompting again and download as source code or PNG — no Figma round-trip, no editor to learn.",
     betterWithThem:
-      "If your team lives in Figma and you need generated screens as editable Figma layers or code to keep building, UX Pilot is built for exactly that. Lateron gives you a PNG mockup, not editable layers or code.",
+      "If your team lives in Figma and needs generated screens as editable Figma layers, UX Pilot is built for that workflow. Lateron instead exports downloadable source code and high-resolution PNGs, but not editable Figma files.",
     citableAnswer:
       "UX Pilot and Lateron both turn a text prompt into UI, so the honest split is what happens after the first screen. UX Pilot is designer- and developer-facing: its calling card is a Figma plugin and export to Figma and to code, so the generated design is meant to continue inside your existing tooling. Lateron is generation-first for people who want the picture, not the pipeline. You describe a screen — say a mobile paywall or a web dashboard — and it renders one high-fidelity interactive interface with a real type scale, spacing, and components for mobile, web, or dashboard, which you refine by prompting again and download as source code or PNG. It's $9/month with 50 credits or $30/month with 200 credits. Pick UX Pilot if you need editable Figma layers or code to keep building. Pick Lateron if you mainly want a polished, shareable screen fast, from a sentence.",
     rich: {
@@ -598,7 +598,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           heading: "UX Pilot alternative for developers",
-          body: "Developers often know how to build but stall on design direction. Lateron gives you a high-fidelity reference screen from a sentence to build against. It doesn't export code — so if you specifically want UI turned into code or Figma layers, UX Pilot is the better fit; if a clear PNG target is enough to unblock the front end, Lateron is faster.",
+          body: "Developers often know how to build but stall on design direction. Lateron gives you a high-fidelity interface from a sentence, with downloadable source code to continue building and a PNG for visual handoff. UX Pilot remains the better fit when editable Figma layers and a Figma-centered workflow are essential.",
         },
         {
           heading: "UX Pilot alternative for product managers",
@@ -673,7 +673,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "Does Lateron export to code or HTML?",
-          a: "No. Lateron exports PNGs, not code. You can use the PNG as a visual reference for an AI coding tool or a developer, but the code itself comes from your build tool, not Lateron.",
+          a: "Lateron exports downloadable source code and high-resolution PNGs. It does not export editable Figma layers, so UX Pilot is the better fit when your handoff must stay inside Figma.",
         },
         {
           q: "What screens should I generate first in Lateron?",
@@ -703,7 +703,7 @@ export const ALTERNATIVES: Alternative[] = [
     distinction:
       "Banani optimizes for an editable, multi-screen project you keep working on and hand off to Figma or code. Lateron optimizes for the finished picture: describe one screen and get a single high-fidelity mockup you refine by prompting again and download as source code or PNG — no canvas, no Figma round-trip, no export pipeline.",
     betterWithThem:
-      "If you want editable multi-screen designs, clickable prototypes, reference-based recreation, or export to Figma and code, Banani is built for exactly that. Lateron gives you a PNG mockup, not editable layers, prototypes, or code.",
+      "If you want editable multi-screen designs, clickable prototypes, reference-based recreation, or Figma export, Banani is built for that workflow. Lateron instead generates one interactive interface per prompt and exports source code or a high-resolution PNG.",
     citableAnswer:
       "Banani and Lateron both turn a text prompt into UI, so the honest split is what happens after the first screen. Banani is an editor: it produces editable, multi-screen designs and clickable prototypes, it can recreate a look from a screenshot or a Figma link, and it exports to Figma and to HTML/CSS, so the design is meant to keep moving through your tooling. Lateron is generation-first for people who want the picture, not the pipeline. You describe one screen — say a mobile paywall or a web dashboard — and it renders a single high-fidelity mockup with a real type scale, spacing, and components for mobile, web, or dashboard, which you refine by prompting again and download as source code or PNG. It's $9/month with 50 credits or $30/month with 200 credits. Pick Banani if you need an editable project, prototypes, or Figma and code export. Pick Lateron if you mainly want a polished, shareable screen fast, from a sentence.",
     rich: {
@@ -794,7 +794,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           q: "Does Lateron export to Figma or code like Banani?",
-          a: "No. Lateron exports high-resolution PNGs only — not editable Figma layers or HTML/CSS. If Figma or code export is essential, Banani is the better fit.",
+          a: "Lateron exports downloadable source code and high-resolution PNGs, but not editable Figma layers or linked multi-screen prototypes. If editable Figma projects are essential, Banani is the better fit.",
         },
         {
           q: "How much does Lateron cost compared to Banani?",
@@ -844,7 +844,7 @@ export const ALTERNATIVES: Alternative[] = [
         },
         {
           heading: "Banani alternative for design handoff visuals",
-          body: "When you need a clear visual to hand a developer or an AI coding tool, a high-fidelity mockup communicates intent better than a rough wireframe. Lateron produces a PNG you can attach to a ticket, a spec, or a build prompt. Note: Lateron exports PNGs only — not editable Figma layers or code. If you need those specifically, Banani is the better fit.",
+          body: "When you need a clear visual to hand a developer or an AI coding tool, a high-fidelity mockup communicates intent better than a rough wireframe. Lateron provides downloadable source code and a PNG you can attach to a ticket, spec, or build prompt. It does not export editable Figma layers or linked multi-screen prototypes, so Banani is the better fit when those are required.",
         },
       ],
       personas: [

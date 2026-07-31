@@ -9,5 +9,5 @@ export default function LandingHeroMotion({ children }: { children: ReactNode })
 }
 
 export function HeroItem({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={className}>{children}</div>;
+  return <div className={`hero-item ${className ?? ""}`}>{children}</div>;
 }

@@ -29,6 +29,8 @@ export interface CreditError {
   balance: number;
 }
 
+export type GenerationFailure = "SERVICE_UNAVAILABLE";
+
 // Matches MAX_USER_MESSAGES_PER_PROJECT in chat-history.ts. Counts every
 // generate AND edit (both write a user message), so it caps total operations
 // per project — surfaced in the UI as "N/10 frames".
@@ -82,6 +84,7 @@ interface ChatValue {
   loadingStatus: LoadingStatusType | null;
   isGenerating: boolean;
   lastCreditError: CreditError | null;
+  generationFailure: GenerationFailure | null;
   generateDesign: (prompt: string, editFrameId?: string) => Promise<void>;
   stopDesignGeneration: () => Promise<void>;
 }
@@ -112,6 +115,7 @@ export const CanvasProvider = ({
   const [generationStatus, setGenerationStatus] = useState<GenerationStatus>({ isGenerating: false, currentStep: "idle" });
   const [loadingStatus, setLoadingStatus] = useState<LoadingStatusType | null>("idle");
   const [lastCreditError, setLastCreditError] = useState<CreditError | null>(null);
+  const [generationFailure, setGenerationFailure] = useState<GenerationFailure | null>(null);
   const [zoom, setZoomState] = useState(1);
   const [pan, setPanState] = useState({ x: 0, y: 0 });
 
@@ -133,14 +137,16 @@ export const CanvasProvider = ({
 
   useEffect(() => {
     if (!projectId || !loadedMessages) return;
-    const loaded: ChatMessage[] = loadedMessages.map((m) => ({
-      id: m.id,
-      role: m.role,
-      content: m.content,
-      timestamp: new Date(m.createdAt),
-      isError: m.isError,
-      isStreaming: false,
-    }));
+    const loaded: ChatMessage[] = loadedMessages
+      .filter((message) => !(message.role === "assistant" && message.isError))
+      .map((m) => ({
+        id: m.id,
+        role: m.role,
+        content: m.content,
+        timestamp: new Date(m.createdAt),
+        isError: m.isError,
+        isStreaming: false,
+      }));
     setMessages(loaded);
     const userCount = loadedMessages.filter(
       (m) => m.role === "user" && !m.isError
@@ -208,6 +214,7 @@ export const CanvasProvider = ({
     setGenerationStatus({ isGenerating: false, currentStep: "idle" });
     setLoadingStatus("idle");
     setLastCreditError(null);
+    setGenerationFailure(null);
     setZoomState(1);
     setPanState({ x: 0, y: 0 });
   }, [projectId, initialImages]);
@@ -246,6 +253,10 @@ export const CanvasProvider = ({
     setMessages((prev) => prev.map((msg) => (msg.id === id ? { ...msg, ...data } : msg)));
   }, []);
 
+  const removeMessage = useCallback((id: string) => {
+    setMessages((prev) => prev.filter((message) => message.id !== id));
+  }, []);
+
   const addUserPrompt = useCallback(
     (text: string) => addMessage({ role: "user", content: text, isError: false }),
     [addMessage]
@@ -272,6 +283,7 @@ export const CanvasProvider = ({
     if (!projectId || promptCount >= PROMPT_LIMIT) return;
 
     setLastCreditError(null);
+    setGenerationFailure(null);
     const tempFrameId = `temp-${Date.now()}`;
     const currentCount = imagesRef.current.length;
     const { x: tempX, y: tempY } = getCanvasPosition(0, currentCount);
@@ -280,7 +292,7 @@ export const CanvasProvider = ({
       : undefined;
 
     addMessage({ role: "user", content: prompt, isError: false });
-    addMessage({ role: "assistant", content: "Analyzing your request…", isStreaming: true, isError: false });
+    const assistantMessageId = addMessage({ role: "assistant", content: "Analyzing your request…", isStreaming: true, isError: false });
     setGenerationStatus({ isGenerating: true, currentStep: "thinking", progress: 0.05 });
     setLoadingStatus("thinking");
 
@@ -453,8 +465,9 @@ export const CanvasProvider = ({
           frame.id === editFrameId ? previousFrame : frame
         ));
       }
-      if (!isAborted && !["PROMPT_LIMIT", "CREDIT_ERROR", "RATE_LIMITED"].includes(message)) {
-        updateLastAssistantMessage(message, false);
+      if (!isAborted && !["PROMPT_LIMIT", "CREDIT_ERROR"].includes(message)) {
+        removeMessage(assistantMessageId);
+        setGenerationFailure("SERVICE_UNAVAILABLE");
       } else if (isAborted) {
         updateLastAssistantMessage(message, false);
         void queryClient.refetchQueries({ queryKey: ["project", projectId, "messages"] });
@@ -464,7 +477,7 @@ export const CanvasProvider = ({
     } finally {
       generationAbortRef.current = null;
     }
-  }, [projectId, promptCount, addMessage, updateLastAssistantMessage, onCreditUpdate, queryClient, generateMutation]);
+  }, [projectId, promptCount, addMessage, updateLastAssistantMessage, removeMessage, onCreditUpdate, queryClient, generateMutation]);
 
   const stopDesignGeneration = useCallback(async () => {
     if (!projectId) return;
@@ -560,13 +573,13 @@ export const CanvasProvider = ({
       generationStatus: effectiveGenerationStatus,
       loadingStatus: activeGeneration ? "generating" : loadingStatus,
       isGenerating: effectiveGenerationStatus.isGenerating,
-      lastCreditError, generateDesign, stopDesignGeneration,
+      lastCreditError, generationFailure, generateDesign, stopDesignGeneration,
     }),
     [
       messages, addMessage, updateMessage, addUserPrompt, messagesLoading,
       promptCount, promptsRemaining, isPromptLimitReached,
       effectiveGenerationStatus, activeGeneration, loadingStatus,
-      lastCreditError, generateDesign, stopDesignGeneration,
+      lastCreditError, generationFailure, generateDesign, stopDesignGeneration,
     ]
   );
 

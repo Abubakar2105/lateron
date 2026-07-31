@@ -43,13 +43,13 @@ export default function Landing({ showSignupPromotion }: { showSignupPromotion: 
             the very bottom to blend into the black page below. */}
         <div className="absolute inset-x-0 bottom-0 h-40 z-[-1] bg-gradient-to-b from-transparent to-[#020202]" />
 
-        <div className="relative w-full px-5 sm:px-8 md:px-12 pt-40 sm:pt-44 pb-20 max-w-[1480px] mx-auto">
+        <div className="relative w-full px-5 sm:px-8 md:px-12 pt-28 sm:pt-44 pb-20 max-w-[1480px] mx-auto">
           <div className="mx-auto max-w-[760px] flex flex-col items-center text-center">
             {/* Soft radial scrim sitting only behind the text/CTA so the copy
                 stays legible without dimming the whole photo. */}
             <div
               aria-hidden
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[820px] h-[560px] max-w-[120vw] z-[-1] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(2,2,2,0.72),rgba(2,2,2,0.5)_45%,transparent_72%)] blur-2xl pointer-events-none"
+              className="landing-ambient absolute left-1/2 top-1/2 w-[820px] h-[560px] max-w-[120vw] z-[-1] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(2,2,2,0.72),rgba(2,2,2,0.5)_45%,transparent_72%)] blur-2xl pointer-events-none"
             />
 
             <LandingHeroMotion>
@@ -60,7 +60,7 @@ export default function Landing({ showSignupPromotion }: { showSignupPromotion: 
                       +5
                     </span>
                     <span className="text-[#D4D4D4]">
-                      New accounts get <strong className="font-semibold text-[#FAFAFA]">5 free credits</strong>
+                      Create an account and get <strong className="font-semibold text-[#FAFAFA]">5 free credits</strong>
                     </span>
                     <SignUpButton>
                       <button
@@ -76,16 +76,16 @@ export default function Landing({ showSignupPromotion }: { showSignupPromotion: 
 
               <HeroItem>
                 <h1 className="font-sans font-semibold text-[clamp(44px,6.2vw,84px)] leading-[0.98] tracking-[-0.04em] text-[#FAFAFA] mb-6">
-                  A sentence in.<br />
-                  An <span className="font-['Fraunces'] italic font-light text-[#FFB800] tracking-[-0.02em]">interface</span> out.
+                  Your idea.<br />
+                  <span className="font-['Fraunces'] italic font-light text-[#FFB800] tracking-[-0.02em]">Designed</span> in seconds.
                 </h1>
               </HeroItem>
 
               <HeroItem className="flex justify-center">
                 <p className="text-[17px] leading-[1.55] text-[#C4C4C4] max-w-[520px] mb-10">
-                  Describe the screen you have in mind. Lateron returns a
-                  <strong className="text-[#FAFAFA] font-medium"> high-fidelity, ready-to-share interface</strong> — layout,
-                  palette, and components fully realized, interactive and exportable in a click.
+                  Describe the website you want. Lateron turns your idea into a
+                  <strong className="text-[#FAFAFA] font-medium"> polished, interactive design in seconds</strong> — complete with layout,
+                  copy, components, and a look that feels ready to show.
                 </p>
               </HeroItem>
 
@@ -108,8 +108,8 @@ export default function Landing({ showSignupPromotion }: { showSignupPromotion: 
               // 02 — made with Lateron
             </div>
             <h2 className="font-sans font-medium text-[clamp(32px,4vw,56px)] leading-none tracking-[-0.03em] text-[#FAFAFA] max-w-[720px]">
-              Designs that<br />
-              <span className="font-['Fraunces'] italic font-light text-[#FFB800]">actually ship.</span>
+              Turn a blank page<br />
+              into a <span className="font-['Fraunces'] italic font-light text-[#FFB800]">website</span> in seconds.
             </h2>
           </div>
           <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#5C5C5C]">
@@ -139,8 +139,8 @@ export default function Landing({ showSignupPromotion }: { showSignupPromotion: 
               // 03 — capabilities
             </div>
             <h2 className="font-sans font-medium text-[clamp(32px,4vw,56px)] leading-none tracking-[-0.03em] text-[#FAFAFA] max-w-[720px]">
-              From prompt to<br />
-              <span className="font-['Fraunces'] italic font-light text-[#FFB800]">exportable</span> in one keystroke.
+              From idea to<br />
+              <span className="font-['Fraunces'] italic font-light text-[#FFB800]">finished design.</span>
             </h2>
           </div>
           <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#5C5C5C]">
@@ -153,10 +153,10 @@ export default function Landing({ showSignupPromotion }: { showSignupPromotion: 
           <div className="lg:row-span-2 bg-gradient-to-b from-[#000000] to-[#000000] border border-[#2A2A2A] rounded-3xl p-8 relative overflow-hidden transition-all hover:border-[#3A3A3A] hover:-translate-y-0.5">
             <div className="font-mono text-[11px] text-[#5C5C5C] mb-6">// 01</div>
             <h3 className="font-sans font-medium text-[32px] leading-[1.1] tracking-[-0.02em] mb-3">
-              Natural language<br />to exportable UI.
+              Describe it.<br />See it take shape.
             </h3>
             <p className="text-sm text-[#A8A8A8] leading-[1.5] max-w-[360px]">
-              Type what you want. Lateron interprets layout, type scale, color theory, and platform conventions — iOS, Android, web.
+              Start with an idea and get a polished website design without spending hours on a blank canvas.
             </p>
             <div className="relative mt-7 h-[320px] bg-[#020202] border border-[#2A2A2A] rounded-2xl p-5 overflow-hidden">
               <div className="font-mono text-[11px] text-[#A8A8A8] mb-1.5 flex items-center gap-2">
@@ -209,7 +209,7 @@ export default function Landing({ showSignupPromotion }: { showSignupPromotion: 
           <div className="bg-[#000000] border border-[#2A2A2A] rounded-3xl p-8 relative overflow-hidden transition-all hover:border-[#3A3A3A] hover:-translate-y-0.5">
             <div className="font-mono text-[11px] text-[#5C5C5C] mb-6">// 02</div>
             <h3 className="font-sans font-medium text-2xl leading-[1.1] tracking-[-0.02em] mb-3">
-              Refine until it&apos;s right.
+              Make changes<br />without starting over.
             </h3>
             <p className="text-sm text-[#A8A8A8] leading-[1.5] max-w-[360px]">
               Start from a prompt, then adjust with follow-up prompts until the design lands.
@@ -223,7 +223,7 @@ export default function Landing({ showSignupPromotion }: { showSignupPromotion: 
           <div className="bg-[#000000] border border-[#2A2A2A] rounded-3xl p-8 relative overflow-hidden transition-all hover:border-[#3A3A3A] hover:-translate-y-0.5">
             <div className="font-mono text-[11px] text-[#5C5C5C] mb-6">// 03</div>
             <h3 className="font-sans font-medium text-2xl leading-[1.1] tracking-[-0.02em] mb-3">
-              Pixel-perfect mockups.
+              Polished from<br />the first draft.
             </h3>
             <p className="text-sm text-[#A8A8A8] leading-[1.5] max-w-[360px]">
               Every element precisely placed with industry-standard spacing and alignment.
@@ -239,10 +239,10 @@ export default function Landing({ showSignupPromotion }: { showSignupPromotion: 
           <div className="bg-[#000000] border border-[#2A2A2A] rounded-3xl p-8 relative overflow-hidden transition-all hover:border-[#3A3A3A] hover:-translate-y-0.5">
             <div className="font-mono text-[11px] text-[#5C5C5C] mb-6">// 04</div>
             <h3 className="font-sans font-medium text-2xl leading-[1.1] tracking-[-0.02em] mb-3">
-              Download your designs.
+              Take it from<br />screen to shareable.
             </h3>
             <p className="text-sm text-[#A8A8A8] leading-[1.5] max-w-[360px]">
-              Export any interface as source code or a high-resolution PNG, ready to use or share.
+              Download the finished design as code or a high-resolution PNG when it&apos;s ready to use or share.
             </p>
             <div className="mt-5 bg-[#000000] border border-[#2A2A2A] rounded-xl p-3.5">
               {[
@@ -262,13 +262,13 @@ export default function Landing({ showSignupPromotion }: { showSignupPromotion: 
           <div className="bg-[#000000] border border-[#2A2A2A] rounded-3xl p-8 relative overflow-hidden transition-all hover:border-[#3A3A3A] hover:-translate-y-0.5">
             <div className="font-mono text-[11px] text-[#5C5C5C] mb-6">// 05</div>
             <h3 className="font-sans font-medium text-2xl leading-[1.1] tracking-[-0.02em] mb-3">
-              Platform-specific outputs.
+              A clear direction<br />for every screen.
             </h3>
             <p className="text-sm text-[#A8A8A8] leading-[1.5] max-w-[360px]">
-              Generate interactive interfaces tailored for iOS, Android, or web with correct conventions.
+              Explore strong visual directions for web and mobile layouts, then keep refining the one that feels right.
             </p>
             <div className="flex gap-1.5 mt-5">
-              {['iOS', 'Android', 'Web'].map((platform, i) => (
+              {['Web', 'Mobile'].map((platform, i) => (
                 <div
                   key={i}
                   className="px-3 py-1.5 rounded-lg border border-[#2A2A2A] bg-[#000000] text-[#A8A8A8] text-xs font-mono"
@@ -425,11 +425,11 @@ export default function Landing({ showSignupPromotion }: { showSignupPromotion: 
         <Reveal className="bg-[#FFB800] text-black rounded-[24px] sm:rounded-[32px] px-6 py-12 sm:px-12 md:px-20 sm:py-20 relative overflow-hidden">
           <div className="absolute -top-24 -right-24 w-[400px] h-[400px] bg-[#e62e00] rounded-full opacity-40 blur-[80px]" />
           <h2 className="font-sans font-medium text-[clamp(40px,5.5vw,80px)] leading-[0.95] tracking-[-0.04em] relative max-w-[900px] mb-6">
-            Start designing<br />
-            <span className="font-['Fraunces'] italic font-light">with Lateron.</span>
+            Make your next<br />
+            <span className="font-['Fraunces'] italic font-light">website happen.</span>
           </h2>
           <p className="text-base max-w-[480px] mb-9 relative text-[rgba(10,10,10,0.7)]">
-            Join thousands of designers shipping faster
+            Go from a rough idea to a polished design in seconds, not days.
           </p>
           <div className="flex gap-3 items-center relative">
             <SignUpButton>
@@ -447,10 +447,11 @@ export default function Landing({ showSignupPromotion }: { showSignupPromotion: 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-[2fr_1fr_1fr] gap-10 md:gap-16 mb-12 md:mb-16">
           <div>
             <h4 className="font-sans font-medium text-[28px] tracking-[-0.02em] mb-4 max-w-[320px] leading-[1.1]">
-              Design that <span className="font-['Fraunces'] italic text-[#FFB800]">ships</span>.
+              Design ideas into<br />
+              <span className="font-['Fraunces'] italic text-[#FFB800]">websites that feel finished.</span>
             </h4>
             <p className="text-[13px] text-[#5C5C5C] max-w-[320px] leading-[1.5]">
-              Lateron AI helps teams go from idea to high-fidelity mockups in seconds, not days.
+              Lateron helps you turn a rough idea into a polished website design in seconds, not days.
             </p>
           </div>
           
