@@ -1,4 +1,5 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
+import "@/lib/clerk-direct";
 
 // clerkMiddleware() must run so Clerk can attach session state to requests, but
 // per Clerk's guidance auth is NO LONGER gated here — path-based gating can

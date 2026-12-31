@@ -8,6 +8,9 @@
  */
 
 export async function register() {
+  // Keep Clerk on the direct Frontend API even if a worker starts before layout.
+  process.env.CLERK_DISABLE_AUTO_PROXY = "true";
+
   // Only validate on the Node.js runtime. The Edge runtime (middleware) doesn't
   // have access to the server-only secrets and would false-positive.
   if (process.env.NEXT_RUNTIME === "nodejs") {

@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "sonner";
 import { QueryProvider } from "@/context/query-provider";
+import "@/lib/clerk-direct";
 import { ClerkProvider } from "@clerk/nextjs";
 import  {Analytics} from "@vercel/analytics/next"
 import Script from 'next/script';
