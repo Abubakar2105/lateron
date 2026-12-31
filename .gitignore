@@ -51,3 +51,8 @@ next-env.d.ts
 .cloudflared.log
 .next-dev.log
 .audit/
+
+# local agent captures, machine-local Qwen state, and private notes
+.qwen/
+*request-captures*.json
+memory/
