@@ -7,16 +7,19 @@
  * origin — a mismatch there quietly breaks canonical tags and sitemap URLs.
  */
 
+/** Canonical production origin for Lateron. */
+export const CANONICAL_SITE_URL = "https://lateron.later-on.app";
+
 /**
  * Resolve the canonical site origin. Prefer an explicit NEXT_PUBLIC_SITE_URL,
- * then Vercel's per-deployment host, and only fall back to localhost in
- * development — so production metadata never points at localhost when the env
- * var is missing on a preview/prod deploy. Returned without a trailing slash.
+ * then the production custom domain, and only fall back to localhost in
+ * development — so production metadata never points at localhost or a
+ * *.vercel.app deployment host. Returned without a trailing slash.
  */
 export function getSiteUrl(): string {
   const raw =
     process.env.NEXT_PUBLIC_SITE_URL ||
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "") ||
+    (process.env.NODE_ENV === "production" ? CANONICAL_SITE_URL : "") ||
     "http://localhost:3000";
   return raw.replace(/\/$/, "");
 }

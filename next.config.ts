@@ -19,6 +19,16 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Clerk auto-proxies the Frontend API through /__clerk when the Vercel
+  // production hostname is *.vercel.app. The live app is served from
+  // lateron.later-on.app, a subdomain of the Clerk instance later-on.app, so
+  // the browser can talk to clerk.later-on.app directly. Leaving auto-proxy on
+  // makes the client request /__clerk on the custom domain, where middleware
+  // does not enable the proxy (hostname is not *.vercel.app) and Vercel 404s.
+  env: {
+    CLERK_DISABLE_AUTO_PROXY: "true",
+  },
+
   // Tree-shake barrel-file imports for large icon/UI packages so a
   // `import { X } from "lucide-react"` pulls only X's module instead of
   // evaluating the whole barrel. Cuts bundle size and dev compile time.
